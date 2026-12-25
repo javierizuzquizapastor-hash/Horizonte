@@ -289,7 +289,10 @@ static partial class Pruebas {
     Comprobar(traido.FotoClaro == "" && traido.FondoCarpeta == "" && Mover.Conjuntos().Single().Ventanas.Select(w => w.Programa).SequenceEqual(new[] { @"C:\Windows\notepad.exe" }), "Unos ajustes con trampas no abren programas ni miran en otro equipo");
     var perfilLocal = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     Comprobar(Mover.DeFiar(perfilLocal + @"\Discord\a.exe") && !Mover.DeFiar(perfilLocal + @"\Temp\a.exe") && !Mover.DeFiar(@"C:\Windows\..\malo\a.exe") && !Mover.DeFiar(@"C:\Windows\a.js") && !Mover.DeFiar(null), "Solo se fía de donde se instalan los programas");
-    Comprobar(new[] { "cmd.exe", "powershell.exe", "explorer.exe", "robocopy.exe", "schtasks.exe", "netsh.exe", "shutdown.exe", "ping.exe", "taskmgr.exe", "magnify.exe", "rstrui.exe" }.All(x => File.Exists(Entorno.Sistema(x))), "Las herramientas de Windows se abren por su ruta completa");
+    var sinRuta = new[] { "cmd.exe", "powershell.exe", "explorer.exe", "robocopy.exe", "schtasks.exe", "netsh.exe", "shutdown.exe", "ping.exe", "taskmgr.exe", "magnify.exe", "rstrui.exe" }.Where(x => !File.Exists(Entorno.Sistema(x))).ToList();
+    // GitHub prueba en un Windows de servidor, que no trae la lupa ni la restauración del sistema.
+    if (Convert.ToString(Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\ProductOptions", "ProductType", "")) != "WinNT") sinRuta.RemoveAll(x => x == "magnify.exe" || x == "rstrui.exe");
+    Comprobar(sinRuta.Count == 0, "Las herramientas de Windows se abren por su ruta completa" + (sinRuta.Count > 0 ? ": faltan " + String.Join(", ", sinRuta) : ""));
     File.WriteAllText(Path.Combine(d, "malo.zip"), "no soy un zip");
     bool nego = false; try { Automatico.Traer(Path.Combine(d, "malo.zip")); } catch (InvalidDataException) { nego = true; }
     Comprobar(Preferencias.Leer().LuzFuerza == 77 && nego && !File.Exists(Path.Combine(Path.GetDirectoryName(Entorno.Datos), "fuera.json")), "Los ajustes se llevan y se traen, y un archivo ajeno se rechaza");
