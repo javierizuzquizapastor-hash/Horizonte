@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
 PackageIdentifier: USUARIO.Horizonte
-PackageVersion: 1.4.0
+PackageVersion: 1.5.0
 PackageLocale: es-ES
 Publisher: USUARIO
 PackageName: Horizonte
@@ -14,7 +14,7 @@ Installers:
     Scope: user
     InstallModes:
       - interactive
-    InstallerUrl: https://github.com/USUARIO/Horizonte/releases/download/v1.4.0/Horizonte-1.4.0-Ligero.exe
+    InstallerUrl: https://github.com/USUARIO/Horizonte/releases/download/v1.5.0/Horizonte-1.5.0-Ligero.exe
     InstallerSha256: PON_AQUI_LA_HUELLA
 ManifestType: singleton
 ManifestVersion: 1.6.0

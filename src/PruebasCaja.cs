@@ -62,6 +62,12 @@ static partial class Pruebas {
     v.Ir(9); await System.Threading.Tasks.Task.Delay(400);
     Foto(v, Path.Combine(carpeta, "sencillo.png"), ((FrameworkElement)v.Content).ActualWidth, ((FrameworkElement)v.Content).ActualHeight, 1);
     pref.Sencillo = false;
+    pref.Basica = true;
+    foreach (var n in new[] { 9, 13, 7 }) {
+      v.Rehacer(); v.Ir(n); await System.Threading.Tasks.Task.Delay(400);
+      Foto(v, Path.Combine(carpeta, "basica-" + n + ".png"), ((FrameworkElement)v.Content).ActualWidth, ((FrameworkElement)v.Content).ActualHeight, 1);
+    }
+    pref.Basica = false; v.Rehacer();
     var pasos = new VentanaUtil(Caja.De("primeros"), v) { ShowInTaskbar = false };
     pasos.Show();
     for (int i = 0; i < 5; i++) {
@@ -292,6 +298,12 @@ static partial class Pruebas {
     var sinRuta = new[] { "cmd.exe", "powershell.exe", "explorer.exe", "robocopy.exe", "schtasks.exe", "netsh.exe", "shutdown.exe", "ping.exe", "taskmgr.exe", "magnify.exe", "rstrui.exe" }.Where(x => !File.Exists(Entorno.Sistema(x))).ToList();
     // GitHub prueba en un Windows de servidor, que no trae la lupa ni la restauración del sistema.
     if (Convert.ToString(Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\ProductOptions", "ProductType", "")) != "WinNT") sinRuta.RemoveAll(x => x == "magnify.exe" || x == "rstrui.exe");
+    var pb = new Preferencias { IslaModulos = new List<string> { "nota" } };
+    pb.PonerBasica(true); pb.PonerBasica(true);
+    bool poco = !pb.Lateral && !pb.IslaModulos.Contains("nota");
+    pb.PonerBasica(false);
+    Comprobar(poco && pb.Lateral && pb.IslaModulos.SequenceEqual(new[] { "nota" }), "La versión básica enseña menos y al volver a la normal está todo como antes");
+    Comprobar(Caja.Basicas.All(x => Caja.De(x) != null), "Las utilidades de la versión básica existen");
     Comprobar(sinRuta.Count == 0, "Las herramientas de Windows se abren por su ruta completa" + (sinRuta.Count > 0 ? ": faltan " + String.Join(", ", sinRuta) : ""));
     File.WriteAllText(Path.Combine(d, "malo.zip"), "no soy un zip");
     bool nego = false; try { Automatico.Traer(Path.Combine(d, "malo.zip")); } catch (InvalidDataException) { nego = true; }

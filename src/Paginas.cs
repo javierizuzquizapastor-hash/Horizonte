@@ -544,6 +544,9 @@ partial class Ventana {
 
   // ---------- Ajustes ----------
   void PaginaAjustes() {
+    Titulo("Versión");
+    Elegir("version", new[] { "Versión básica", "Versión normal" }, Pref.Basica ? 0 : 1, n => PonerVersion(n == 0));
+    Texto("La básica deja a la vista solo lo imprescindible. La normal lo enseña todo. Se cambia al momento y no se pierde nada.");
     Titulo("Tema");
     var temas = new[] { "Sistema", "Blanco", "Negro" };
     Elegir("tema", new[] { "Como Windows", "Blanco", "Negro" }, Array.IndexOf(temas, Pref.Tema), n => { Pref.Tema = temas[n]; Pref.Guardar(); Estilo.Aplicar(Pref); });

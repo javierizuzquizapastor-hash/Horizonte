@@ -279,7 +279,9 @@ partial class Ventana {
         if (!Confirmar("La barra, las islitas, los colores, los atajos y lo automático volverán a estar como recién instalado. La mascota, las notas y las tareas no se tocan. ¿Sigo?")) return;
         Nucleo.Revertir(e => e.Grupo == "fondos" || e.Grupo == "modo-horas" || e.Grupo == "ahorro");
         Luz.Poner(0);
-        new Preferencias { Instalado = Pref.Instalado, Version = Pref.Version, Idioma = Pref.Idioma }.Guardar();
+        var nuevas = new Preferencias { Instalado = Pref.Instalado, Version = Pref.Version, Idioma = Pref.Idioma };
+        nuevas.PonerBasica(Pref.Basica);
+        nuevas.Guardar();
         Process_.Reabrir();
       });
     });

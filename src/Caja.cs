@@ -23,6 +23,8 @@ static partial class Caja {
     return new Utilidad { Id = id, Nombre = nombre, Glifo = glifo, Grupo = grupo, Para = para, Palabras = palabras, Poner = poner, Ancha = ancha };
   }
   public static readonly string[] Grupos = { "Cada día", "Textos y voz", "Archivos", "Tu equipo", "Seguridad" };
+  // Las que se enseñan en la versión básica.
+  public static readonly string[] Basicas = { "calculadora", "avisos", "nota", "captura", "traductor", "mapa", "movil", "fallo" };
   static Utilidad[] todas;
   public static Utilidad[] Todas { get { return todas ?? (todas = Lista()); } }
   public static Utilidad De(string id) { return Todas.FirstOrDefault(u => u.Id == id); }

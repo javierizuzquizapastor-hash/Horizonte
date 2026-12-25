@@ -9,12 +9,12 @@ Horizonte pone un menú, una barra y una configuración sencillos encima de Wind
 ## Instalar
 
 1. Descarga uno de los dos archivos en **Releases**:
-   - **Horizonte-1.4.0-Completo.exe** (1,1 GB): lleva la inteligencia artificial dentro. Recomendado.
-   - **Horizonte-1.4.0-Ligero.exe** (16 MB): igual, pero para conversar con la IA hay que descargarla después desde Horizonte.
-2. Ábrelo y pulsa **Instalar**.
+   - **Horizonte-1.5.0-Completo.exe** (1,1 GB): lleva la inteligencia artificial dentro. Recomendado.
+   - **Horizonte-1.5.0-Ligero.exe** (16 MB): igual, pero para conversar con la IA hay que descargarla después desde Horizonte.
+2. Ábrelo, elige **Versión básica** (lo justo y fácil) o **Versión normal** (todo a la vista) y pulsa **Instalar**. Se cambia cuando quieras en Opciones, sin reinstalar.
 
 > Windows puede avisar de que no conoce el programa, porque no está firmado con un certificado de pago. En ese caso: «Más información» → «Ejecutar de todas formas». Antes puedes comprobar que el archivo es el original comparando su huella con `SHA256.txt`:
-> `Get-FileHash .\Horizonte-1.4.0-Completo.exe`
+> `Get-FileHash .\Horizonte-1.5.0-Completo.exe`
 
 Necesitas Windows 11, o Windows 10 al día (2004 o posterior; en pruebas), de 64 bits, 4 GB de memoria (8 GB para que la IA vaya bien) y 2,5 GB libres durante la instalación completa.
 

@@ -53,6 +53,15 @@ class Asistente : Dialogo {
       Cuerpo.Children.Add(fila);
     }
     if (requisitos != null) Centrado(requisitos, 14, true);
+    var versiones = new System.Windows.Controls.Primitives.UniformGrid { Columns = 2, Margin = new Thickness(0, 18, 0, 0) };
+    var basica = Version(versiones, "Versión básica", "Lo justo y fácil: la mascota, los ajustes principales y ocho utilidades.");
+    var normal = Version(versiones, "Versión normal", "Todo a la vista: más de 40 utilidades, panel lateral, juegos, rutinas y atajos.");
+    // Quien ya lo tiene conserva la suya.
+    (pref.Instalado && !pref.Basica ? normal : basica).IsChecked = true;
+    Cuerpo.Children.Add(versiones);
+    var luego = new TextBlock { Text = "Se puede cambiar después, en Opciones, sin reinstalar.", FontSize = 12.5, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap };
+    luego.SetResourceReference(TextBlock.ForegroundProperty, "Suave");
+    Cuerpo.Children.Add(luego);
     var rapido = new CheckBox { Content = "Hacer mi PC más rápido (recomendado)", IsChecked = true, Margin = new Thickness(0, 22, 0, 14) };
     Cuerpo.Children.Add(rapido);
 
@@ -60,6 +69,9 @@ class Asistente : Dialogo {
       IsChecked = true, Margin = new Thickness(0, 0, 0, 14) };
     System.Windows.Automation.AutomationProperties.SetName(juego, "Instalar programas de juego");
     if (Herramientas.Faltan().Count > 0) Cuerpo.Children.Add(juego);
+    juego.IsChecked = normal.IsChecked;
+    normal.Checked += (s, e) => juego.IsChecked = true;
+    basica.Checked += (s, e) => juego.IsChecked = false;
 
     var modelos = IA.Instalados();
     var recomendado = IA.Recomendado(IA.RamGB(), IA.DiscoGB());
@@ -97,7 +109,7 @@ class Asistente : Dialogo {
       var avisos = Instalador.Instalar(new Opciones {
         Idioma = idioma.SelectedIndex == 1 ? "en" : "es", Tema = pref.Tema, Nivel = rapido.IsChecked == true ? 2 : 0,
         Plan = 0, Modelo = modelos.Count > 0 ? modelos[cual.SelectedIndex] : null, ModoIA = modo.SelectedIndex,
-        Punto = punto.IsChecked == true, ProgramasJuego = juego.IsChecked == true });
+        Basica = basica.IsChecked == true, Punto = punto.IsChecked == true, ProgramasJuego = juego.IsChecked == true });
       if (avisos.Contains("No se pudo")) MessageBox.Show(avisos, "Horizonte");
       Close();
       Programa.Relevar();
@@ -107,6 +119,15 @@ class Asistente : Dialogo {
     instalar.Margin = new Thickness(0);
     instalar.IsEnabled = requisitos == null;
     Cuerpo.Children.Add(mas);
+  }
+  static RadioButton Version(Panel en, string nombre, string para) {
+    var dentro = new StackPanel();
+    dentro.Children.Add(new TextBlock { Text = Estilo.T(nombre), FontWeight = FontWeights.SemiBold });
+    dentro.Children.Add(new TextBlock { Text = para, FontSize = 12.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 0) });
+    var r = new RadioButton { Content = dentro, GroupName = "version", Padding = new Thickness(12, 10, 12, 10), VerticalContentAlignment = VerticalAlignment.Top };
+    System.Windows.Automation.AutomationProperties.SetName(r, Estilo.T(nombre));
+    en.Children.Add(r);
+    return r;
   }
   void Centrado(string texto, double tam, bool fuerte) {
     Cuerpo.Children.Add(new TextBlock { Text = texto, FontSize = tam, FontWeight = fuerte ? FontWeights.SemiBold : FontWeights.Normal,

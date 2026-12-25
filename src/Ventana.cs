@@ -131,23 +131,29 @@ partial class Ventana : Window {
     seccion(lateral, PaginaDeConfiguracion);
     seccion(lateral, PaginaDeSol);
     seccion(lateral, PaginaDeUtilidades);
-    seccion(lateral, PaginaDeSolo);
     FontSize = Pref.Sencillo ? 17 : 14;
-    if (!Pref.Sencillo) seccion(lateral, PaginaDeAtajos);
+    if (Pref.Basica) { seccion(lateral, 7); seccion(lateral, 8); }   // Opciones, donde se cambia de versión, y Recuperación
+    else seccion(lateral, PaginaDeSolo);
+    if (!Pref.Sencillo && !Pref.Basica) seccion(lateral, PaginaDeAtajos);
     var mas = Entrada(lateral, "\uE712", "Avanzado", -2);
     mas.Click += (s, e) => {
       avanzado.Visibility = avanzado.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible;
       if (avanzado.Visibility == Visibility.Visible) Estilo.Aparecer(avanzado, 0, -10);
     };
-    foreach (var n in new[] { PaginaDeSistema, PaginaDeIslas, 0, 1, 2, 3, 4, 5, 6, 7, 8 }) seccion(avanzado, n);
+    if (!Pref.Basica) foreach (var n in new[] { PaginaDeSistema, PaginaDeIslas, 0, 1, 2, 3, 4, 5, 6, 7, 8 }) seccion(avanzado, n);
     lateral.Children.Add(avanzado);
-    if (Pref.Sencillo) { mas.Visibility = Visibility.Collapsed; avanzado.Visibility = Visibility.Collapsed; }
+    if (Pref.Sencillo || Pref.Basica) { mas.Visibility = Visibility.Collapsed; avanzado.Visibility = Visibility.Collapsed; }
     var quitar = Entrada(lateral, "\uE74D", Pref.Sencillo ? "Desinstalar" : "Desinstalar Horizonte", -1);
     quitar.Margin = new Thickness(0, 18, 8, 0);
     quitar.Click += (s, e) => Intentar(Quitar);
   }
 
   public void Rehacer() { Menu(); Ir(Actual); }
+  void PonerVersion(bool basica) {
+    Pref.PonerBasica(basica); Pref.Guardar();
+    Escritorio(); Rehacer();
+    Decir(basica ? "Versión básica puesta. Lo demás sigue ahí: se encuentra con el buscador." : "Versión normal puesta, con todo a la vista.");
+  }
   public void Ir(int n) {
     Actual = n;
     alMedir = null;

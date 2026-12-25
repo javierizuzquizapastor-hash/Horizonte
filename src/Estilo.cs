@@ -33,6 +33,16 @@ sealed class Preferencias {
   public string BarraReloj = "Hora y fecha", BarraIconos = "Según el sitio", IslaSitio = "Centro";
   public List<SitioPropio> MisWebs = new List<SitioPropio>();
 
+  // Versión básica: menos cosas a la vista. Lo que había en la islita y el panel se guarda para devolverlo al volver a la normal.
+  public bool Basica, NormalLateral = true;
+  public List<string> NormalIsla;
+  public void PonerBasica(bool si) {
+    if (si == Basica) return;
+    Basica = si;
+    if (si) { NormalLateral = Lateral; NormalIsla = IslaModulos; Lateral = false; IslaModulos = new List<string> { "ia", "sonido", "musica" }; }
+    else { Lateral = NormalLateral; IslaModulos = NormalIsla ?? IslaModulos; NormalIsla = null; }
+  }
+
   static string Fichero { get { return Entorno.Ruta("preferencias.json"); } }
   public static Preferencias Leer() {
     var p = Guardado.Leer<Preferencias>(Fichero);
@@ -399,6 +409,7 @@ static class Estilo {
     { "Activar IA", "Turn AI on" }, { "Apagar IA", "Turn AI off" }, { "Pausar respuesta", "Stop answer" }, { "Desinstalar IA", "Uninstall AI" },
     { "Preguntar", "Ask" }, { "Datos enviados al modelo", "Data sent to the model" }, { "Modelo", "Model" }, { "Comprobar disponibilidad y licencia", "Check availability and license" },
     { "Descargar modelo", "Download model" }, { "Tema", "Theme" }, { "Color de acento", "Accent color" }, { "Animaciones", "Animations" },
+    { "Versión básica", "Basic version" }, { "Versión normal", "Standard version" }, { "Pasar a la versión normal", "Switch to the standard version" },
     { "Idioma", "Language" }, { "Asistente de instalación", "Setup assistant" }, { "Desinstalar Horizonte", "Uninstall Horizonte" },
     { "Historial de cambios", "Change history" }, { "Deshacer seleccionado", "Undo selected" }, { "Deshacer todo", "Undo all" },
     { "Instalar", "Install" }, { "Cancelar", "Cancel" }, { "Listo.", "Done." }, { "Trabajando…", "Working…" }, { "Buscar aplicación", "Search app" },

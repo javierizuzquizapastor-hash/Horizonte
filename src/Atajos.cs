@@ -226,17 +226,17 @@ partial class Ventana {
   }
 
   void PaginaUtilidades() {
-    Texto("Pulsa una para abrirla. Las marcadas con ● están en el panel lateral; con el botón derecho se ponen o se quitan de ahí.");
-    foreach (var g in Caja.Grupos) {
-      Titulo(g);
+    Texto(Pref.Basica ? "Pulsa una para abrirla." : "Pulsa una para abrirla. Las marcadas con ● están en el panel lateral; con el botón derecho se ponen o se quitan de ahí.");
+    foreach (var g in Pref.Basica ? new[] { "" } : Caja.Grupos) {
+      if (g.Length > 0) Titulo(g);
       var f = new WrapPanel();
       pagina.Children.Add(f);
-      foreach (var utilidad in Caja.Todas.Where(u => u.Grupo == g)) {
+      foreach (var utilidad in Pref.Basica ? Caja.Basicas.Select(Caja.De) : Caja.Todas.Where(u => u.Grupo == g)) {
         var u = utilidad;
         var dentro = new StackPanel();
         var cabeza = new StackPanel { Orientation = Orientation.Horizontal };
         cabeza.Children.Add(Estilo.Glifo(u.Glifo));
-        cabeza.Children.Add(new TextBlock { Text = u.Nombre + (Pref.LateralUtiles.Contains(u.Id) ? "  ●" : ""), FontWeight = FontWeights.SemiBold, Margin = new Thickness(9, 0, 0, 0), FontSize = 13 });
+        cabeza.Children.Add(new TextBlock { Text = u.Nombre + (!Pref.Basica && Pref.LateralUtiles.Contains(u.Id) ? "  ●" : ""), FontWeight = FontWeights.SemiBold, Margin = new Thickness(9, 0, 0, 0), FontSize = 13 });
         dentro.Children.Add(cabeza);
         var para = new TextBlock { Text = u.Para, TextWrapping = TextWrapping.Wrap, FontSize = 12, Margin = new Thickness(0, 5, 0, 0) };
         para.SetResourceReference(TextBlock.ForegroundProperty, "Suave");
@@ -244,7 +244,7 @@ partial class Ventana {
         var b = new Button { Content = dentro, Width = 202, MinHeight = 84, HorizontalContentAlignment = HorizontalAlignment.Left, VerticalContentAlignment = VerticalAlignment.Top, Padding = new Thickness(12, 10, 10, 10) };
         AutomationProperties.SetName(b, u.Nombre);
         b.Click += (s, e) => Intentar(() => Caja.Abrir(u.Id, this));
-        if (!u.Ancha) {
+        if (!u.Ancha && !Pref.Basica) {
           var m = new ContextMenu();
           var x = new MenuItem { Header = Pref.LateralUtiles.Contains(u.Id) ? "Quitar del panel lateral" : "Poner en el panel lateral" };
           x.Click += (s, e) => { if (!Pref.LateralUtiles.Remove(u.Id)) Pref.LateralUtiles.Add(u.Id); Pref.Guardar(); RehacerLateral(); Ir(PaginaDeUtilidades); };
@@ -254,5 +254,8 @@ partial class Ventana {
         f.Children.Add(b);
       }
     }
+    if (!Pref.Basica) return;
+    Texto("Hay " + (Caja.Todas.Length - Caja.Basicas.Length) + " más. Puedes buscarlas arriba por su nombre o tenerlas todas a la vista:");
+    Boton(Fila(), "Pasar a la versión normal", () => PonerVersion(false));
   }
 }

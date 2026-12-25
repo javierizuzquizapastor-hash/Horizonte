@@ -11,7 +11,7 @@ sealed class Opciones {
   public string Idioma = "es", Tema = "Sistema", Modelo;   // Modelo null = sin IA
   public int Nivel, Plan;
   public int ModoIA = 2;
-  public bool Punto, ProgramasJuego;
+  public bool Punto, ProgramasJuego, Basica;
 }
 
 static class Instalador {
@@ -106,6 +106,7 @@ static class Instalador {
     }
     var pref = Preferencias.Leer();
     pref.Idioma = o.Idioma; pref.Tema = o.Tema; pref.Instalado = true;
+    pref.PonerBasica(o.Basica);
     pref.Perfil = o.Plan == 1 ? "Rendimiento máximo" : o.Plan == 2 ? "Ahorro" : "Equilibrado";
     pref.Guardar();
     try { Nucleo.Aplicar("perfil", "Perfil inicial", new[] { Energia.Plan(o.Plan) }); }

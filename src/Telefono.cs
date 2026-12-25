@@ -303,8 +303,8 @@ static partial class Caja {
       cabeza("¿Claro u oscuro?", "Vale para Horizonte y para Windows. Oscuro cansa menos la vista de noche.");
       elegir(modo.Valores, modo.Actual(), i => { if (modo.Actual() != i) Personalizacion.Elegir(modo, i); v.Pref.Tema = "Sistema"; v.Pref.Guardar(); Estilo.Aplicar(v.Pref); });
     } else if (n == 1) {
-      cabeza("¿Lo quieres completo o sencillo?", "Sencillo: letra más grande y solo lo imprescindible en el menú.");
-      elegir(new[] { "Completo", "Sencillo" }, v.Pref.Sencillo ? 1 : 0, i => { v.Pref.Sencillo = i == 1; v.Pref.Guardar(); v.Rehacer(); });
+      cabeza("¿Qué tamaño de letra prefieres?", "Grande pone el modo sencillo: letra mayor y solo lo imprescindible en el menú.");
+      elegir(new[] { "Normal", "Grande" }, v.Pref.Sencillo ? 1 : 0, i => { v.Pref.Sencillo = i == 1; v.Pref.Guardar(); v.Rehacer(); });
     } else if (n == 2) {
       cabeza("¿Cuánto quieres que hable " + Sol.Actual.Nombre + "?", "Te avisa si algo va mal: calor, poco espacio, un programa que se cuela en el inicio…");
       elegir(Sol.Avisos, Array.IndexOf(Sol.Avisos, Sol.Actual.Avisos), i => Sol.Cambiar(a => a.Avisos = Sol.Avisos[i]));
