@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horizonte: un Windows más limpio y más fácil</title>
+<meta name="description" content="Menú, barra, islitas, utilidades y una mascota que cuida tu PC. Todo dentro de tu ordenador.">
+<style>
+:root{--fondo:#fafafa;--panel:#fff;--tinta:#1b1b1b;--suave:#5c5c5c;--borde:#e3e3e3;--azul:#0067c0}
+@media(prefers-color-scheme:dark){:root{--fondo:#1c1c1c;--panel:#272727;--tinta:#fff;--suave:#c5c5c5;--borde:#3a3a3a;--azul:#4cb2ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:72px 24px}h1{font-size:clamp(34px,6vw,54px);line-height:1.1;margin:22px 0 14px;letter-spacing:-.02em}h2{font-size:24px;margin:64px 0 18px}
+p{margin:0 0 14px;max-width:62ch}.suave{color:var(--suave)}.boton{display:inline-block;margin:14px 10px 0 0;padding:12px 22px;border-radius:8px;background:#0067c0;color:#fff;text-decoration:none;font-weight:600}
+.boton:focus-visible,a:focus-visible{outline:3px solid var(--azul);outline-offset:3px}.rejilla{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.caja{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:20px}.caja b{display:block;margin-bottom:4px}img{max-width:100%;border-radius:12px;border:1px solid var(--borde)}
+a{color:var(--azul)}a.boton{color:#fff}footer{margin-top:72px;color:var(--suave);font-size:15px}
+</style>
+<main>
+<svg width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Horizonte"><rect width="64" height="64" rx="14" fill="#0067c0"/><path d="M16 38a16 16 0 0 1 32 0zM10 43h44v5H10z" fill="#fff"/></svg>
+<h1>Un Windows más limpio y más fácil</h1>
+<p class="suave">Horizonte pone un menú, una barra y una configuración sencillos encima de Windows, y una mascota que revisa tu equipo, contesta dudas y hace lo que le pidas.</p>
+<!-- Al publicar: cambia el enlace por el de la página de versiones. -->
+<a class="boton" href="../../releases/latest">Descargar</a>
+<p class="suave" style="margin-top:14px;font-size:15px">Windows 11, o Windows 10 al día (en pruebas). 64 bits.</p>
+<h2>Qué trae</h2>
+<div class="rejilla">
+<div class="caja"><b>Una mascota que ayuda</b>Avisa si algo va mal y hace lo que le pides, sin mandarte a buscar un menú.</div>
+<div class="caja"><b>Más de 40 utilidades</b>Traductor, transcriptor, notas, capturas, mapa del disco, repetidos, copias de seguridad…</div>
+<div class="caja"><b>Modo juego</b>Frena lo que sobra, cuenta tus partidas y al terminar lo deja todo como estaba.</div>
+<div class="caja"><b>A tu gusto</b>Claro u oscuro con su fondo, colores, barra, islita, paneles, atajos y hasta la mascota.</div>
+<div class="caja"><b>Atajos de teclado</b>Todo a mano con Ctrl + Alt. Con Ctrl + Alt + K sale la lista.</div>
+<div class="caja"><b>Todo se puede deshacer</b>Cada cambio queda apuntado y vuelve a su sitio con un botón.</div>
+<div class="caja"><b>Nada sale de tu equipo</b>Sin cuentas, sin estadísticas y con la inteligencia artificial dentro del ordenador.</div>
+</div>
+<h2>Así se ve</h2>
+<div class="rejilla"><img src="img/aspecto.png" alt="Elegir claro u oscuro, el color y el fondo de pantalla" loading="lazy"><img src="img/mascota.png" alt="La mascota avisando con un bocadillo" loading="lazy"><img src="img/islita.png" alt="Hablar con el asistente en la islita" loading="lazy"></div>
+<footer>El instalador no está firmado: Windows puede pedirte confirmación. La huella de cada archivo está junto a la descarga.<br>Horizonte es software libre, con licencia GPL-3.0.</footer>
+</main>
+</html>

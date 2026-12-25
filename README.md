@@ -1,0 +1,85 @@
+# Horizonte
+
+**Un Windows más limpio y más fácil, con una mascota que cuida tu PC.**
+
+Horizonte pone un menú, una barra y una configuración sencillos encima de Windows, y una mascota que vive en tu pantalla: revisa la seguridad, acelera el equipo, responde dudas y hace lo que le pidas. Todo pasa dentro de tu ordenador.
+
+![La mascota avisando](docs/img/mascota.png)
+
+## Instalar
+
+1. Descarga uno de los dos archivos en **Releases**:
+   - **Horizonte-1.4.0-Completo.exe** (1,1 GB): lleva la inteligencia artificial dentro. Recomendado.
+   - **Horizonte-1.4.0-Ligero.exe** (16 MB): igual, pero para conversar con la IA hay que descargarla después desde Horizonte.
+2. Ábrelo y pulsa **Instalar**.
+
+> Windows puede avisar de que no conoce el programa, porque no está firmado con un certificado de pago. En ese caso: «Más información» → «Ejecutar de todas formas». Antes puedes comprobar que el archivo es el original comparando su huella con `SHA256.txt`:
+> `Get-FileHash .\Horizonte-1.4.0-Completo.exe`
+
+Necesitas Windows 11, o Windows 10 al día (2004 o posterior; en pruebas), de 64 bits, 4 GB de memoria (8 GB para que la IA vaya bien) y 2,5 GB libres durante la instalación completa.
+
+## La mascota
+
+Se asoma tras la barra. Tócala y háblale, escríbele en la islita de arriba (`Ctrl + Alt + S`) o arrástrale un archivo: te contesta con bocadillos. Si no la quieres, clic derecho → «Quitar la mascota».
+
+| Puedes decirle | Y hace esto |
+| --- | --- |
+| «Revisa mi equipo» | Mira antivirus, cortafuegos, disco, memoria e inicio, y te propone arreglos |
+| «¿Por qué va tan lento?» | Te enseña qué gasta más |
+| «¿Es seguro este archivo?» (o arrástralo) | Comprueba quién lo firma, de dónde viene y si tiene virus |
+| «Quita Spotify del inicio» | Deja de abrirse solo al encender |
+| «Modo oscuro y volumen al 30» | Las dos cosas seguidas |
+| «Voy a jugar» | Frena lo que sobra; al terminar, todo vuelve |
+| «Deshazlo» | Lo último que cambió vuelve a como estaba |
+
+- **Sale a avisarte** si algo va mal: el equipo se calienta demasiado, una aplicación se come la memoria, un programa nuevo que se cuela en el inicio, una descarga que conviene comprobar, poco espacio, la batería… Tú eliges de qué.
+- **Se personaliza**: nombre, figura, color, tamaño, forma de hablar, botones rápidos y rutinas propias («modo cine» → baja la luz, sube el volumen…).
+- **Siempre pregunta** antes de algo que no tiene vuelta atrás. La IA solo conversa: nunca elige ni ejecuta acciones por su cuenta.
+
+## Y además
+
+- Menú de inicio, barra y Configuración propios, claros u oscuros, con el fondo de pantalla a juego.
+- Se pone a tu gusto: color, reloj y botones de la barra, sitio de la islita, qué sale en cada panel, tus webs, el orden de todo y cada atajo.
+- Una islita arriba y un panel lateral con lo que elijas: calculadora, notas, traductor, transcriptor, WhatsApp, música…
+- Más de 40 utilidades: mapa del disco, archivos repetidos, copias de seguridad, colocar ventanas, leer texto de la pantalla, pasar archivos al móvil…
+- Atajos para todo (`Ctrl + Alt + K` enseña la lista) y un panel de juego (`Ctrl + Alt + G`).
+- Un buscador que encuentra cualquier ajuste, y cosas que se hacen solas: luz cálida, claro de día y oscuro de noche, descansos.
+- Analiza el disco entero, los programas y los componentes, y dice qué cambiaría primero y por qué.
+- Modo juego automático y ajustado a cada PC, con MSI Afterburner y RivaTuner si los quieres.
+- Limpieza, programas de inicio y rendimiento.
+- Todo lo que cambia queda apuntado y se puede deshacer, de uno en uno o entero.
+
+![Elegir el aspecto y el fondo](docs/img/aspecto.png)
+
+![Hablar con ella en la islita](docs/img/islita.png)
+
+![Personalizar la mascota](docs/img/personalizar.png)
+
+## Privacidad
+
+No hay cuentas, ni estadísticas, ni servidores de Horizonte. La IA funciona sin internet y debajo de cada respuesta se ve qué datos ha usado. Horizonte solo usa internet cuando tú abres algo que lo necesita: una web o búsqueda, los vídeos y la música del panel lateral, descargar otro modelo de IA (de Hugging Face), instalar programas, probar tu conexión o avisarte de versiones nuevas, si lo activas. Pasar archivos al móvil va por tu wifi, sin salir de casa. El dictado y la voz son los de Windows, sin conexión. El micrófono solo escucha cuando tocas la mascota, salvo que actives «oye Sol».
+
+La IA incluida es pequeña para que funcione en cualquier PC: **puede equivocarse**.
+
+## Quitarlo
+
+Horizonte → **Desinstalar Horizonte**, o desde las aplicaciones instaladas de Windows. Devuelve los ajustes a como estaban y borra la IA.
+
+## Para quien programa
+
+C# y WPF, sin instalar nada: se compila con el compilador que trae Windows.
+
+```powershell
+scripts\Compilar.ps1              # deja bin\Horizonte.exe
+scripts\Empaquetar.ps1 -IA <carpeta>   # crea los dos instaladores
+```
+
+`-IA` es una carpeta con `motor\` ([llama.cpp](https://github.com/ggml-org/llama.cpp)), el modelo [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) y sus licencias.
+
+`scripts\Test-Beta.ps1` pasa las pruebas. **Cambian ajustes de Windows de verdad y desinstalan Horizonte**: solo en una máquina de pruebas, con `$env:HORIZONTE_PRUEBAS = '1'`.
+
+## Licencia
+
+Horizonte es software libre, con licencia [GPL-3.0](LICENSE): puedes usarlo, estudiarlo, cambiarlo y compartirlo. Si repartes una versión tuya, tiene que llevar esta misma licencia y ofrecer su código. Se ofrece sin ninguna garantía.
+
+Lo de otros autores tiene sus propias licencias: están en [TERCEROS.md](TERCEROS.md).
