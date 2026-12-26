@@ -92,6 +92,9 @@ class Asistente : Dialogo {
     System.Windows.Automation.AutomationProperties.SetName(cual, "Modelo de IA");
     if (modelos.Count > 1) elegir.Children.Add(cual);
     Cuerpo.Children.Add(elegir);
+    // Con un modelo ya instalado no se pregunta: quitarlo se hace desde la página de la IA.
+    var conIA = new CheckBox { Content = "Incluir la IA para conversar (ocupa 1 GB)", IsChecked = true, Margin = new Thickness(0, 0, 0, 14) };
+    if (modelos.Count > 0 && !File.Exists(IA.Ajustes().Modelo ?? "")) Cuerpo.Children.Add(conIA);
 
     var mas = new Expander { Header = "Más opciones", Margin = new Thickness(0, 12, 0, 0) };
     mas.SetResourceReference(ForegroundProperty, "Suave");
@@ -108,7 +111,7 @@ class Asistente : Dialogo {
       instalar.IsEnabled = false;
       var avisos = Instalador.Instalar(new Opciones {
         Idioma = idioma.SelectedIndex == 1 ? "en" : "es", Tema = pref.Tema, Nivel = rapido.IsChecked == true ? 2 : 0,
-        Plan = 0, Modelo = modelos.Count > 0 ? modelos[cual.SelectedIndex] : null, ModoIA = modo.SelectedIndex,
+        Plan = 0, Modelo = modelos.Count > 0 && conIA.IsChecked == true ? modelos[cual.SelectedIndex] : null, ModoIA = modo.SelectedIndex,
         Basica = basica.IsChecked == true, Punto = punto.IsChecked == true, ProgramasJuego = juego.IsChecked == true });
       if (avisos.Contains("No se pudo")) MessageBox.Show(avisos, "Horizonte");
       Close();

@@ -8,13 +8,14 @@ Horizonte pone un menú, una barra y una configuración sencillos encima de Wind
 
 ## Instalar
 
-1. Descarga uno de los dos archivos en **Releases**:
-   - **Horizonte-1.5.0-Completo.exe** (1,1 GB): lleva la inteligencia artificial dentro. Recomendado.
-   - **Horizonte-1.5.0-Ligero.exe** (16 MB): igual, pero para conversar con la IA hay que descargarla después desde Horizonte.
-2. Ábrelo, elige **Versión básica** (lo justo y fácil) o **Versión normal** (todo a la vista) y pulsa **Instalar**. Se cambia cuando quieras en Opciones, sin reinstalar.
+1. Descarga **Horizonte-1.0.0.exe** en **Releases** (1,1 GB). Va todo dentro.
+2. Ábrelo y elige:
+   - **Versión básica** (lo justo y fácil) o **Versión normal** (todo a la vista). Se cambia cuando quieras en Opciones, sin reinstalar.
+   - Si quieres incluir la **IA** para conversar, que ocupa 1 GB. Se puede añadir después.
+3. Pulsa **Instalar**.
 
 > Windows puede avisar de que no conoce el programa, porque no está firmado con un certificado de pago. En ese caso: «Más información» → «Ejecutar de todas formas». Antes puedes comprobar que el archivo es el original comparando su huella con `SHA256.txt`:
-> `Get-FileHash .\Horizonte-1.5.0-Completo.exe`
+> `Get-FileHash .\Horizonte-1.0.0.exe`
 
 Necesitas Windows 11, o Windows 10 al día (2004 o posterior; en pruebas), de 64 bits, 4 GB de memoria (8 GB para que la IA vaya bien) y 2,5 GB libres durante la instalación completa.
 
@@ -71,7 +72,7 @@ C# y WPF, sin instalar nada: se compila con el compilador que trae Windows.
 
 ```powershell
 scripts\Compilar.ps1              # deja bin\Horizonte.exe
-scripts\Empaquetar.ps1 -IA <carpeta>   # crea los dos instaladores
+scripts\Empaquetar.ps1 -IA <carpeta>   # crea el instalador
 ```
 
 `-IA` es una carpeta con `motor\` ([llama.cpp](https://github.com/ggml-org/llama.cpp)), el modelo [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) y sus licencias.

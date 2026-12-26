@@ -305,7 +305,7 @@ static class Process_ {
 // Aviso de versión nueva. Hasta que Horizonte se publique, Sitio está vacío y no se conecta a ninguna parte.
 static class Version_ {
   public const string Sitio = "";   // «usuario/horizonte» en GitHub, al publicarlo
-  // Lee el nombre de la última versión («v1.4.0») y dice si es posterior a la de aquí.
+  // Lee el nombre de la última versión («v1.0.0») y dice si es posterior a la de aquí.
   public static string Nueva(string json, Version mia) {
     var m = Regex.Match(json ?? "", "\"tag_name\"\\s*:\\s*\"v?(\\d+\\.\\d+(?:\\.\\d+)?)\"");
     Version v;

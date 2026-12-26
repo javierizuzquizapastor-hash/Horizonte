@@ -3,7 +3,7 @@
 | Componente | Para qué | Licencia | Dónde va su texto |
 | --- | --- | --- | --- |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | Motor de la IA | MIT | `licencia-llama.txt`, en el instalador |
-| [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) | Modelo de IA (instalador completo) | Apache 2.0 | `licencia-qwen.txt`, en el instalador |
+| [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) | Modelo de IA (en el instalador) | Apache 2.0 | `licencia-qwen.txt`, en el instalador |
 | [LLVM OpenMP](https://openmp.llvm.org) | Usado por el motor | Apache 2.0 con excepción LLVM | `motor/LICENSE-LLVM-OpenMP`, en el instalador |
 | [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) | Vídeos y música del panel lateral | BSD de Microsoft | `lib/WebView2-LICENSE.txt` |
 | [PresentMon](https://github.com/GameTechDev/PresentMon) | Medir fotogramas en juegos | MIT | `lib/PresentMon-LICENSE.txt` |

@@ -1,6 +1,6 @@
-﻿# Prepara los archivos para publicar: el instalador completo (con la IA) y el ligero, con sus huellas.
+﻿# Prepara los archivos para publicar: un solo instalador, con la IA dentro, y su huella.
 # -IA: carpeta con motor\, el modelo y sus licencias.
-param([string]$IA = "$env:LOCALAPPDATA\Horizonte\ia", [string]$Modelo = 'qwen2.5-1.5b-instruct-q4_k_m.gguf', [switch]$SoloLigero)
+param([string]$IA = "$env:LOCALAPPDATA\Horizonte\ia", [string]$Modelo = 'qwen2.5-1.5b-instruct-q4_k_m.gguf')
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot
 $fw = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
@@ -36,13 +36,9 @@ function New-Instalador($nombre, $lista) {
   if ($tam -ge 2GB) { throw "$nombre ocupa más de lo que admite GitHub (2 GB)." }
   "$nombre  $([math]::Round($tam / 1MB)) MB"
 }
-$hechos = @("Horizonte-$version-Ligero.exe")
-New-Instalador $hechos[0] $archivos
-if (-not $SoloLigero) {
-  if (-not (Test-Path "$IA\$Modelo")) { throw "No encuentro el modelo $Modelo en $IA." }
-  $hechos += "Horizonte-$version-Completo.exe"
-  New-Instalador $hechos[1] ($archivos + , @("$IA\$Modelo", $Modelo))
-}
+if (-not (Test-Path "$IA\$Modelo")) { throw "No encuentro el modelo $Modelo en $IA." }
+$hechos = @("Horizonte-$version.exe")
+New-Instalador $hechos[0] ($archivos + , @("$IA\$Modelo", $Modelo))
 $hechos | ForEach-Object { "$((Get-FileHash "$sal\$_" -Algorithm SHA256).Hash.ToLower())  $_" } | Set-Content "$sal\SHA256.txt" -Encoding ascii
 Get-Content "$sal\SHA256.txt"
 
