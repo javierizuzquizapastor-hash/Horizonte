@@ -42,6 +42,19 @@ New-Instalador $hechos[0] ($archivos + , @("$IA\$Modelo", $Modelo))
 $hechos | ForEach-Object { "$((Get-FileHash "$sal\$_" -Algorithm SHA256).Hash.ToLower())  $_" } | Set-Content "$sal\SHA256.txt" -Encoding ascii
 Get-Content "$sal\SHA256.txt"
 
+# La actualización: solo el programa, sin la IA, y firmada para que nadie pueda cambiarla por otra.
+$act = "$sal\Actualizacion.zip"; Remove-Item "$act*" -ErrorAction Ignore
+$clave = "$env:USERPROFILE\Horizonte-firma\clave-privada.xml"
+if (Test-Path $clave) {
+  $zip = [IO.Compression.ZipFile]::Open($act, 'Create')
+  try { foreach ($f in $archivos | Where-Object { $_[1] -notlike 'motor/*' -and $_[1] -notlike 'licencia*' }) { [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f[0], $f[1]) } } finally { $zip.Dispose() }
+  $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider; $rsa.PersistKeyInCsp = $false
+  $rsa.FromXmlString([IO.File]::ReadAllText($clave))
+  if (-not (Get-Content "$raiz\src\Actualizar.cs" -Raw).Contains($rsa.ToXmlString($false))) { throw 'La clave de firma no es la que Horizonte acepta.' }
+  [IO.File]::WriteAllText("$act.firma", [Convert]::ToBase64String($rsa.SignData([IO.File]::ReadAllBytes($act), 'SHA256')))
+  "Actualizacion.zip  $([math]::Round((Get-Item $act).Length / 1MB, 1)) MB, firmada"
+} else { Write-Warning 'Sin clave de firma: no se crea la actualización.' }
+
 # El código para el repositorio, sin documentos internos ni proyectos antiguos.
 $cod = "$raiz\publicar\codigo"
 if (Test-Path $cod) { Remove-Item $cod -Recurse -Force }

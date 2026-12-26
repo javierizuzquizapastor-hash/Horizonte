@@ -194,6 +194,58 @@ static class BarraWindows {
     return Clase(w) + " «" + Titulo(w) + "» de " + ProcesoDelante() + ", " + c.Izq + "," + c.Arr + " a " + c.Der + "," + c.Aba + (IsWindowVisible(w) ? "" : ", invisible") + (oculta == 0 ? "" : ", oculta " + oculta) +
       ", estilo " + GetWindowLong(w, -16).ToString("X") + "/" + GetWindowLong(w, -20).ToString("X");
   }
+  // ---------- abrir algo teniendo un juego delante ----------
+  [DllImport("user32.dll")] static extern bool AttachThreadInput(uint de, uint a, bool unir);
+  [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr w);
+  [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+  static uint De(IntPtr w) { uint id; GetWindowThreadProcessId(w, out id); return id; }
+  // Windows no deja que un programa se ponga delante de otro que se está usando; unido a su entrada, sí.
+  public static void PonerDelante(IntPtr w) {
+    if (IsIconic(w)) ShowWindow(w, 9);
+    if (SetForegroundWindow(w) && GetForegroundWindow() == w) return;
+    uint nada, suyo = GetWindowThreadProcessId(GetForegroundWindow(), out nada), mio = GetCurrentThreadId();
+    bool unido = suyo != 0 && suyo != mio && AttachThreadInput(mio, suyo, true);
+    try { BringWindowToTop(w); SetForegroundWindow(w); } finally { if (unido) AttachThreadInput(mio, suyo, false); }
+  }
+  // Lo que ocupa toda la pantalla justo debajo de Horizonte; cero si no hay nada así.
+  public static IntPtr Tapando() {
+    var yo = (uint)Process.GetCurrentProcess().Id;
+    var w = Ventanas().FirstOrDefault(x => !IsIconic(x) && De(x) != yo);
+    Caja c;
+    if (w == IntPtr.Zero || !GetWindowRect(w, out c)) return IntPtr.Zero;
+    var z = System.Windows.Forms.Screen.FromHandle(w).Bounds;
+    if (c.Izq > z.Left || c.Arr > z.Top || c.Der < z.Right || c.Aba < z.Bottom) return IntPtr.Zero;
+    try { using (var p = Process.GetProcessById((int)De(w))) return DeWindows.Contains(p.ProcessName, StringComparer.OrdinalIgnoreCase) ? IntPtr.Zero : w; }
+    catch (ArgumentException) { return IntPtr.Zero; }
+  }
+  // Con un juego a pantalla completa, lo que se abre se quedaría detrás: se espera a que salga su ventana y se trae delante.
+  public static void AbrirDelante(string id, Action abrir) {
+    var juego = Tapando();
+    var antes = new HashSet<IntPtr>(Ventanas());
+    abrir();
+    if (juego == IntPtr.Zero) return;
+    var yo = (uint)Process.GetCurrentProcess().Id;
+    var traidas = new HashSet<IntPtr>();
+    int van = 0;
+    var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+    t.Tick += (s, e) => {
+      try {
+        var delante = GetForegroundWindow();
+        // Quince segundos, o hasta que la persona se vaya a otra cosa.
+        if (++van > 60 || traidas.Count > 0 && delante != juego && !traidas.Contains(delante) && antes.Contains(delante)) { t.Stop(); return; }
+        var hay = Ventanas().Where(x => De(x) != yo && De(x) != De(juego)).ToList();
+        // Lo recién abierto; si pasado un segundo no hay nada nuevo, es que ya estaba abierto.
+        var w = hay.FirstOrDefault(x => !antes.Contains(x) && !traidas.Contains(x));
+        if (w == IntPtr.Zero && traidas.Count == 0 && van >= 4) w = hay.FirstOrDefault(x => id.Equals(Lanzador.DeVentana(x), StringComparison.OrdinalIgnoreCase));
+        if (w == IntPtr.Zero) return;
+        traidas.Add(w);
+        PonerDelante(w);
+        // Un juego «siempre encima» seguiría tapándolo: se minimiza, como con Alt+Tab.
+        if ((GetWindowLong(juego, -20) & 8) != 0 && !IsIconic(juego)) ShowWindow(juego, 6);
+      } catch (Exception ex) { t.Stop(); Registro.Anotar("Poner delante: " + ex.Message); }
+    };
+    t.Start();
+  }
   static bool En(IntPtr w, Lugar p) { return System.Windows.Forms.Screen.FromHandle(w).DeviceName == p.Nombre; }
   public static bool PantallaCompleta(Lugar p = null) {
     var w = GetForegroundWindow();
@@ -483,8 +535,7 @@ class VentanaBarra : Window {
         b = Boton(dentro, BarraWindows.Titulo(h), () => {
           if (BarraWindows.GetForegroundWindow() == h && !BarraWindows.IsIconic(h)) BarraWindows.ShowWindow(h, 6);
           else {
-            if (BarraWindows.IsIconic(h)) BarraWindows.ShowWindow(h, 9);
-            BarraWindows.SetForegroundWindow(h);
+            BarraWindows.PonerDelante(h);
           }
         });
         var propio = new ContextMenu();

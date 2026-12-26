@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
-PackageIdentifier: USUARIO.Horizonte
-PackageVersion: 1.0.1
+PackageIdentifier: javierizuzquizapastor-hash.Horizonte
+PackageVersion: 1.0.3
 PackageLocale: es-ES
-Publisher: USUARIO
+Publisher: javierizuzquizapastor-hash
 PackageName: Horizonte
 License: GPL-3.0-only
 ShortDescription: Un Windows más limpio y más fácil, con una mascota que cuida tu PC.
-PackageUrl: https://github.com/USUARIO/Horizonte
+PackageUrl: https://github.com/javierizuzquizapastor-hash/Horizonte
 Installers:
   - Architecture: x64
     MinimumOSVersion: 10.0.19041.0
@@ -14,7 +14,7 @@ Installers:
     Scope: user
     InstallModes:
       - interactive
-    InstallerUrl: https://github.com/USUARIO/Horizonte/releases/download/v1.0.1/Horizonte-1.0.1.exe
+    InstallerUrl: https://github.com/javierizuzquizapastor-hash/Horizonte/releases/download/v1.0.3/Horizonte-1.0.3.exe
     InstallerSha256: PON_AQUI_LA_HUELLA
 ManifestType: singleton
 ManifestVersion: 1.6.0

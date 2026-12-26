@@ -152,10 +152,13 @@ partial class Ventana {
   void ElegirDeLista(string titulo, IEnumerable<Tuple<string, string>> opciones, string actual, string boton, Action<string> alElegir) {
     Texto(titulo);
     var l = Lista(110);
-    foreach (var o in opciones) {
-      Poner(l, o.Item1, o.Item2);
-      if (o.Item2 == actual) { l.SelectedIndex = l.Items.Count - 1; var i = l.SelectedItem; l.Loaded += (s, e) => l.ScrollIntoView(i); }
-    }
+    Luego(() => {
+      foreach (var o in opciones) {
+        Poner(l, o.Item1, o.Item2);
+        if (o.Item2 == actual) l.SelectedIndex = l.Items.Count - 1;
+      }
+      if (l.SelectedItem != null) l.ScrollIntoView(l.SelectedItem);
+    });
     Boton(Fila(), boton, () => { alElegir(Elegido(l)); Decir(T("Listo.")); });
   }
 

@@ -146,14 +146,14 @@ class Figura : Viewbox {
 class Bocadillo : Window {
   readonly Path pico = new Path { Data = Geometry.Parse("M 0,0 H 18 L 9,9 Z"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, -1, 0, 0) };
   readonly StackPanel todo = new StackPanel { Margin = new Thickness(6, 6, 6, 0) };
-  public Bocadillo(string titulo, UIElement dentro, double segundos) {
+  public Bocadillo(string titulo, UIElement dentro, double segundos, Action alCerrar) {
     Title = titulo;
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; ShowActivated = false;
     AllowsTransparency = true; Background = Brushes.Transparent; MaxWidth = 340; SizeToContent = SizeToContent.WidthAndHeight;
     FontFamily = new FontFamily(Estilo.Letra); FontSize = 13; UseLayoutRounding = true;
     SetResourceReference(ForegroundProperty, "Tinta");
     BarraWindows.SinFoco(this);
-    var caja = new Border { Child = dentro, CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 14, 10) };
+    var caja = new Border { Child = Ui.ConCruz(dentro, () => { Close(); alCerrar(); }), CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 8, 10) };
     caja.SetResourceReference(Border.BackgroundProperty, "Panel");
     caja.SetResourceReference(Border.BorderBrushProperty, "Borde");
     pico.SetResourceReference(Shape.FillProperty, "Panel");
@@ -303,6 +303,13 @@ class VentanaSol : Window {
     Ui.Boton(fila, "Escribir", () => { Callar(); v.AbrirAsistente(); });
     return fila;
   }
+  // La crucecita: fuera, sin hacer nada. Si era un aviso no se repite en unas horas; si estaba contestando, la respuesta queda en la conversación.
+  Turno ignorado;
+  static Turno Pregunta { get { return Cerebro.Turnos.LastOrDefault(x => x.Mio); } }
+  void Ignorar() {
+    if (delConsejo) { delConsejo = false; Consejero.AhoraNo(); Cerebro.Avisar(); }
+    else if (Cerebro.Pensando) ignorado = Pregunta;
+  }
   void Callar() { if (bocadillo != null) bocadillo.Close(); }
   void Decir(UIElement que, double segundos, UIElement debajo = null) {
     var dentro = new StackPanel();
@@ -310,7 +317,7 @@ class VentanaSol : Window {
     if (debajo != null) dentro.Children.Add(debajo);
     Callar();
     delConsejo = false;
-    var b = bocadillo = new Bocadillo("Aviso de " + Sol.Actual.Nombre, dentro, segundos);
+    var b = bocadillo = new Bocadillo("Aviso de " + Sol.Actual.Nombre, dentro, segundos, Ignorar);
     b.Closed += (s, e) => { if (bocadillo == b) bocadillo = null; };
     b.SizeChanged += (s, e) => b.Colocar(new Rect(Left, Top, Width, Height), e.NewSize, Zona());
     b.Show();
@@ -333,7 +340,7 @@ class VentanaSol : Window {
   Turno creciendo;
   TextBlock alCrecer;
   void Crecer(Turno t) {
-    if (oculto || v.CharlaALaVista) return;
+    if (oculto || v.CharlaALaVista || ignorado != null && ignorado == Pregunta) return;
     if (creciendo != t || bocadillo == null) {
       creciendo = t;
       alCrecer = new TextBlock { TextWrapping = TextWrapping.Wrap };
@@ -348,6 +355,7 @@ class VentanaSol : Window {
     var t = Cerebro.Turnos.LastOrDefault();
     if (oculto || v.CharlaALaVista) { visto = t; Callar(); return; }
     if (delConsejo && Consejero.Actual == null) Callar();
+    if (ignorado != null && ignorado == Pregunta) { if (!Cerebro.Pensando) { ignorado = null; visto = t; } Postura(); return; }
     if (t == null || t == visto) { Postura(); return; }
     if (Cerebro.Pensando) { if (bocadillo == null || creciendo != t) Decir(Frase("Un momento…"), 200); }
     else if (!t.Mio && t.Texto.Length > 0) {

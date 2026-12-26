@@ -76,6 +76,9 @@ static class Acciones {
     A("revisar", "Tu equipo", "Revisar el equipo", 0, @"^(?:revisa|revisame|chequea|comprueba|repasa|analiza)(?: todo)?(?: el| mi)?(?: equipo| pc| ordenador| portatil)?$|^(?:haz|hazme) (?:una |un )?(?:revision|chequeo|repaso).*",
       "revisa mi equipo|dale un repaso a todo|está todo bien en el pc|qué le pasa a mi ordenador|busca problemas|cómo está mi equipo|algo falla en el ordenador|hazme un chequeo completo|qué puedo mejorar del equipo|diagnostica el pc",
       (x, v) => Chequeo.Contar(Chequeo.Hacer(false)), true),
+    A("a-fondo", "Tu equipo", "Analizar el rendimiento a fondo", 0, @"^(?:haz|hazme|haceme|quiero|empieza)?(?: ?un)? ?analisis (?:a fondo|profundo|completo de(?:l)? (?:equipo|pc|ordenador|rendimiento)|de(?:l)? rendimiento)(?: .*)?$|^(?:analiza|mide|revisa)(?:lo)?(?: el| mi)?(?: equipo| pc| ordenador| rendimiento)? (?:a fondo|en profundidad)(?: .*)?$|^(?:busca|hay|tengo|cual es|dime|donde esta|que)(?: algun| un| el| mi| los)?(?: es)?(?: el| mi)? cuellos? de botella.*$|^que (?:me )?(?:quita|roba|frena|limita)(?: el| mi| al)? (?:rendimiento|equipo|pc|ordenador).*$", "análisis profundo del rendimiento|busca cuellos de botella",
+      (x, v) => Profundo.Hacer(30), true),
+    A("a-fondo-largo", "Tu equipo", "Analizar 5 minutos mientras uso el equipo", 0, @"^(?:analiza|mide)(?: el rendimiento| el equipo| el pc)? (?:mientras|cuando) (?:juego|trabajo|lo uso|uso el .*)$", "", (x, v) => Profundo.Largo(r => Cerebro.Contestar(r))),
     A("opinion", "Tu equipo", "Decir qué mejoraría yo", 0, @"^(?:tu )?que (?:me )?(?:mejorarias|cambiarias|harias|recomiendas|aconsejas|puedo mejorar|deberia mejorar|le falta|le hace falta)(?: tu)?(?: (?:de|en|a|con|para) .*?(?:equipo|pc|ordenador|portatil|rendimiento).*)?$|^como (?:puedo )?mejor(?:o|ar) (?:el |mi )?(?:equipo|pc|ordenador|rendimiento).*", "qué mejorarías de mi ordenador|cómo hago que mi pc rinda más|merece la pena ampliar algo del pc|qué le falta a mi ordenador",
       (x, v) => Diagnostico.Opinion(), true),
     A("aguanta", "Jugar", "Decir si mi equipo vale para jugar", 0, @"^(?:puedo|podre|podria|puede|aguanta|sirve)(?: (?:mi|este|el) (?:pc|equipo|ordenador|portatil))?(?: para)? (?:jugar|mover|correr)(?: a| al| con)?(?: el| la)?(?: (?<x>.+?))??(?: (?:en|con) (?:mi|este) (?:pc|equipo|ordenador|portatil))?$", "mi pc sirve para jugar|qué juegos puede mover mi ordenador",
@@ -191,6 +194,7 @@ static class Acciones {
       }),
     A("punto", "Tu equipo", "Crear un punto de restauración", 2, @"^(?:crea|haz)(?:me)?(?: un)? punto de restauracion.*", "guarda cómo está windows por si acaso",
       (x, v) => { if (Entorno.EsAdmin()) Instalador.PuntoRestauracion(); else Nucleo.Elevar("--elevado punto"); return "Punto de restauración creado."; }, true, x => "Windows pedirá permiso de administrador. ¿Creo un punto de restauración?"),
+    A("actualizar-horizonte", "Tu equipo", "Actualizar Horizonte", 1, @"^(?:actualizate|(?:actualiza|actualizar) horizonte|(?:busca|hay|mira si hay)(?: una| alguna)? (?:actualizacion(?:es)?|version(?:es)? nuevas?)(?: de)? horizonte|(?:pon|instala)(?:me)? la version nueva(?: de horizonte)?|hay(?: una| alguna)? version nueva)$", "", (x, v) => Version_.Poner(), true),
     A("actualizar", "Tu equipo", "Abrir las actualizaciones", 0, @"^(?:actualiza|busca actualizaciones)(?: de)?(?: windows| el equipo| el pc)?$", "busca actualizaciones de windows|pon windows al día", Ir("ms-settings:windowsupdate", "Aquí se buscan y se ponen las actualizaciones de Windows.")),
 
     // ---------- seguridad ----------

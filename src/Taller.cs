@@ -287,6 +287,12 @@ static class Equipo_ {
     if (hdd) t.Append("Windows está en un disco duro de los de antes: pasarlo a un SSD es la mejora que más se nota.");
     return t.ToString().Trim();
   }
+  // Para cuando se ha medido que falta memoria: qué se le puede hacer a la de este equipo.
+  public static string AmpliarEste(Ficha f) {
+    if (f.RamGB >= 15) return "Con " + f.RamGB.ToString("0") + " GB suele bastar: mira primero qué programa la llena. Si la necesitas toda, toca ampliar.";
+    var placa = Wmi("SELECT MemoryDevices,MaxCapacityEx FROM Win32_PhysicalMemoryArray");
+    return Ampliar(placa.Sum(p => Convert.ToInt32(p["MemoryDevices"] ?? 0)), f.RamModulos, f.RamGB, placa.Sum(p => Convert.ToDouble(p["MaxCapacityEx"] ?? 0)) / 1048576, f.Portatil, false, f.Virtual);
+  }
   public static void Ampliacion(Panel en, Ventana v) {
     Ui.Rotulo(en, "Qué se puede ampliar");
     var estado = Ui.Texto(en, "");

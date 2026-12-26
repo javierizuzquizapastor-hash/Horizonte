@@ -158,7 +158,7 @@ static class Diagnostico {
   }
   static List<Punto> Mejoras() {
     var inicio = Arranque.Listar().Where(p => p.Activo && p.Nombre != "Horizonte" && p.Nombre != "SecurityHealth").ToList();
-    return Mejoras(Leer(), Frenos(Medir(1000)), Espacio.Rapido(), inicio.Count, inicio.Sum(p => p.Memoria()));
+    return Profundo.Recientes().Concat(Mejoras(Leer(), Frenos(Medir(1000)), Espacio.Rapido(), inicio.Count, inicio.Sum(p => p.Memoria()))).ToList();
   }
   public static Contestacion Opinion() { return Opinion(Mejoras()); }
   public static Contestacion Opinion(List<Punto> l) {

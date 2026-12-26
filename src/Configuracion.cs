@@ -115,7 +115,7 @@ partial class Ventana {
 
     Titulo("Programas instalados");
     var lista = Lista(200);
-    foreach (var p in Instalados.Listar()) Poner(lista, p.Nombre, p.Quitar);
+    Luego(() => { foreach (var p in Instalados.Listar()) Poner(lista, p.Nombre, p.Quitar); });
     Boton(Fila(), "Desinstalar programa", () => {
       var orden = Elegido(lista);
       if (!Confirmar("Se abrirá el desinstalador de «" + ((ListBoxItem)lista.SelectedItem).Content + "». No se puede deshacer.")) return;

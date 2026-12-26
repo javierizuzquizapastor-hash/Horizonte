@@ -81,7 +81,8 @@ static class Lanzador {
     var hay = Apps().Where(a => Coincide(a.Nombre, texto)).ToList();
     return hay.FirstOrDefault(a => a.Nombre.Length == texto.Length) ?? hay.FirstOrDefault();
   }
-  public static void Abrir(string id) {
+  public static void Abrir(string id) { BarraWindows.AbrirDelante(id, () => Abrir_(id)); }
+  static void Abrir_(string id) {
     if (EsRuta(id) && !Apps().Any(a => a.Id == id)) { Process.Start(new ProcessStartInfo(id) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(id) }); return; }
     Process.Start(new ProcessStartInfo(Entorno.Sistema("explorer.exe"), "\"shell:AppsFolder\\" + id + "\"") { UseShellExecute = false }).Dispose();
   }

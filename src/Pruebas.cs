@@ -658,7 +658,7 @@ static partial class Pruebas {
     // Dichas claramente: tienen que dar justo con la acción.
     var claras = new[] {
       "revisa mi equipo|revisar", "¿Puedes revisar el ordenador, por favor?|revisar", "Oye Sol, hazme un chequeo|revisar", "¿Qué programa consume más memoria?|gasta", "¿por qué va tan lento?|gasta",
-      "acelera el pc|acelerar", "optimiza mi ordenador|optimizar", "libera la ram|optimizar", "cierra los procesos que sobran|optimizar", "libera espacio en el disco|liberar", "libéralo|liberar", "libera los 10,2 GB|liberar", "borra los archivos temporales|liberar", "¿qué has hecho por tu cuenta?|que-ha-hecho", "cierra Discord si falta memoria|cierra-solo|discord", "no cierres Discord por tu cuenta|no-cierra-solo|discord", "algo más ligero que Discord|ligeros|discord", "¿hay una alternativa a Spotify?|ligeros|spotify", "¿qué programas hay más ligeros?|ligeros", "¿qué programas llevo mucho sin abrir?|olvidados", "¿qué puedo desinstalar?|olvidados", "¿cuánto espacio me queda?|disco", "¿qué me ocupa el disco?|temporales", "analiza el disco|temporales", "analiza mis programas|programas-analizar", "¿qué programas me sobran?|programas-analizar", "analiza mis componentes|equipo", "¿qué pieza me conviene cambiar?|equipo", "pon la pantalla al máximo|hercios", "pon la pantalla a 144 Hz|hercios",
+      "acelera el pc|acelerar", "optimiza mi ordenador|optimizar", "libera la ram|optimizar", "cierra los procesos que sobran|optimizar", "libera espacio en el disco|liberar", "libéralo|liberar", "libera los 10,2 GB|liberar", "borra los archivos temporales|liberar", "¿qué has hecho por tu cuenta?|que-ha-hecho", "actualiza Horizonte|actualizar-horizonte", "haz un análisis profundo|a-fondo", "¿cuál es mi cuello de botella?|a-fondo", "¿qué me quita rendimiento?|a-fondo", "analiza el pc a fondo|a-fondo", "mide mientras juego|a-fondo-largo", "¿hay una versión nueva?|actualizar-horizonte", "actualiza Windows|actualizar", "cierra Discord si falta memoria|cierra-solo|discord", "no cierres Discord por tu cuenta|no-cierra-solo|discord", "algo más ligero que Discord|ligeros|discord", "¿hay una alternativa a Spotify?|ligeros|spotify", "¿qué programas hay más ligeros?|ligeros", "¿qué programas llevo mucho sin abrir?|olvidados", "¿qué puedo desinstalar?|olvidados", "¿cuánto espacio me queda?|disco", "¿qué me ocupa el disco?|temporales", "analiza el disco|temporales", "analiza mis programas|programas-analizar", "¿qué programas me sobran?|programas-analizar", "analiza mis componentes|equipo", "¿qué pieza me conviene cambiar?|equipo", "pon la pantalla al máximo|hercios", "pon la pantalla a 144 Hz|hercios",
       "¿qué programas se abren al encender?|inicio", "quita Spotify del inicio|inicio-no|spotify", "que no arranque solo Teams|inicio-no|teams", "pon Discord en el inicio|inicio-si|discord",
       "cierra Word|cerrar|word", "cierra el programa Paint|cerrar|paint", "cierra sesión|sesion", "¿es seguro chrome.exe?|proceso|chrome.exe", "desinstala el programa VLC|desinstalar|vlc", "desinstala Zoom|desinstalar|zoom",
       "pon el modo ahorro|ahorro", "ahorra batería|ahorro", "máxima potencia|", "pon máxima potencia|potencia", "¿qué procesador tengo?|equipo", "¿cuánta ram tengo?|equipo", "¿cuánta batería queda?|bateria",
@@ -1086,11 +1086,37 @@ static partial class Pruebas {
         Foto(charla, Path.Combine(carpeta, "charla-ia.png"), 400, charla.ActualHeight, 1);
         charla.Close();
         {
-          var saludo = new Bocadillo("Aviso", VentanaSol.Dicho(VentanaSol.Saludo, v, () => { }), 30);
+          int cruces = 0;
+          var saludo = new Bocadillo("Aviso", VentanaSol.Dicho(VentanaSol.Saludo, v, () => { }), 30, () => cruces++);
           saludo.Show();
           await Task.Delay(300);
           Foto(saludo, Path.Combine(carpeta, "saludo.png"), saludo.ActualWidth, saludo.ActualHeight, 1);
-          saludo.Close();
+          Arbol(saludo).OfType<Button>().Single(b => "Cerrar".Equals(b.ToolTip)).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+          var enCharla = Charla.Tarjeta(new Consejo { Id = "x", Texto = "x", Boton = "Sí", Orden = "hacer:gasta" }, v, () => { });
+          Comprobar(cruces == 1 && !saludo.IsVisible && enCharla.Child is Grid, "Los avisos se cierran con una crucecita, sin elegir nada");
+        }
+        // Un juego de mentira, de otro programa y a toda pantalla: normal («sin bordes») y de los que se ponen siempre encima.
+        foreach (var encima in new[] { "$false", "$true" }) {
+          var orden = "Add-Type -AssemblyName System.Windows.Forms; $f=New-Object Windows.Forms.Form; $f.Text='Juego de prueba'; $f.FormBorderStyle='None'; $f.StartPosition='Manual'; $f.Bounds=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $f.BackColor='Black'; $f.TopMost=" + encima + "; $f.Add_Shown({$f.Activate()}); [Windows.Forms.Application]::Run($f)";
+          var bloc = Lanzador.Apps().First(a => a.Nombre == "Bloc de notas" || a.Nombre == "Notepad");
+          var ya = new HashSet<int>(Process.GetProcessesByName("Notepad").Select(p => p.Id));
+          using (var juego = Process.Start(new ProcessStartInfo(Entorno.Sistema("powershell.exe"), "-NoProfile -Command \"" + orden + "\"") { UseShellExecute = false, CreateNoWindow = true })) {
+            try {
+              IntPtr w = IntPtr.Zero;
+              for (int i = 0; i < 60 && w == IntPtr.Zero; i++) { await Task.Delay(250); w = BarraWindows.Ventanas().FirstOrDefault(x => BarraWindows.Titulo(x) == "Juego de prueba"); }
+              BarraWindows.PonerDelante(w);
+              await Task.Delay(500);
+              bool tapaba = BarraWindows.Tapando() == w && w != IntPtr.Zero;
+              Lanzador.Abrir(bloc.Id);
+              bool delante = false;
+              for (int i = 0; i < 40 && !delante; i++) { await Task.Delay(250); delante = BarraWindows.ProcesoDelante() == "Notepad" && (encima == "$false" || BarraWindows.IsIconic(w)); }
+              Comprobar(tapaba && delante, "Con un juego " + (encima == "$true" ? "siempre encima" : "sin bordes") + " a pantalla completa, lo que se abre sale delante" + (delante ? "" : ": " + BarraWindows.Delante()));
+            } finally {
+              if (!juego.HasExited) juego.Kill();
+              foreach (var p in Process.GetProcessesByName("Notepad")) using (p) if (!ya.Contains(p.Id)) try { p.Kill(); } catch (InvalidOperationException) { }
+            }
+          }
+          await Task.Delay(500);
         }
         sol.Close();
         Cerebro.Olvidar();

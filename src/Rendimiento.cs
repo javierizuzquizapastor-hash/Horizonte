@@ -16,14 +16,14 @@ sealed class Muestra {
 sealed class Monitor : IDisposable {
   [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
   [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In, Out] ulong[] b);
-  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhOpenQuery(string src, IntPtr user, out IntPtr q);
-  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounter(IntPtr q, string path, IntPtr user, out IntPtr c);
-  [DllImport("pdh.dll")] static extern uint PdhCollectQueryData(IntPtr q);
-  [DllImport("pdh.dll")] static extern uint PdhCloseQuery(IntPtr q);
-  [StructLayout(LayoutKind.Sequential)] struct Valor { public uint Estado; public double Numero; }
-  [StructLayout(LayoutKind.Sequential)] struct Item { public IntPtr Nombre; public Valor Valor; }
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] internal static extern uint PdhOpenQuery(string src, IntPtr user, out IntPtr q);
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] internal static extern uint PdhAddEnglishCounter(IntPtr q, string path, IntPtr user, out IntPtr c);
+  [DllImport("pdh.dll")] internal static extern uint PdhCollectQueryData(IntPtr q);
+  [DllImport("pdh.dll")] internal static extern uint PdhCloseQuery(IntPtr q);
+  [StructLayout(LayoutKind.Sequential)] internal struct Valor { public uint Estado; public double Numero; }
+  [StructLayout(LayoutKind.Sequential)] internal struct Item { public IntPtr Nombre; public Valor Valor; }
   [DllImport("pdh.dll")] static extern uint PdhGetFormattedCounterValue(IntPtr c, uint fmt, IntPtr tipo, out Valor v);
-  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhGetFormattedCounterArray(IntPtr c, uint fmt, ref uint tam, out uint n, IntPtr buf);
+  [DllImport("pdh.dll", CharSet = CharSet.Unicode)] internal static extern uint PdhGetFormattedCounterArray(IntPtr c, uint fmt, ref uint tam, out uint n, IntPtr buf);
 
   IntPtr consulta, disco, gpu;
   long idle0, total0, red0 = -1;

@@ -1,4 +1,4 @@
-// Pruebas de la caja de utilidades. Todo con carpetas y datos inventados: no toca nada de la persona ni de Windows.
+﻿// Pruebas de la caja de utilidades. Todo con carpetas y datos inventados: no toca nada de la persona ni de Windows.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -316,6 +316,33 @@ static partial class Pruebas {
     bool nego = false; try { Automatico.Traer(Path.Combine(d, "malo.zip")); } catch (InvalidDataException) { nego = true; }
     Comprobar(Preferencias.Leer().LuzFuerza == 77 && nego && !File.Exists(Path.Combine(Path.GetDirectoryName(Entorno.Datos), "fuera.json")), "Los ajustes se llevan y se traen, y un archivo ajeno se rechaza");
     Comprobar(Version_.Nueva("{\"tag_name\":\"v1.10.0\"}", new Version(1, 9, 0, 0)) == "1.10.0" && Version_.Nueva("{\"tag_name\":\"v1.9.0\"}", new Version(1, 9, 0, 0)) == null && Version_.Nueva("<html>", new Version(1, 0)) == null, "Sabe si una versión es más nueva");
+
+    string privada, publica, ajena;
+    using (var r = new System.Security.Cryptography.RSACryptoServiceProvider(2048) { PersistKeyInCsp = false }) { privada = r.ToXmlString(true); publica = r.ToXmlString(false); }
+    using (var r = new System.Security.Cryptography.RSACryptoServiceProvider(2048) { PersistKeyInCsp = false }) ajena = r.ToXmlString(false);
+    Func<string, string, byte[]> paquete = (extra, dice) => {
+      var m = new MemoryStream();
+      using (var z = new System.IO.Compression.ZipArchive(m, System.IO.Compression.ZipArchiveMode.Create, true)) {
+        using (var w = z.CreateEntry("Horizonte.exe").Open()) { var yo = File.ReadAllBytes(System.Reflection.Assembly.GetExecutingAssembly().Location); w.Write(yo, 0, yo.Length); }
+        if (extra != null) using (var w = new StreamWriter(z.CreateEntry(extra).Open())) w.Write(dice);
+      }
+      return m.ToArray();
+    };
+    Func<byte[], string> firma = b => { using (var r = new System.Security.Cryptography.RSACryptoServiceProvider { PersistKeyInCsp = false }) { r.FromXmlString(privada); return Convert.ToBase64String(r.SignData(b, "SHA256")); } };
+    var nueva = Path.Combine(d, "nueva"); var puesta = Path.Combine(d, "puesta"); Directory.CreateDirectory(puesta);
+    Func<byte[], string, string, string, bool> abre = (b, f, con, ver) => { try { Version_.Abrir(b, f, con, ver, nueva); return true; } catch (InvalidDataException) { return false; } };
+    var buena = paquete("PresentMon.exe", "nuevo"); var tocada = (byte[])buena.Clone(); tocada[tocada.Length / 2] ^= 1;
+    var intrusa = paquete("..\\fuera.exe", "x");
+    Comprobar(!abre(tocada, firma(buena), publica, Entorno.Version) && !abre(buena, firma(buena), ajena, Entorno.Version) && !abre(buena, "", publica, Entorno.Version) && !abre(intrusa, firma(intrusa), publica, Entorno.Version) && !File.Exists(Path.Combine(d, "fuera.exe")) && !abre(buena, firma(buena), publica, "9.9.9"), "Una actualización manipulada, sin firma, con archivos de más o de otra versión no se instala");
+    bool abierta = abre(buena, firma(buena), publica, Entorno.Version);
+    File.WriteAllText(Path.Combine(puesta, "Horizonte.exe"), "viejo"); File.WriteAllText(Path.Combine(puesta, "PresentMon.exe"), "viejo");
+    bool vuelve = false;
+    using (File.Open(Path.Combine(puesta, "PresentMon.exe"), FileMode.Open, FileAccess.Read, FileShare.None)) try { Version_.Cambiar(nueva, puesta); } catch (IOException) { vuelve = File.ReadAllText(Path.Combine(puesta, "Horizonte.exe")) == "viejo"; }
+    Comprobar(vuelve, "Si no se puede actualizar del todo, se queda la versión de antes");
+    abre(buena, firma(buena), publica, Entorno.Version);
+    Version_.Cambiar(nueva, puesta);
+    Comprobar(abierta && File.ReadAllText(Path.Combine(puesta, "PresentMon.exe")) == "nuevo" && new FileInfo(Path.Combine(puesta, "Horizonte.exe")).Length > 100000 && File.ReadAllText(Path.Combine(puesta, "anterior", "Horizonte.exe")) == "viejo", "Actualizar pone lo nuevo y guarda lo anterior");
+
     var tapado = Semana.Limpio("Error en C:\\Users\\" + Environment.UserName + "\\cosas\\x.txt de " + Environment.MachineName + " a@b.es 192.168.1.4");
     Comprobar(!tapado.Contains(Environment.UserName) && !tapado.Contains(Environment.MachineName) && !tapado.Contains("a@b.es") && !tapado.Contains("192.168") && tapado.Contains("x.txt"), "El informe de un fallo sale sin datos personales: " + tapado);
     Comprobar(VentanaBarra.Pendientes("(3) WhatsApp") == "3" && VentanaBarra.Pendientes("Recibidos (12) - Gmail") == "12" && VentanaBarra.Pendientes("Informe (2024).docx") == null && VentanaBarra.Pendientes("(0) X") == null, "El globo de la barra solo cuenta avisos de verdad");
@@ -344,6 +371,14 @@ static partial class Pruebas {
 
     Comprobar(Alternativas.Para("Discord").Count == 2 && Alternativas.De("Spotify.exe").Nombre == "Spotifast" && Alternativas.De("WINWORD") == null && Alternativas.Todas.All(a => a.Destino == null || a.Destino.StartsWith("https://") || a.Destino.Contains(".")), "Conoce programas más ligeros y no inventa los que no sabe");
     Comprobar(Diagnostico.ParaIA("¿qué hay más ligero que discord para mi pc?").Contains("rustcord.net es una copia con virus") && Diagnostico.ParaIA("¿qué es discord?") == "", "La IA contesta con la lista comprobada de programas ligeros");
+    Func<Action<Toma>, Ficha, string> cuello = (pone, equipo) => String.Join(" ", Profundo.Cuellos(Enumerable.Range(0, 20).Select(i => { var x = new Toma { Cpu = 20, Nucleo = 40, Velocidad = 100, Gpu = 10, Paginas = 0, DiscoMs = 1, DiscoUso = 5, Interrupciones = 1, Vram = 0, Libre = 0.5 }; pone(x); return x; }).ToList(), equipo).Select(x => x.Orden));
+    var pc = new Ficha { VramGB = 8, RamGB = 16 };
+    Comprobar(cuello(x => { }, pc) == "" && cuello(x => { x.Cpu = x.Nucleo = x.Velocidad = x.Gpu = x.Paginas = x.DiscoMs = x.DiscoUso = x.Interrupciones = x.Vram = null; }, pc) == "", "Análisis a fondo: sin nada al límite, o sin datos, no se inventa un cuello de botella");
+    Comprobar(cuello(x => x.Libre = 0.05, pc) == "memoria" && cuello(x => { x.Cpu = 95; x.Nucleo = 100; }, pc) == "procesador" && cuello(x => { x.Cpu = 30; x.Nucleo = 99; }, pc) == "nucleo" && cuello(x => { x.Gpu = 98; x.Nucleo = 99; }, pc) == "grafica" &&
+      cuello(x => x.Vram = 7.9 * (1L << 30), pc) == "vram" && cuello(x => { x.DiscoUso = 95; x.DiscoMs = 60; }, pc) == "disco" && cuello(x => { x.Cpu = 70; x.Velocidad = 50; }, pc) == "frenado" && cuello(x => { x.Cpu = 70; x.Velocidad = 50; }, new Ficha { Virtual = true }) == "" && cuello(x => x.Interrupciones = 15, pc) == "controlador", "Análisis a fondo: distingue memoria, procesador, un núcleo, gráfica, disco, calor y controladores");
+    var frenado = Profundo.Consejos(new List<Punto> { new Punto { Orden = "frenado" } }, pc, "");
+    Comprobar(frenado.Count == 1 && frenado[0].Texto.StartsWith("Antes de comprar nada") && Profundo.Consejos(new List<Punto>(), pc, "").Count == 0 && Profundo.Consejos(new List<Punto> { new Punto { Orden = "memoria" } }, new Ficha { Virtual = true }, "").Single().Texto.Contains("máquina virtual"), "Análisis a fondo: solo recomienda cambiar la pieza que frena");
+    Comprobar(String.Join(" ", Profundo.Fondo(new[] { new DeFondo { Nombre = "word", Cpu = 9 }, new DeFondo { Nombre = "svchost", Cpu = 9 }, new DeFondo { Nombre = "nada", Memoria = 1 << 20 }, new DeFondo { Nombre = "nube", Memoria = 300L << 20 }, new DeFondo { Nombre = "minero", Cpu = 30 } }, new[] { "word" }, n => n == "svchost").Select(p => p.Nombre)) == "minero nube", "Análisis a fondo: en segundo plano solo cuenta lo que gasta y no se está usando");
     Func<string, string[], string> arregla = (pide, hay) => Cerebro.Arreglo(hay.ToList(), pide);
     Comprobar(arregla("libéralo", new[] { "hacer:temporales" }) == "hacer:liberar" && arregla("arréglalo", new[] { "hacer:opinion", "hacer:temporales" }) == "hacer:liberar" && arregla("sí, hazlo tú", new[] { "hacer:gasta" }) == "hacer:optimizar" &&
       arregla("arréglalo todo", new[] { "hacer:hercios", "varias:firmas,analizar" }) == "varias:firmas,analizar" && arregla("quítalo", new[] { "hacer:tirar|C:\\x", "hacer:desinstalar|VLC" }) == "hacer:desinstalar|VLC" && arregla("arréglalo", new string[0]) == null, "«Arréglalo» hace lo que acaba de ofrecer");

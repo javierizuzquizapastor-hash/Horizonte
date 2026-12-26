@@ -57,6 +57,18 @@ static class Ui {
     en.Children.Add(b);
     return b;
   }
+  // Lo mismo, con una crucecita arriba a la derecha para quitarlo sin elegir nada.
+  public static Grid ConCruz(UIElement dentro, Action cerrar) {
+    var g = new Grid();
+    g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+    g.Children.Add(dentro);
+    var x = Icono(g, "\uE711", "Cerrar", cerrar);
+    x.Style = Estilo.De("Plano");
+    x.MinWidth = x.MinHeight = 28; x.Padding = new Thickness(6); x.Margin = new Thickness(4, -4, 0, 0); x.VerticalAlignment = VerticalAlignment.Top;
+    ((TextBlock)x.Content).FontSize = 11;
+    Grid.SetColumn(x, 1);
+    return g;
+  }
   public static Button Icono(Panel en, string glifo, string nombre, Action a) {
     var b = Boton(en, "", a);
     b.Content = Estilo.Glifo(glifo);

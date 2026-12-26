@@ -1,4 +1,4 @@
-// Lo que Horizonte hace solo a ciertas horas o cuando pasa algo: luz cálida, claro y oscuro, fondos, descansos, ahorro y rutinas.
+﻿// Lo que Horizonte hace solo a ciertas horas o cuando pasa algo: luz cálida, claro y oscuro, fondos, descansos, ahorro y rutinas.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -51,7 +51,7 @@ static class Automatico {
   // Cada medio minuto, haya mascota o no.
   public static void Latir(Ventana v) {
     var ahora = DateTime.Now;
-    foreach (var paso in new Action[] { Historial.Latir, () => Noche(v.Pref, ahora), () => Modo(v, ahora), () => FondoDoble.Mirar(v.Pref), () => Fondos(v.Pref), () => Ahorro(v), () => Optimizador.Latir(v), () => Rutinas(v, ahora), () => Parar(v, ahora) })
+    foreach (var paso in new Action[] { Historial.Latir, () => Noche(v.Pref, ahora), () => Modo(v, ahora), () => FondoDoble.Mirar(v.Pref), () => Fondos(v.Pref), () => Ahorro(v), () => Optimizador.Latir(v), () => Version_.Latir(v), () => Rutinas(v, ahora), () => Parar(v, ahora) })
       try { paso(); } catch (Exception ex) { Registro.Anotar("Automático: " + ex.Message); }
   }
 
@@ -304,8 +304,10 @@ partial class Ventana {
       });
     });
     Tarjeta("Versiones", "\uE895", () => {
-      Marca(pagina, "Avisar si hay una versión nueva", Pref.MirarVersion, si => { Pref.MirarVersion = si; Pref.Guardar(); });
-      Texto(Version_.Sitio.Length == 0 ? "Horizonte aún no tiene página de descargas, así que por ahora no mira nada." : "Una vez al día pregunta a " + Version_.Sitio + " cuál es la última. No envía nada tuyo.");
+      Marca(pagina, "Avisar si hay una versión nueva", Pref.AvisarVersion, si => { Pref.AvisarVersion = si; Pref.Guardar(); });
+      Marca(pagina, "Actualizar sola", Pref.ActualizarSola, si => { Pref.ActualizarSola = si; Pref.Guardar(); });
+      Texto("Tienes la " + Entorno.Version + ". Una vez al día mira en GitHub si hay otra; no envía nada tuyo. Si se actualiza sola, lo hace cuando llevas cinco minutos sin tocar el equipo. Tus ajustes y la IA se quedan como están.");
+      Lento(Fila(), "Buscar y actualizar ahora", Version_.Poner);
     });
   }
 }
@@ -317,21 +319,5 @@ static class Process_ {
     // Espera a que esta copia termine: si no, se encontraría con que ya hay una abierta.
     System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Entorno.Sistema("cmd.exe"), "/c " + Entorno.Sistema("ping.exe") + " -n 3 127.0.0.1 >nul & start \"\" \"" + yo + "\"") { UseShellExecute = false, CreateNoWindow = true }).Dispose();
     Application.Current.Shutdown();
-  }
-}
-
-// Aviso de versión nueva. Hasta que Horizonte se publique, Sitio está vacío y no se conecta a ninguna parte.
-static class Version_ {
-  public const string Sitio = "";   // «usuario/horizonte» en GitHub, al publicarlo
-  // Lee el nombre de la última versión («v1.0.0») y dice si es posterior a la de aquí.
-  public static string Nueva(string json, Version mia) {
-    var m = Regex.Match(json ?? "", "\"tag_name\"\\s*:\\s*\"v?(\\d+\\.\\d+(?:\\.\\d+)?)\"");
-    Version v;
-    return m.Success && Version.TryParse(m.Groups[1].Value, out v) && v > new Version(mia.Major, mia.Minor, Math.Max(0, mia.Build)) ? m.Groups[1].Value : null;
-  }
-  public static string Mirar() {
-    if (Sitio.Length == 0) return null;
-    System.Net.ServicePointManager.SecurityProtocol |= System.Net.SecurityProtocolType.Tls12;
-    using (var c = new System.Net.WebClient()) { c.Headers["User-Agent"] = "Horizonte"; return Nueva(c.DownloadString("https://api.github.com/repos/" + Sitio + "/releases/latest"), System.Reflection.Assembly.GetExecutingAssembly().GetName().Version); }
   }
 }

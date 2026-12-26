@@ -172,7 +172,7 @@ static class Consejero {
     if (DateTime.Now < proximoEquipo || Gaming.Activo || Cerebro.Pensando) return;
     proximoEquipo = DateTime.Now.AddDays(1);
     var hilo = new System.Threading.Thread(() => {
-      try { var i = Espacio.Mirar(); Crecimiento.Apuntar(i); equipo = Conclusiones(i, Diagnostico.Leer()); if (Semana.Toca(DateTime.Now)) equipo.Add(new Consejo { Id = "app la semana " + DateTime.Now.ToString("yyyyMMdd"), Tema = "rendimiento", Texto = "Ya tengo el resumen de tu semana.", Boton = "Verlo", Orden = "hacer:semana" }); var nueva = Preferencias.Leer().MirarVersion ? Version_.Mirar() : null; if (nueva != null) equipo.Add(new Consejo { Id = "app version " + nueva, Tema = "seguridad", Texto = "Hay una versión nueva de Horizonte: la " + nueva + ".", Boton = "Verla", Orden = "https://github.com/" + Version_.Sitio + "/releases/latest" }); }
+      try { var i = Espacio.Mirar(); Crecimiento.Apuntar(i); equipo = Conclusiones(i, Diagnostico.Leer()); if (Semana.Toca(DateTime.Now)) equipo.Add(new Consejo { Id = "app la semana " + DateTime.Now.ToString("yyyyMMdd"), Tema = "rendimiento", Texto = "Ya tengo el resumen de tu semana.", Boton = "Verlo", Orden = "hacer:semana" }); }
       catch (Exception ex) { Registro.Anotar("Vigilar equipo: " + ex.Message); }
     }) { IsBackground = true, Priority = System.Threading.ThreadPriority.Lowest };
     hilo.Start();
@@ -222,6 +222,6 @@ static class Consejero {
     MirarSeguridad();
     MirarEquipo();
     DateTime hasta;
-    Actual = Elegir(seguridad.Concat(DeDescargas()).Concat(DeInicio()).Concat(Revisar(l)).Concat(equipo.Where(c => !Sol.Actual.Conocidos.Contains(c.Id))), Sol.Actual).FirstOrDefault(c => !callados.TryGetValue(c.Id, out hasta) || DateTime.Now > hasta);
+    Actual = Elegir(seguridad.Concat(DeDescargas()).Concat(DeInicio()).Concat(Revisar(l)).Concat(Version_.Avisos()).Concat(equipo.Where(c => !Sol.Actual.Conocidos.Contains(c.Id))), Sol.Actual).FirstOrDefault(c => !callados.TryGetValue(c.Id, out hasta) || DateTime.Now > hasta);
   }
 }

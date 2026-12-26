@@ -10,8 +10,8 @@ using System.Windows;
 [assembly: AssemblyTitle("Horizonte")]
 [assembly: AssemblyProduct("Horizonte")]
 [assembly: AssemblyDescription("Windows, más limpio y más fácil")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyFileVersion("1.0.3.0")]
 
 static class Programa {
   public static double ArranqueMs;
@@ -80,6 +80,7 @@ static class Programa {
         return 0;
       }
       if (modo == "--vigilar") { Gaming.EsperarYRestaurar(int.Parse(args[1])); return 0; }
+      if (modo == "--sirve") { Preferencias.Leer(); Estilo.Glifo("\uE73E"); return 0; }   // la versión nueva, antes de ponerla: ¿arranca aquí?
       if (modo == "--elevado") return Elevado(args);
       if (modo == "--probar") return Pruebas.Ejecutar(args[1], args.Length > 2 ? args[2] : null);
 
@@ -102,7 +103,7 @@ static class Programa {
       if (modo == "--capturas") return Pruebas.Capturas(app, args[1], args.Length > 2 ? args[2] : null);
       if (modo == "--relevo") {   // la copia recién instalada espera a que termine la que instaló
         try { Process.GetProcessById(int.Parse(args[1])).WaitForExit(15000); } catch (ArgumentException) { }
-        modo = "";
+        modo = args.Length > 2 ? args[2] : "";
       }
       bool fondo = modo == "--fondo";   // arranque con Windows: sin ventana
       if (modo == "--instalar") Cerrar();   // para actualizar encima de la copia en marcha
@@ -123,6 +124,7 @@ static class Programa {
         v.Closed += (s, e) => app.Shutdown();
         v.Residir();
         if (!fondo) v.Show();
+        if (fondo && args[0] == "--relevo") v.Dispatcher.BeginInvoke((Action)(() => Notita.Decir("Horizonte está actualizado: versión " + Entorno.Version + ".")), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         app.Run();
       }
       return 0;

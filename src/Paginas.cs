@@ -35,6 +35,8 @@ partial class Ventana {
     if (i == null) throw new InvalidOperationException("Selecciona primero un elemento de la lista.");
     return (string)i.Tag;
   }
+  // Las listas largas se llenan con la página ya a la vista: si no, tarda en abrirse.
+  void Luego(Action a) { Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, (Action)(() => Ui.Intentar(a))); }
   static void Poner(ListBox l, string texto, string id) { l.Items.Add(new ListBoxItem { Content = texto, Tag = id }); }
 
   // Un nombre, su cifra y una raya que se llena.
@@ -123,6 +125,32 @@ partial class Ventana {
 
   // ---------- Rendimiento ----------
   void PaginaRendimiento() {
+    Tarjeta("Análisis a fondo", "\uE9D9", () => {
+      Texto("Busca qué frena el equipo: mide todas las piezas a la vez, lo que gasta en segundo plano y qué merecería la pena cambiar. Solo mira.");
+      var fila = Fila();
+      var estado = Texto(Profundo.Andando ? "Midiendo de fondo…" : "");
+      var sale = new StackPanel();
+      Action<Contestacion> contar = r => {
+        sale.Children.Clear();
+        if (r == null) return;
+        sale.Children.Add(new TextBlock { Text = r.Texto, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 4, 0, 10) });
+        var t = new Turno(); t.Botones.AddRange(r.Botones);
+        sale.Children.Add(Charla.Botones(t, this, o => { }));
+      };
+      Button uno = null, parar = null;
+      uno = Boton(fila, "Analizar ahora (1 minuto)", async () => {
+        uno.IsEnabled = false; parar.Visibility = Visibility.Visible;
+        try { contar(await System.Threading.Tasks.Task.Run(() => Profundo.Hacer(60, d => Dispatcher.BeginInvoke((Action)(() => estado.Text = d))))); }
+        catch (Exception ex) { Registro.Anotar(ex.ToString()); Decir(ex.Message); }
+        estado.Text = ""; uno.IsEnabled = true; parar.Visibility = Visibility.Collapsed;
+      });
+      uno.Style = Estilo.De("Principal");
+      Boton(fila, "Medir 5 minutos mientras juego o trabajo", () => Decir(Profundo.Largo(r => { Cerebro.Contestar(r); contar(r); estado.Text = ""; })));
+      parar = Boton(fila, "Parar", Profundo.Parar);
+      parar.Visibility = Profundo.Andando ? Visibility.Visible : Visibility.Collapsed;
+      pagina.Children.Add(sale);
+      contar(Profundo.Ultimo);
+    });
     Titulo("Ahora mismo");
     Medidor cpu = new Medidor(pagina), ram = new Medidor(pagina), gpu = new Medidor(pagina);
     var cifras = Texto("");

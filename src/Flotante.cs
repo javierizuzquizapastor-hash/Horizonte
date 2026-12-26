@@ -162,7 +162,8 @@ class Charla : DockPanel {
     if (c.Boton != null) Ui.Boton(fila, c.Boton, () => { Consejero.AhoraNo(); alIrse(); Cerebro.Cumplir(c.Orden, v); }).Style = Estilo.De("Principal");
     Ui.Boton(fila, c.No, () => { Consejero.AhoraNo(); if (alNo != null) alNo(); if (c.OrdenNo != null) Cerebro.Cumplir(c.OrdenNo, v); else Cerebro.Avisar(); });
     dentro.Children.Add(fila);
-    caja.Child = dentro;
+    if (alNo != null) caja.Child = dentro;   // en el bocadillo, que ya lleva la suya
+    else caja.Child = Ui.ConCruz(dentro, () => { Consejero.AhoraNo(); Cerebro.Avisar(); });
     return caja;
   }
 }

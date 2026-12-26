@@ -8,14 +8,14 @@ Horizonte pone un menú, una barra y una configuración sencillos encima de Wind
 
 ## Instalar
 
-1. Descarga **Horizonte-1.0.1.exe** en **Releases** (1,1 GB). Va todo dentro.
+1. Descarga **Horizonte-1.0.3.exe** en **Releases** (1,1 GB). Va todo dentro.
 2. Ábrelo y elige:
    - **Versión básica** (lo justo y fácil) o **Versión normal** (todo a la vista). Se cambia cuando quieras en Opciones, sin reinstalar.
    - Si quieres incluir la **IA** para conversar, que ocupa 1 GB. Se puede añadir después.
 3. Pulsa **Instalar**.
 
 > Windows puede avisar de que no conoce el programa, porque no está firmado con un certificado de pago. En ese caso: «Más información» → «Ejecutar de todas formas». Antes puedes comprobar que el archivo es el original comparando su huella con `SHA256.txt`:
-> `Get-FileHash .\Horizonte-1.0.1.exe`
+> `Get-FileHash .\Horizonte-1.0.3.exe`
 
 Necesitas Windows 11, o Windows 10 al día (2004 o posterior; en pruebas), de 64 bits, 4 GB de memoria (8 GB para que la IA vaya bien) y 2,5 GB libres durante la instalación completa.
 
@@ -35,7 +35,7 @@ Se asoma tras la barra. Tócala y háblale, escríbele en la islita de arriba (`
 
 - **Sale a avisarte** si algo va mal: el equipo se calienta demasiado, una aplicación se come la memoria, un programa nuevo que se cuela en el inicio, una descarga que conviene comprobar, poco espacio, la batería… Tú eliges de qué.
 - **Se personaliza**: nombre, figura, color, tamaño, forma de hablar, botones rápidos y rutinas propias («modo cine» → baja la luz, sube el volumen…).
-- **Siempre pregunta** antes de algo que no tiene vuelta atrás. La IA solo conversa: nunca elige ni ejecuta acciones por su cuenta.
+- **Pregunta** antes de lo que no tiene vuelta atrás, salvo que se lo pidas con todas las letras («libera espacio»). La IA solo conversa: lo que se hace solo, como recoger memoria, sigue reglas fijas, queda apuntado y se apaga en Automático.
 
 ## Y además
 
@@ -46,6 +46,7 @@ Se asoma tras la barra. Tócala y háblale, escríbele en la islita de arriba (`
 - Atajos para todo (`Ctrl + Alt + K` enseña la lista) y un panel de juego (`Ctrl + Alt + G`).
 - Un buscador que encuentra cualquier ajuste, y cosas que se hacen solas: luz cálida, claro de día y oscuro de noche, descansos.
 - Analiza el disco entero, los programas y los componentes, y dice qué cambiaría primero y por qué.
+- Un análisis a fondo que mide el equipo mientras lo usas y encuentra el cuello de botella.
 - Modo juego automático y ajustado a cada PC, con MSI Afterburner y RivaTuner si los quieres.
 - Limpieza, programas de inicio y rendimiento.
 - Todo lo que cambia queda apuntado y se puede deshacer, de uno en uno o entero.
@@ -58,9 +59,13 @@ Se asoma tras la barra. Tócala y háblale, escríbele en la islita de arriba (`
 
 ## Privacidad
 
-No hay cuentas, ni estadísticas, ni servidores de Horizonte. La IA funciona sin internet y debajo de cada respuesta se ve qué datos ha usado. Horizonte solo usa internet cuando tú abres algo que lo necesita: una web o búsqueda, los vídeos y la música del panel lateral, descargar otro modelo de IA (de Hugging Face), instalar programas, probar tu conexión o avisarte de versiones nuevas, si lo activas. Pasar archivos al móvil va por tu wifi, sin salir de casa. El dictado y la voz son los de Windows, sin conexión. El micrófono solo escucha cuando tocas la mascota, salvo que actives «oye Sol».
+No hay cuentas, ni estadísticas, ni servidores de Horizonte. La IA funciona sin internet y debajo de cada respuesta se ve qué datos ha usado. Horizonte solo usa internet cuando tú abres algo que lo necesita: una web o búsqueda, los vídeos y la música del panel lateral, descargar otro modelo de IA (de Hugging Face), instalar programas, o probar tu conexión. Aparte de eso, una vez al día mira en GitHub si hay una versión nueva, sin enviar nada tuyo; se apaga en Automático → Versiones. Pasar archivos al móvil va por tu wifi, sin salir de casa. El dictado y la voz son los de Windows, sin conexión. El micrófono solo escucha cuando tocas la mascota, salvo que actives «oye Sol».
 
 La IA incluida es pequeña para que funcione en cualquier PC: **puede equivocarse**.
+
+## Actualizarlo
+
+Horizonte avisa cuando hay una versión nueva y la pone él: son unos pocos MB y conserva tus ajustes y la IA. También en Automático → Versiones, o diciendo «actualiza Horizonte». Cada actualización va firmada y se comprueba antes de instalarla. Desde la 1.0.1 o anteriores hay que instalar la 1.0.3 a mano, encima.
 
 ## Quitarlo
 

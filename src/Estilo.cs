@@ -22,12 +22,12 @@ sealed class Preferencias {
   public int Version;      // 2: panel lateral con menos cosas de salida. 3: traductor, transcriptor y WhatsApp
   public List<string> LateralWebs = new List<string> { "whatsapp", "tiktok", "youtube", "instagram", "spotify" };
   public Dictionary<string, string> Atajos = new Dictionary<string, string>();   // solo los cambiados
-  public bool Portapapeles, AhorroSolo, LuzCalida, ModoPorHoras, Sencillo, IslaMusica, MirarVersion;
+  public bool Portapapeles, AhorroSolo, LuzCalida, ModoPorHoras, Sencillo, IslaMusica, ActualizarSola;
   public string LuzDe = "21:00", LuzA = "07:00", ClaroDe = "08:00", OscuroDe = "20:00", ModoPuesto = "", FondoCarpeta = "";
   public int LuzFuerza = 50, FondoMinutos = 60, Descanso;
   public long FondoUltimo;   // cuándo se cambió el fondo, en UTC
   public string Zonas = "Dos mitades";
-  public bool FondoConModo = true, FondoRepuesto, Optimizar = true;
+  public bool FondoConModo = true, FondoRepuesto, Optimizar = true, AvisarVersion = true;
   public string FondoPuesto = "", FotoClaro = "", FotoOscuro = "";   // para qué modo está puesto el de ahora, y el de cada uno
   public bool BarraBuscar = true, BarraTodas = true;
   public string BarraReloj = "Hora y fecha", BarraIconos = "Según el sitio", IslaSitio = "Centro";
