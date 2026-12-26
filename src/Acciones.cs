@@ -83,16 +83,25 @@ static class Acciones {
     A("gasta", "Tu equipo", "Ver qué gasta más", 0, @"^(?:que|cual|quien)(?: programa| proceso| aplicacion)?.*(?:gasta|consume|come|comiendo|usa|usando|ocupa|chupa)\b.*(?:memoria|ram|cpu|procesador|recursos|equipo|pc|ordenador)|^(?:por que|porque) (?:me )?(?:va|esta)(?: tan| muy)? (?:lento|lenta|mal).*",
       "qué consume memoria|quién se está comiendo la ram|qué programa gasta más|por qué se calienta el ordenador|por qué suena tanto el ventilador|qué está usando el procesador|va lento qué pasa|está al cien por cien|el ventilador no para",
       (x, v) => Diagnostico.Rendimiento(), true),
+    A("no-cierra-solo", "Tu equipo", "Que no cierre un programa por su cuenta", 1, @"^(?:no cierres|deja de cerrar) (?:el |la )?(?<x>.+?) (?:por tu cuenta|tu sol[oa]|sol[oa]|cuando falte memoria|si falta memoria|nunca)$", "", (x, v) => Optimizador.Cerrable(x, false)),
+    A("cierra-solo", "Tu equipo", "Cerrar un programa cuando falte memoria", 1, @"^(?:puedes cerrar|cierra|cierrame) (?:el |la )?(?<x>.+?) (?:por tu cuenta|tu sol[oa]|cuando (?:falte|quede poca) memoria|si (?:falta|queda poca) memoria|cuando no l[oa] use|si no l[oa] uso)$", "", (x, v) => Optimizador.Cerrable(x, true)),
+    A("optimizar", "Tu equipo", "Optimizar el equipo", 1, @"^(?:optimiza|optimizar|optimizame)(?:lo|me)?(?: todo)?(?: el| mi| la)?(?: equipo| pc| ordenador| windows| rendimiento| ram| memoria)*$|^(?:libera|liberar|liberame|limpia|vacia|recoge)(?: la| mas| un poco de)? (?:ram|memoria)(?: ram)?$|^cierra (?:lo que|los (?:programas|procesos) que) (?:no (?:uso|use|haga falta|necesito)|sobran?)(?: .*)?$|^cierra (?:los )?procesos(?: .*)?$",
+      "optimiza la memoria|cierra los procesos que sobran|me falta memoria ram", (x, v) => Optimizador.Ahora(), true),
+    A("que-ha-hecho", "Tu equipo", "Ver qué ha optimizado sola", 0, @"^que has (?:hecho|optimizado|cerrado)(?: hoy| ayer| tu| por tu cuenta| sol[oa]| ultimamente)*$", "", (x, v) => Optimizador.Contar(), true),
+    A("ligeros", "Tu equipo", "Programas más ligeros", 0, @"^(?:dime |recomiendame |hay |conoces |busca(?:me)? |quiero |dame )?(?:(?:algun|un|una|el|la|algo|alguna|que|otr[oa]) ?)?(?:programa |aplicacion |app |cosa |version )?(?:mas )?(?:liger[oa]|alternativa(?: mas)?(?: ligera)?)(?: que| al?| de| para)(?: el| la)? (?<x>.+)$|^(?:que |dime |recomiendame |hay |conoces )?(?:programas|aplicaciones|apps|alternativas)(?: hay)?(?: mas)? (?:ligeras|ligeros|que (?:gasten|consuman|ocupen) menos(?: ram| memoria)?)$|^(?:que uso|que pongo|que hay) en (?:vez|lugar) de (?<x>.+)$",
+      "qué programas más ligeros me recomiendas|cambia mis programas por otros que gasten menos", (x, v) => Alternativas.Contar(x), true),
+    A("ligero-instalar", "Tu equipo", "Instalar un programa ligero", 1, null, "", (x, v) => { Recomendados.Instalar(x); return "Se ha abierto una ventana que lo descarga de su sitio oficial. Cuando te guste, dime «desinstala» y el nombre del antiguo."; }),
     A("acelerar", "Tu equipo", "Acelerar el equipo", 2, @"^(?:acelera|optimiza|mejora|agiliza)(?:lo|me)?(?: el| mi)?(?: equipo| pc| ordenador| windows| rendimiento)*$|^haz que (?:vaya|funcione|corra) mas rapido$",
       "acelera el ordenador|haz que vaya más rápido|esto va a pedales|el pc va fatal|va lentísimo arréglalo|optimiza windows|quita lo que sobra de windows|quita los anuncios de windows|limpia el ordenador|el equipo se arrastra|va como una tortuga|quiero que vaya más rápido",
       (x, v) => Acelerar.Ahora() + " Se puede deshacer en Recuperación, salvo los temporales borrados.", true,
       x => "Puedo quitar anuncios y sugerencias de Windows, borrar temporales de más de un día y hacer que tus programas arranquen antes. ¿Lo hago?"),
+    // Pedirlo con estas palabras o pulsar el botón que dice cuánto se borra ya es el permiso: no se pregunta otra vez.
+    A("liberar", "Tu equipo", "Liberar espacio", 1, @"^(?:libera|liberar|liberame|despeja)(?:lo|los|me)?(?: ya| todo)*$|^(?:libera|liberar|liberame|despeja)(?: un poco de| algo de| mas| el| los| ese| esos| todo el)?(?: espacio| sitio| hueco| disco|(?: [\d.,]+)? ?(?:gb|gigas|mb|megas))(?: .*)?$|^(?:borra|elimina|limpia|quita)(?: los| el)?(?: archivos)? temporales$", "",
+      (x, v) => { if (v != null && Espacio.Ultimo == null) Espacio.Mirar(); return Liberar(); }, true),
     A("temporales", "Tu equipo", "Mirar qué ocupa el disco", 0, @"^(?:mira |ver |ensename |dime )?(?:que|quien|cual)(?: es lo que)?(?: mas)? (?:me )?(?:ocupa|llena|esta llenando|esta ocupando)(?: mas)?(?: el| mi| en el)? (?:disco|espacio|sitio).*$|^analiza(?:me)?(?: el| mi)? (?:disco|disco duro|almacenamiento|espacio)$|^(?:limpia|borra|elimina|vacia)(?: los| el)?(?: archivos)?(?: temporales| disco| disco duro| basura)$|^(?:libera|haz)(?: un poco de| algo de| mas)? (?:espacio|sitio|hueco|disco)(?: en.*)?$",
       "borra los archivos temporales|libera espacio|me quedo sin sitio|no me queda espacio en el disco|el disco está lleno|no me cabe nada más|limpia la basura|necesito hueco para guardar fotos|no puedo guardar más archivos",
       (x, v) => Espacio.Contar(Espacio.Mirar()), true),
     A("tirar", "Tu equipo", "Tirar un archivo a la papelera", 2, null, "", (x, v) => Espacio.APapelera(x), true, x => "¿Mando «" + Path.GetFileName(x) + "» a la papelera? Se puede recuperar hasta que la vacíes."),
-    // Solo llega desde un botón que ya ha dicho lo que se borra: pulsarlo es el permiso, no se pregunta otra vez.
-    A("liberar", "Tu equipo", "Liberar espacio", 1, null, "", (x, v) => Liberar(), true),
     A("temperatura", "Tu equipo", "Ver la temperatura", 0, @"^(?:que|cual|como|a que|mira|dime).*temperatura(?! (?:hace|hara)).*$|^(?:se )?(?:esta|estas)(?: muy| demasiado)? (?:caliente|calentando|sobrecalentando).*", "", (x, v) => Temperatura(), true),
     A("aligerar", "Tu equipo", "Hacer que un programa gaste menos", 0, @"^(?!cuanta|cuanto|que |quien)(?<x>[\w.+-]{2,30}) (?:me )?(?:consume|gasta|ocupa|usa|come)(?: mucha| demasiada| mucho)(?: memoria| ram)?$", "", (x, v) => Aligerar(x)),
     A("app-bien", "Tu equipo", "No avisar más de un programa", 1, null, "", (x, v) => { Consejero.Conocer("app " + x); return "Vale, no te vuelvo a avisar por " + x + "."; }),
@@ -127,6 +136,8 @@ static class Acciones {
         Process.Start(new ProcessStartInfo(Entorno.Sistema("cmd.exe"), "/c \"" + p.Quitar + "\"") { UseShellExecute = false, CreateNoWindow = true }).Dispose();
         return "He abierto el desinstalador de " + p.Nombre + ". Sigue sus pasos.";
       }, false, x => "Se abrirá el desinstalador de «" + x + "». No se puede deshacer. ¿Sigo?"),
+    A("olvidados", "Tu equipo", "Ver programas que no uso", 0, @"^(?:que|cuales|dime|ver|busca|mira|hay)(?: que| los| mis)* (?:programas|aplicaciones|apps|juegos) .*(?:no (?:uso|abro|utilizo)|sin (?:abrir|usar)|puedo (?:quitar|desinstalar|borrar)|olvidad[oa]s).*$|^(?:que|cual) (?:puedo|deberia) (?:desinstalar|quitar)$", "programas que llevo mucho sin abrir|qué aplicaciones no uso",
+      (x, v) => Espacio.Sugerir(Espacio.Ultimo ?? Espacio.Mirar()), true),
     A("programas", "Tu equipo", "Ver los programas instalados", 0, @"^(?!.*(?:sobran|no uso|puedo quitar|fallan))(?:que|ver|ensename)(?: mis| los)? programas(?: tengo| instalados)?.*", "quiero desinstalar un programa|ya no uso un programa y quiero quitarlo|qué tengo instalado",
       Ir("pagina:10", "Aquí tienes tus programas. Elige uno y pulsa «Desinstalar programa».")),
     A("ahorro", "Tu equipo", "Ahorrar energía", 1, "^" + Poner + @"(?: el)?(?: modo)?(?: de)? ahorro.*|^ahorra (?:bateria|energia)$", "gasta menos batería|se me acaba enseguida la batería|que dure más la batería|consume menos|modo ahorro",
@@ -407,10 +418,12 @@ static class Acciones {
     var antes = IA.DiscoGB();
     Temporales.Borrar(Temporales.Carpeta);
     var abiertos = new List<string>();
-    if (Espacio.Ultimo != null) { Espacio.VaciarCaches(Espacio.Ultimo, abiertos); Espacio.Ultimo.Temporales = 0; }
+    if (Espacio.Ultimo != null) { Temporales.Borrado += Espacio.VaciarCaches(Espacio.Ultimo, abiertos); Espacio.Ultimo.Temporales = 0; }
     var ahora = IA.DiscoGB();
+    // Mientras se borra, otros programas escriben: lo borrado cuenta aunque el hueco no se note.
+    var quitado = Math.Max((long)((ahora - antes) * 1073741824), Temporales.Borrado);
     var papelera = Espacio.EnPapelera();
-    var r = Texto("Hecho: " + Espacio.Tam((long)(Math.Max(0, ahora - antes) * 1073741824)) + " más. Quedan " + ahora.ToString("0.0") + " GB libres." +
+    var r = Texto((quitado < 1 << 20 ? "No quedaba nada que quitar. Quedan " : "Hecho: he quitado " + Espacio.Tam(quitado) + ". Quedan ") + ahora.ToString("0.0") + " GB libres." +
       (abiertos.Count > 0 ? "\nNo he tocado lo de " + String.Join(", ", abiertos.Take(3)) + " porque está abierto. Ciérralo y vuelve a pedírmelo." : "") + (papelera > 1 << 20 ? "\nEn la papelera hay " + Espacio.Tam(papelera) + " más." : ""));
     return papelera > 1 << 20 ? r.Con("Vaciar la papelera", "hacer:papelera") : r;
   }
@@ -420,11 +433,8 @@ static class Acciones {
     return Texto(String.Join("\n", c.Select(x => x.Item1 + ": " + x.Item2.ToString("0") + " °C" + (x.Item2 >= x.Item3 ? ", demasiado." : ", normal.")))).Con("Ver qué gasta", "hacer:gasta");
   }
   static Contestacion Aligerar(string x) {
-    var n = x.ToLowerInvariant();
-    if (n.StartsWith("discord")) return Texto("Discord tiene una versión nueva y más ligera, Discord Phoenix. Se activa dentro de Discord: Ajustes, busca «Phoenix» y pulsa «Switch to Phoenix». Se puede volver atrás.\nDe momento solo la tienen quienes pagan Nitro; Discord dice que será gratis para todos." +
-      "\nNo la descargues de otro sitio: hay programas con el mismo nombre que no son de Discord.").Con("Ver la guía de Discord", "https://support.discord.com/hc/en-us/articles/45653406599575").Con("Cerrar Discord", "hacer:cerrar|discord");
-    if (Regex.IsMatch(n, "^(chrome|msedge|edge|firefox|brave|opera|vivaldi)$")) return Texto("En un navegador, cada pestaña abierta ocupa memoria. Cierra las que no uses y quita las extensiones que no necesites.").Con("Cerrar " + x, "hacer:cerrar|" + (n == "edge" ? "msedge" : x));
-    return Texto("Si no lo estás usando, lo mejor es cerrarlo. Si tienes algo sin guardar, te preguntará.").Con("Cerrar " + x, "hacer:cerrar|" + x);
+    var r = Alternativas.De(x) == null ? Texto("Si no lo estás usando, lo mejor es cerrarlo. Si tienes algo sin guardar, te preguntará.") : Alternativas.Contar(x);
+    return r.Con("Cerrar " + x, "hacer:cerrar|" + (x.Equals("edge", StringComparison.OrdinalIgnoreCase) ? "msedge" : x)).Con("Ciérralo tú si falta memoria", "hacer:cierra-solo|" + x);
   }
   static Contestacion Inicio() {
     var l = Arranque.Listar().Where(p => p.Activo && p.Nombre != "Horizonte").Select(p => new { p, mb = p.Memoria() >> 20 }).OrderByDescending(x => x.mb).ToList();

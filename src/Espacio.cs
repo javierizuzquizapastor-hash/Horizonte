@@ -80,6 +80,19 @@ static class Espacio {
     }
   }
 
+  // Para contestar sin hacer esperar: lo último que se midió o, si no hay, lo que dé tiempo. El repaso sigue por detrás para la próxima.
+  static System.Threading.Tasks.Task repaso;
+  static readonly object cerrojo = new object();
+  public static InformeDisco Rapido(int ms = 4000) {
+    if (Ultimo != null) return Ultimo;
+    System.Threading.Tasks.Task t;
+    lock (cerrojo) t = repaso = repaso == null || repaso.IsCompleted ? System.Threading.Tasks.Task.Factory.StartNew(() => {
+      try { Mirar(); } catch (Exception ex) { Registro.Anotar("Repaso del disco: " + ex.Message); }
+    }, System.Threading.Tasks.TaskCreationOptions.LongRunning) : repaso;
+    t.Wait(ms);
+    return Ultimo ?? new InformeDisco();
+  }
+
   // raices: por defecto, los discos internos menos la carpeta de Windows, que se cuida sola.
   public static InformeDisco Mirar(string[] raices = null, string perfil = null) {
     var unidad = Path.GetPathRoot(Environment.SystemDirectory);
@@ -148,8 +161,16 @@ static class Espacio {
     return r;
   }
   // Solo lo que consta que se abrió y hace mucho: de lo que Windows no sabe nada no se dice nada.
-  public static List<Bulto> Olvidados(InformeDisco i, DateTime ahora) {
-    return i.Programas.Where(b => b.Bytes > 200L << 20 && b.Fecha > DateTime.MinValue && b.Fecha < ahora.AddDays(-90)).ToList();
+  public static List<Bulto> Olvidados(InformeDisco i, DateTime ahora, long desde = 200L << 20) {
+    return i.Programas.Where(b => b.Bytes > desde && b.Fecha > DateTime.MinValue && b.Fecha < ahora.AddDays(-90)).ToList();
+  }
+
+  public static Contestacion Sugerir(InformeDisco i) {
+    var l = Olvidados(i, DateTime.Now, 20L << 20).OrderByDescending(b => b.Bytes).Take(8).ToList();
+    if (l.Count == 0) return new Contestacion { Texto = "No veo ninguno que lleves más de tres meses sin abrir. Solo cuento los que Windows tiene apuntados." }.Con("Ver todos mis programas", "pagina:10");
+    var r = new Contestacion { Texto = "Yo quitaría los que ya no uses. Quitarlos todos libera " + Tam(l.Sum(b => b.Bytes)) + ":\n" + String.Join("\n", l.Select(b => "• " + b.Nombre + ", " + Tam(b.Bytes) + ", sin abrir desde " + Hace(b.Fecha) + ".")) };
+    foreach (var b in l) r.Con("Quitar " + Corto(b.Nombre, 22), "hacer:desinstalar|" + b.Nombre);
+    return r;
   }
 
   // ---------- quitar ----------

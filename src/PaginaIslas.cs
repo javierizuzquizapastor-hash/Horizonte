@@ -35,7 +35,11 @@ partial class Ventana {
     Elegir("iconos", VentanaBarra.Iconos, Array.IndexOf(VentanaBarra.Iconos, Pref.BarraIconos), n => { Pref.BarraIconos = VentanaBarra.Iconos[n]; Pref.Guardar(); Refrescar(); });
     Marca(pagina, "Botón de buscar", Pref.BarraBuscar, si => { Pref.BarraBuscar = si; Pref.Guardar(); Refrescar(); });
     Marca(pagina, "También en las demás pantallas", Pref.BarraTodas, si => { Pref.BarraTodas = si; Pref.Guardar(); if (barras.Count > 0) PonerBarras(); });
-    Texto("Para ordenar o quitar aplicaciones, clic derecho sobre su icono en la barra.");
+    Texto("Para anclar, quitar u ordenar aplicaciones, clic derecho sobre su icono en la barra o en el menú.");
+    Boton(Fila(), "Ponerla como la barra de Windows", () => {
+      if (!Confirmar("La barra volverá a tener lo que hay anclado en la de Windows, en el mismo orden. ¿Sigo?")) return;
+      Lanzador.BarraComoWindows(); Refrescar(); Decir("Hecho.");
+    });
 
     Titulo("Islita de arriba");
     Marca(pagina, "Mostrar la islita", Pref.Isla, si => { Pref.Isla = si; Pref.Guardar(); Escritorio(); });

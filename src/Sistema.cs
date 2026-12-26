@@ -118,7 +118,7 @@ partial class Ventana {
     Application.Current.Exit += (s, e) => icono.Dispose();
     TeclaWindows.Activa = Pref.TeclaWindows;
     TeclaWindows.Iniciar(AbrirLanzador, AbrirConfiguracion);
-    Application.Current.Exit += (s, e) => { BarraWindows.Mostrar(true); if (Luz.Puesta) Luz.Poner(0); };
+    Application.Current.Exit += (s, e) => { BarraWindows.Mostrar(true); if (Luz.Puesta) Luz.Poner(0); if (Pref.Instalado && !Gaming.Activo) Freno.Soltar(); };
     Escritorio();
     Atajos.Poner(this);
     Portapapeles.Poner(this);
@@ -244,6 +244,7 @@ partial class Ventana {
     try { Refrescar_(); } finally { refrescando = false; }
   }
   protected override void OnClosed(EventArgs e) { saliendo = true; base.OnClosed(e); }
+  public void Repintar() { Refrescar(); }
   void Refrescar_() {
     if (saliendo) return;   // al cerrar, el foco cambia de ventana y la barra ya no existe
     // Con un juego o un vídeo a pantalla completa no se pone nada encima.

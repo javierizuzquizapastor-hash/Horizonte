@@ -116,9 +116,12 @@ class VentanaLanzador : Window {
 
   ContextMenu Menu_(string id) {
     var m = new ContextMenu();
-    var anclar = new MenuItem { Header = Lanzador.Anclados().Contains(id) ? "Quitar de anclados" : "Anclar al menú y a la barra" };
+    var anclar = new MenuItem { Header = Lanzador.Anclados().Contains(id) ? "Quitar del menú" : "Anclar al menú" };
     anclar.Click += (s, e) => { Lanzador.Anclar(id); PonerAnclado(); Llenar(); };
     m.Items.Add(anclar);
+    var barra = new MenuItem { Header = Lanzador.EnBarra().Contains(id) ? "Quitar de la barra" : "Anclar a la barra" };
+    barra.Click += (s, e) => Ui.Intentar(() => { Lanzador.AnclarBarra(id); dueno.Repintar(); Llenar(); });
+    m.Items.Add(barra);
     if (Lanzador.Anclados().Contains(id)) Orden.Entradas(m, "antes", "después", d => { Lanzador.Mover(id, d); PonerAnclado(); });
     m.Opened += (s, e) => ocupado = true;
     m.Closed += (s, e) => ocupado = false;

@@ -163,6 +163,7 @@ static class Temporales {
     }
     return l;
   }
+  public static long Borrado;   // bytes de la última vez
   public static string Borrar(string raiz) {
     var completa = Path.GetFullPath(raiz).TrimEnd('\\') + "\\";
     if (!completa.StartsWith(Carpeta, StringComparison.OrdinalIgnoreCase))
@@ -173,6 +174,7 @@ static class Temporales {
       try { long t = f.Length; f.Delete(); n++; bytes += t; }
       catch (IOException) { saltados++; } catch (UnauthorizedAccessException) { saltados++; }
     }
+    Borrado = bytes;
     Registro.Anotar("Temporales: " + n + " borrados, " + bytes + " bytes, " + saltados + " en uso");
     return n + " archivos borrados (" + (bytes / 1048576.0).ToString("0.0") + " MB). " + saltados + " en uso o protegidos.";
   }

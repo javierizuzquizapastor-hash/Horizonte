@@ -78,15 +78,59 @@ static class BarraWindows {
   [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int acceso, bool heredar, uint id);
   [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
   [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetApplicationUserModelId(IntPtr proceso, ref int largo, StringBuilder id);
+  [DllImport("shell32.dll")] static extern int SHGetPropertyStoreFromIDList(IntPtr lista, int opciones, ref Guid interfaz, [MarshalAs(UnmanagedType.Interface)] out Propiedades p);
+  [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr proceso, int opciones, StringBuilder ruta, ref int largo);
+  static string Texto(Propiedades p, string formato, int numero) {
+    var clave = new Clave { Formato = new Guid(formato), Numero = numero };
+    Valor v;
+    p.Leer(ref clave, out v);
+    var s = v.Tipo == 31 ? Marshal.PtrToStringUni(v.Dato) : null;
+    PropVariantClear(ref v);
+    return s;
+  }
+  // Lo anclado en la barra de Windows, en orden: identificador y .exe. Windows lo guarda como una fila de trozos: un 0, su largo y su contenido.
+  public static List<KeyValuePair<string, string>> Anclado() {
+    var l = new List<KeyValuePair<string, string>>();
+    foreach (var trozo in Trozos(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband", "Favorites", null) as byte[])) {
+      var m = Marshal.AllocCoTaskMem(trozo.Length + 2);
+      try {
+        Marshal.Copy(trozo, 0, m, trozo.Length);
+        Marshal.WriteInt16(m, trozo.Length, 0);
+        var interfaz = typeof(Propiedades).GUID;
+        Propiedades p;
+        if (SHGetPropertyStoreFromIDList(m, 0, ref interfaz, out p) != 0) continue;   // un acceso que ya no existe
+        l.Add(new KeyValuePair<string, string>(Texto(p, "9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3", 5), Texto(p, "B9B4B3FC-2B51-4A42-B5D8-324146AFCF25", 2)));
+        Marshal.ReleaseComObject(p);
+      } finally { Marshal.FreeCoTaskMem(m); }
+    }
+    return l;
+  }
+  public static List<byte[]> Trozos(byte[] b) {
+    var l = new List<byte[]>();
+    for (int i = 0; b != null && i + 5 <= b.Length && b[i] == 0; ) {
+      int n = BitConverter.ToInt32(b, i + 1);
+      if (n <= 0 || n > b.Length - i - 5) break;
+      l.Add(b.Skip(i + 5).Take(n).ToArray());
+      i += 5 + n;
+    }
+    return l;
+  }
+  public static string Programa(IntPtr w) {
+    uint proceso;
+    GetWindowThreadProcessId(w, out proceso);
+    var h = OpenProcess(0x1000, false, proceso);
+    if (h == IntPtr.Zero) return null;
+    try {
+      int largo = 1024;
+      var s = new StringBuilder(largo);
+      return QueryFullProcessImageName(h, 0, s, ref largo) ? s.ToString() : null;
+    } finally { CloseHandle(h); }
+  }
   public static string Aplicacion(IntPtr w) {
     var interfaz = typeof(Propiedades).GUID;
     Propiedades p;
     if (SHGetPropertyStoreForWindow(w, ref interfaz, out p) == 0) {
-      var clave = new Clave { Formato = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), Numero = 5 };
-      Valor v;
-      p.Leer(ref clave, out v);
-      var id = v.Tipo == 31 ? Marshal.PtrToStringUni(v.Dato) : null;
-      PropVariantClear(ref v);
+      var id = Texto(p, "9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3", 5);
       Marshal.ReleaseComObject(p);
       if (!String.IsNullOrEmpty(id)) return id;
     }
@@ -337,15 +381,14 @@ class VentanaBarra : Window {
   }
 
   // Izquierda o centro: el mismo ajuste que Windows, así vale se cambie donde se cambie.
-  public static bool AIzquierda { get { return 0.Equals(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAl", 1)); } }
+  public static bool AIzquierda { get { return 0.Equals(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarAl", Entorno.Compilacion >= 22000 ? 1 : 0)); } }   // Windows 10 siempre la tiene a la izquierda
   void Alinear() {
     var ancho = AIzquierda ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
     if (rejilla.ColumnDefinitions[0].Width != ancho) rejilla.ColumnDefinitions[0].Width = ancho;
   }
 
-  // Las aplicaciones ancladas en el menú salen también en la barra.
   void PonerAncladas() {
-    var ids = Lanzador.Anclados().Take(8).ToList();
+    var ids = Lanzador.EnBarra();
     var clave = String.Join("|", ids);
     if (clave == anclados) return;
     anclados = clave;
@@ -354,16 +397,16 @@ class VentanaBarra : Window {
     botones.Clear();
     huecos.Clear();
     foreach (var id in ids) {
-      var app = Lanzador.Apps().FirstOrDefault(a => a.Id == id);
-      if (app == null) continue;
+      var app = Lanzador.De(id);
+      if (app == null || huecos.ContainsKey(id)) continue;
       var imagen = Lanzador.Imagen(id);
       var destino = id;
       var b = Boton(imagen == null ? (object)app.Nombre.Substring(0, 1) : new Image { Source = imagen, Width = 24, Height = 24 },
         app.Nombre, () => Lanzador.Abrir(destino));
       var propio = new ContextMenu();
       var quitar = new MenuItem { Header = "Quitar de la barra" };
-      quitar.Click += (s, e) => { Lanzador.Anclar(destino); PonerAncladas(); };
-      Orden.Entradas(propio, "a la izquierda", "a la derecha", d => { Lanzador.Mover(destino, d); PonerAncladas(); });
+      quitar.Click += (s, e) => { Ui.Intentar(() => { Lanzador.AnclarBarra(destino); v.Repintar(); }); };
+      Orden.Entradas(propio, "a la izquierda", "a la derecha", d => { Lanzador.MoverBarra(destino, d); v.Repintar(); });
       propio.Items.Add(quitar);
       b.ContextMenu = propio;
       var hueco = new StackPanel { Orientation = Orientation.Horizontal };
@@ -373,16 +416,16 @@ class VentanaBarra : Window {
     }
   }
 
-  // Con muchas ventanas los botones se estrechan y, si ni así, se guardan las ancladas: la hora no se sale.
+  // Con muchas ventanas los botones se estrechan y, si ni así, se guardan las últimas ancladas: la hora no se sale.
   public static double AnchoBoton(double sitio, int botones) { return Math.Max(28, Math.Min(44, Math.Floor(sitio / Math.Max(1, botones)) - 2)); }
   // La anclada con ventanas abiertas cede su sitio a la ventana, como en Windows.
   void Ajustar() {
     double sitio = Width - 2 * Math.Max(230, derecha.ActualWidth + 12);
     var sueltas = huecos.Values.Where(h => h.Children.Count == 1).Select(h => (Button)h.Children[0]).ToList();
     foreach (var h in huecos.Values) h.Children[0].Visibility = h.Children.Count == 1 ? Visibility.Visible : Visibility.Collapsed;
-    bool caben = (2 + sueltas.Count + botones.Count) * 30 <= sitio;
-    foreach (var b in sueltas) b.Visibility = caben ? Visibility.Visible : Visibility.Collapsed;
-    var ancho = AnchoBoton(sitio, 2 + (caben ? sueltas.Count : 0) + botones.Count);
+    int caben = Math.Max(0, Math.Min(sueltas.Count, (int)(sitio / 30) - 2 - botones.Count));
+    for (int i = caben; i < sueltas.Count; i++) sueltas[i].Visibility = Visibility.Collapsed;
+    var ancho = AnchoBoton(sitio, 2 + caben + botones.Count);
     foreach (var b in botones.Values.Concat(sueltas)) {
       b.Width = ancho;
       b.Padding = new Thickness(Math.Max(0, (ancho - 32) / 2), 0, Math.Max(0, (ancho - 32) / 2), 0);
@@ -427,8 +470,8 @@ class VentanaBarra : Window {
       if (!botones.TryGetValue(w, out b)) {
         var h = w;
         var dentro = new Grid { Width = 32, Height = 40 };
-        var app = BarraWindows.Aplicacion(h);
-        var conocida = app != null && Lanzador.Apps().Any(a => a.Id == app);
+        var app = Lanzador.DeVentana(h);
+        var conocida = app != null;
         // El icono de Inicio es mejor que el de la ventana (las de la Store solo traen uno genérico).
         dentro.Children.Add(new Image { Source = (conocida ? Lanzador.Imagen(app) : null) ?? BarraWindows.Icono(h), Width = 24, Height = 24 });
         var marca = new Border { Height = 3, CornerRadius = new CornerRadius(1.5), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1) };
@@ -450,8 +493,8 @@ class VentanaBarra : Window {
         propio.Items.Add(cerrar);
         if (conocida) {
           var anclar = new MenuItem();
-          anclar.Click += (s, e) => { Lanzador.Anclar(app); PonerAncladas(); };
-          propio.Opened += (s, e) => anclar.Header = Lanzador.Anclados().Contains(app) ? "Quitar de la barra" : "Anclar a la barra";
+          anclar.Click += (s, e) => { Ui.Intentar(() => { Lanzador.AnclarBarra(app); v.Repintar(); }); };
+          propio.Opened += (s, e) => anclar.Header = Lanzador.EnBarra().Contains(app) ? "Quitar de la barra" : "Anclar a la barra";
           propio.Items.Add(anclar);
         }
         b.ContextMenu = propio;

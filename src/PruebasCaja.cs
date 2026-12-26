@@ -298,6 +298,13 @@ static partial class Pruebas {
     var sinRuta = new[] { "cmd.exe", "powershell.exe", "explorer.exe", "robocopy.exe", "schtasks.exe", "netsh.exe", "shutdown.exe", "ping.exe", "taskmgr.exe", "magnify.exe", "rstrui.exe" }.Where(x => !File.Exists(Entorno.Sistema(x))).ToList();
     // GitHub prueba en un Windows de servidor, que no trae la lupa ni la restauración del sistema.
     if (Convert.ToString(Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\ProductOptions", "ProductType", "")) != "WinNT") sinRuta.RemoveAll(x => x == "magnify.exe" || x == "rstrui.exe");
+    var hablado = new List<Turno> { new Turno { Mio = true, Texto = "qué ocupa el disco" }, new Turno { Texto = "Te quedan 6 GB" }, new Turno { Mio = true, Texto = "¿y eso cómo se arregla?" } };
+    Comprobar(new[] { "¿y eso cómo se arregla?", "¿por qué?", "explícamelo mejor", "¿por qué me avisas?" }.All(Cerebro.Sigue) && !new[] { "cuéntame un chiste", "¿cuál es la capital de Francia?", "¿por qué el cielo es azul por la mañana?", "escribe un correo a mi jefe" }.Any(Cerebro.Sigue), "Distingue seguir hablando de lo mismo de una pregunta nueva");
+    Comprobar(Cerebro.Previos(hablado, "¿y eso cómo se arregla?", TimeSpan.FromMinutes(1)).Count == 2 && Cerebro.Previos(hablado, "cuéntame un chiste", TimeSpan.Zero).Count == 0 && Cerebro.Previos(hablado, "¿y eso?", TimeSpan.FromHours(2)).Count == 0, "A la IA solo le llega lo anterior si viene a cuento");
+    Comprobar(Diagnostico.ParaIA("¿qué es windows?") == "", "Una pregunta general no lleva datos del equipo");
+    var tres = new List<App_> { new App_ { Id = "a", Programa = @"C:\x\p.exe", Argumentos = "/uno" }, new App_ { Id = "b", Programa = @"C:\X\P.exe", Argumentos = "" }, new App_ { Id = "c", Programa = @"C:\x\q.exe", Argumentos = "/dos" }, new App_ { Id = "d", Programa = @"C:\x\r.exe", Argumentos = "1" }, new App_ { Id = "e", Programa = @"C:\x\r.exe", Argumentos = "2" } };
+    Comprobar(Lanzador.PorPrograma(tres, @"c:\x\p.exe") == "b" && Lanzador.PorPrograma(tres, @"C:\x\q.exe") == "c" && Lanzador.PorPrograma(tres, @"C:\x\r.exe") == @"C:\x\r.exe" && Lanzador.PorPrograma(tres, @"C:\Windows\explorer.exe") == null, "Cada ventana se reconoce por su programa");
+    Comprobar(BarraWindows.Trozos(null).Count == 0 && BarraWindows.Trozos(new byte[] { 0, 2, 0, 0, 0, 7, 8, 0, 9, 0, 0, 0, 1 }).Count == 1 && BarraWindows.Trozos(new byte[] { 0, 255, 255, 255, 255, 1 }).Count == 0, "Lo anclado en Windows se lee sin salirse aunque esté a medias");
     var pb = new Preferencias { IslaModulos = new List<string> { "nota" } };
     pb.PonerBasica(true); pb.PonerBasica(true);
     bool poco = !pb.Lateral && !pb.IslaModulos.Contains("nota");
@@ -319,9 +326,35 @@ static partial class Pruebas {
     Comprobar(FondoDoble.Toca(fp, FondoDoble.DeWindows(true), false) == FondoDoble.DeWindows(false) && FondoDoble.Toca(fp, FondoDoble.DeWindows(false), false) == null, "Fondo: con colores oscuros, el claro de Windows pasa a ser el oscuro");
     var mia = Entorno.Ruta("mia.png"); File.WriteAllText(mia, "x");
     fp = new Preferencias();
-    bool respeta = FondoDoble.Toca(fp, mia, false) == null;
-    var deDia = FondoDoble.Toca(fp, mia, true);
-    Comprobar(respeta && deDia == FondoDoble.DeHorizonte(true) && File.Exists(deDia) && FondoDoble.Toca(fp, deDia, false) == mia && fp.FotoClaro == deDia, "Fondo: tu foto se respeta y vuelve con su modo");
+    Comprobar(FondoDoble.Toca(fp, mia, false) == null && FondoDoble.Toca(fp, mia, true) == null && FondoDoble.Toca(fp, mia, false) == null && fp.FotoClaro == "" && fp.FotoOscuro == "", "Fondo: una foto tuya no se cambia nunca al pasar de claro a oscuro");
+    var otra = Entorno.Ruta("otra.png"); File.WriteAllText(otra, "x");
+    fp = new Preferencias { FotoClaro = mia, FotoOscuro = otra, FondoPuesto = "claro" };
+    bool alterna = FondoDoble.Toca(fp, mia, false) == otra && FondoDoble.Toca(fp, otra, true) == mia;
+    Comprobar(alterna && FondoDoble.Toca(fp, Entorno.Ruta("nueva.png"), false) == null, "Fondo: con una foto elegida para cada modo se alternan, y la que pongas luego en Windows manda");
+    fp = new Preferencias { FotoClaro = FondoDoble.DeHorizonte(true), FotoOscuro = mia };
+    Comprobar(FondoDoble.Reponer(fp, FondoDoble.DeHorizonte(true)) == mia && fp.FotoClaro == "" && fp.FotoOscuro == "" && FondoDoble.Reponer(fp, FondoDoble.DeHorizonte(true)) == null, "Fondo: quien perdió su foto con la 1.0 la recupera, una sola vez");
+
+    var medida = new Muestra { Cpu = 80, RamTotal = 16L << 30, RamLibre = 1L << 30, Procesos = new List<Tuple<string, double, long>> { Tuple.Create("jusched", 0.0, 20L << 20), Tuple.Create("msedge", 0.0, 400L << 20),
+      Tuple.Create("Discord", 1.0, 800L << 20), Tuple.Create("WINWORD", 0.0, 500L << 20), Tuple.Create("juego", 40.0, 900L << 20), Tuple.Create("conversor", 35.0, 300L << 20), Tuple.Create("MsMpEng", 0.0, 400L << 20), Tuple.Create("explorer", 0.0, 300L << 20) } };
+    Func<Muestra, string[], double, string> decide = (mu, suyos, ocio) => String.Join(" ", Optimizador.Decidir(mu, "juego", n => ocio, new[] { "msedge", "Discord", "WINWORD" }, suyos, "conversor", false).Select(p => p.Que + ":" + p.Nombre));
+    Comprobar(decide(medida, new string[0], 60) == "C:jusched M:msedge M:Discord M:WINWORD F:conversor", "Optimizar sola: cierra lo que sobra sin ventana y nunca un programa tuyo: " + decide(medida, new string[0], 60));
+    Comprobar(decide(medida, new[] { "discord" }, 60).Contains("P:Discord") && !decide(medida, new[] { "discord" }, 3).Contains("P:"), "Optimizar sola: lo que le has dejado cerrar, solo si no lo usas");
+    medida.RamLibre = 9L << 30; medida.Cpu = 20;
+    Comprobar(decide(medida, new[] { "Discord" }, 60) == "", "Optimizar sola: si va bien, no toca nada");
+
+    Comprobar(Alternativas.Para("Discord").Count == 2 && Alternativas.De("Spotify.exe").Nombre == "Spotifast" && Alternativas.De("WINWORD") == null && Alternativas.Todas.All(a => a.Destino == null || a.Destino.StartsWith("https://") || a.Destino.Contains(".")), "Conoce programas más ligeros y no inventa los que no sabe");
+    Comprobar(Diagnostico.ParaIA("¿qué hay más ligero que discord para mi pc?").Contains("rustcord.net es una copia con virus") && Diagnostico.ParaIA("¿qué es discord?") == "", "La IA contesta con la lista comprobada de programas ligeros");
+    Func<string, string[], string> arregla = (pide, hay) => Cerebro.Arreglo(hay.ToList(), pide);
+    Comprobar(arregla("libéralo", new[] { "hacer:temporales" }) == "hacer:liberar" && arregla("arréglalo", new[] { "hacer:opinion", "hacer:temporales" }) == "hacer:liberar" && arregla("sí, hazlo tú", new[] { "hacer:gasta" }) == "hacer:optimizar" &&
+      arregla("arréglalo todo", new[] { "hacer:hercios", "varias:firmas,analizar" }) == "varias:firmas,analizar" && arregla("quítalo", new[] { "hacer:tirar|C:\\x", "hacer:desinstalar|VLC" }) == "hacer:desinstalar|VLC" && arregla("arréglalo", new string[0]) == null, "«Arréglalo» hace lo que acaba de ofrecer");
+    var disco = new InformeDisco { Total = 100L << 30, Libre = 50L << 30 };
+    disco.Caches.Add(new Bulto { Nombre = "Chrome", Bytes = 10L << 30 });
+    disco.Programas.Add(new Bulto { Nombre = "Viejo", Bytes = 3L << 30, Fecha = DateTime.Now.AddDays(-200) });
+    disco.Programas.Add(new Bulto { Nombre = "Reciente", Bytes = 9L << 30, Fecha = DateTime.Now.AddDays(-3) });
+    var avisa = Consejero.Conclusiones(disco, new Ficha());
+    Comprobar(avisa.Any(c => c.Orden == "hacer:liberar") && avisa.Any(c => c.Orden == "hacer:desinstalar|Viejo") && Espacio.Sugerir(disco).Botones.Single(b => b[1].StartsWith("hacer:desinstalar|"))[1].EndsWith("Viejo"), "Los avisos se arreglan desde el propio aviso, y sugiere quitar lo que no abres");
+
+    fp = new Preferencias();
     fp.FondoConModo = false;
     Comprobar(FondoDoble.Toca(fp, mia, true) == null && FondoDoble.Toca(new Preferencias { FondoCarpeta = "x" }, mia, true) == null, "Fondo: apagado o con carpeta de fotos no se toca");
     Comprobar(SitioPropio.Limpia("ejemplo.com") == "https://ejemplo.com/" && SitioPropio.Limpia("file:///c:/x.exe") == null && SitioPropio.Limpia("javascript:alert(1)") == null && SitioPropio.Limpia("") == null, "Webs propias: solo páginas web");

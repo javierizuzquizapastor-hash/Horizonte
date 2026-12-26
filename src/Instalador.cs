@@ -105,8 +105,10 @@ static class Instalador {
       k.SetValue("NoRepair", 1, RegistryValueKind.DWord);
     }
     var pref = Preferencias.Leer();
+    bool nuevo = !pref.Instalado;
     pref.Idioma = o.Idioma; pref.Tema = o.Tema; pref.Instalado = true;
     pref.PonerBasica(o.Basica);
+    if (nuevo) pref.BarraBuscar = !0.Equals(Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search", "SearchboxTaskbarMode", null));   // sin lupa si en Windows no la tenía
     pref.Perfil = o.Plan == 1 ? "Rendimiento máximo" : o.Plan == 2 ? "Ahorro" : "Equilibrado";
     pref.Guardar();
     try { Nucleo.Aplicar("perfil", "Perfil inicial", new[] { Energia.Plan(o.Plan) }); }
@@ -160,7 +162,7 @@ static class Instalador {
     // Las sesiones de la islita lateral (TikTok, Spotify…) también se van.
     try { if (Directory.Exists(Entorno.Ruta("web"))) Directory.Delete(Entorno.Ruta("web"), true); }
     catch (Exception ex) { Registro.Anotar("No se pudo borrar la carpeta web: " + ex.Message); }
-    foreach (var f in new[] { "preferencias.json", "ia.json", "juegos.json", "anclados.json", "juego-opciones.json", "avisos.json", "frenados.json", "asistente.json", "charla.json",
+    foreach (var f in new[] { "preferencias.json", "ia.json", "juegos.json", "anclados.json", "barra.json", "optimizado.json", "juego-opciones.json", "avisos.json", "frenados.json", "asistente.json", "charla.json",
         "conjuntos.json", "copias.json", "crecimiento.json", "encendidos.json", "estante.json", "fijados.json", "partidas.json" })
       foreach (var x in new[] { f, f + ".bak" }) File.Delete(Entorno.Ruta(x));
     // Las notas, las tareas y lo que se movió de sitio son de la persona: se quedan.

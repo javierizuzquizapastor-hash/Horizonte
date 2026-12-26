@@ -51,7 +51,7 @@ static class Automatico {
   // Cada medio minuto, haya mascota o no.
   public static void Latir(Ventana v) {
     var ahora = DateTime.Now;
-    foreach (var paso in new Action[] { Historial.Latir, () => Noche(v.Pref, ahora), () => Modo(v, ahora), () => FondoDoble.Mirar(v.Pref), () => Fondos(v.Pref), () => Ahorro(v), () => Rutinas(v, ahora), () => Parar(v, ahora) })
+    foreach (var paso in new Action[] { Historial.Latir, () => Noche(v.Pref, ahora), () => Modo(v, ahora), () => FondoDoble.Mirar(v.Pref), () => Fondos(v.Pref), () => Ahorro(v), () => Optimizador.Latir(v), () => Rutinas(v, ahora), () => Parar(v, ahora) })
       try { paso(); } catch (Exception ex) { Registro.Anotar("Automático: " + ex.Message); }
   }
 
@@ -227,7 +227,25 @@ partial class Ventana {
   void PaginaSolo() {
     pagina.MaxWidth = 680;
     Action guardar = () => { Pref.Guardar(); Automatico.Latir(this); };
-    Texto("Cosas que Horizonte hace sin que tengas que acordarte. Todas empiezan apagadas y se quitan igual que se ponen.");
+    Texto("Cosas que Horizonte hace sin que tengas que acordarte. Se quitan igual que se ponen.");
+    Tarjeta("Memoria y programas", "\uE9F5", () => {
+      Marca(pagina, "Optimizar sola", Pref.Optimizar, si => { Pref.Optimizar = si; guardar(); });
+      Texto("Cuando falta memoria, cierra ayudantes de fondo que no se usan y recoge la que sobra. Si un programa de fondo acapara el procesador, lo pone a esperar. Al jugar manda el modo juego.");
+      if (Sol.Actual.Cerrables.Count > 0) Texto("Puede cerrar también, si llevas diez minutos sin usarlos:");
+      foreach (var n in Sol.Actual.Cerrables.ToList()) { var cual = n; Marca(pagina, n, true, si => Optimizador.Cerrable(cual, si)); }
+      var f = Fila();
+      Boton(f, "Elegir qué puede cerrar…", () => {
+        var menu = new ContextMenu();
+        foreach (var n in Freno.ConVentana().Where(n => !Consejero.Propio(n) && Freno.Candidato(n, 0, 0, null) && !Sol.Actual.Cerrables.Contains(n))) {
+          var cual = n; var m = new MenuItem { Header = Diagnostico.Quien(n) };
+          m.Click += (s, e) => { Optimizador.Cerrable(cual, true); Ir(PaginaDeSolo); };
+          menu.Items.Add(m);
+        }
+        if (menu.Items.Count == 0) { Decir("Abre antes el programa que quieras elegir."); return; }
+        menu.PlacementTarget = f; menu.IsOpen = true;
+      });
+      Boton(f, "Ver qué ha hecho", () => Decir(Optimizador.Contar().Texto));
+    });
     Tarjeta("Pantalla", "\uE706", () => {
       Marca(pagina, "Luz cálida por la noche", Pref.LuzCalida, si => {
         if (si && !Luz.Poner(Pref.LuzFuerza)) throw new InvalidOperationException("Esta pantalla no deja cambiar el color desde aquí. Prueba con la luz nocturna de Windows.");

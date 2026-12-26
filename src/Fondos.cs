@@ -1,6 +1,7 @@
 // El fondo de pantalla a juego con el claro u oscuro, y los dos dibujos que trae Horizonte.
 using System;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -22,21 +23,31 @@ static class FondoDoble {
   static string Pareja(string actual, bool claro) {
     return Es(actual, DeWindows(!claro)) && File.Exists(DeWindows(claro)) ? DeWindows(claro) : Es(actual, Dibujo(!claro)) ? DeHorizonte(claro) : null;
   }
-  // Qué fondo toca poner, o null. Al cambiar de modo, el que había queda guardado como el de ese modo: al volver, vuelve.
-  // La primera vez una foto propia se respeta: no se sabe para qué modo la eligió.
+  static bool Conocido(string f) { return Es(f, DeWindows(true)) || Es(f, DeWindows(false)) || Es(f, Dibujo(true)) || Es(f, Dibujo(false)); }
+  static string De(Preferencias p, bool claro) { var f = claro ? p.FotoClaro : p.FotoOscuro; return f.Length > 0 && File.Exists(f) ? f : null; }
+  // Con qué cambia el fondo de ahora al pasar al otro modo; null = se queda. Una foto puesta en Windows no se toca nunca:
+  // solo se alternan las dos que la persona haya elegido aquí o los fondos que ya vienen en pareja.
+  static string Otro(Preferencias p, string actual, bool claro) { return (Es(actual, claro ? p.FotoOscuro : p.FotoClaro) ? De(p, claro) : null) ?? Pareja(actual, claro); }
   public static string Toca(Preferencias p, string actual, bool claro) {
     var modo = claro ? "claro" : "oscuro";
     if (!p.FondoConModo || p.FondoCarpeta.Length > 0 || actual.Length == 0 || p.FondoPuesto == modo) return null;
-    bool primera = p.FondoPuesto.Length == 0;
     p.FondoPuesto = modo;
-    if (!primera) { if (claro) p.FotoOscuro = actual; else p.FotoClaro = actual; }
-    return De(p, claro) ?? Pareja(actual, claro) ?? (primera ? null : DeHorizonte(claro));
+    return Otro(p, actual, claro);
   }
-  static string De(Preferencias p, bool claro) { var f = claro ? p.FotoClaro : p.FotoOscuro; return f.Length > 0 && File.Exists(f) ? f : null; }
+  // La 1.0 cambiaba la foto de la persona por el paisaje de Horizonte y se guardaba la suya. Devuelve la que hay que reponer, o null.
+  public static string Reponer(Preferencias p, string actual) {
+    if (p.FondoRepuesto) return null;
+    p.FondoRepuesto = true;
+    var suya = new[] { p.FotoClaro, p.FotoOscuro }.Where(f => f.Length > 0 && !Conocido(f)).ToList();
+    if (suya.Count != 1) return null;
+    p.FotoClaro = p.FotoOscuro = "";
+    return (Es(actual, Dibujo(true)) || Es(actual, Dibujo(false))) && File.Exists(suya[0]) ? suya[0] : null;
+  }
   // Lo que se verá en cada modo, para enseñarlo.
   public static string Vista(Preferencias p, bool claro) {
     var actual = Fondo.Actual();
-    return Estilo.Claro(p) == claro && File.Exists(actual) ? actual : De(p, claro) ?? Pareja(actual, claro) ?? DeHorizonte(claro);
+    if (!File.Exists(actual)) return De(p, claro) ?? DeHorizonte(claro);
+    return Estilo.Claro(p) == claro ? actual : Otro(p, actual, claro) ?? actual;
   }
   const string Papeles = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Wallpapers";
   // Presentación o imágenes diarias de Windows: es una elección de la persona y ya cambia sola.
@@ -46,13 +57,10 @@ static class FondoDoble {
     var antes = p.FondoPuesto;
     bool claro = Estilo.Claro(p);
     var actual = Fondo.Actual();
-    // Windows reescribe ese archivo con cada fondo: para recordarlo hace falta una copia.
-    if (antes.Length > 0 && antes != (claro ? "claro" : "oscuro") && actual.EndsWith("TranscodedWallpaper", StringComparison.OrdinalIgnoreCase) && File.Exists(actual)) {
-      var copia = Entorno.Ruta(claro ? @"fondos\tuyo-oscuro.jpg" : @"fondos\tuyo-claro.jpg");
-      Directory.CreateDirectory(Path.GetDirectoryName(copia));
-      File.Copy(actual, copia, true);
-      actual = copia;
-    }
+    bool revisado = p.FondoRepuesto;
+    var suya = Reponer(p, actual);
+    if (!revisado) p.Guardar();
+    if (suya != null) { Fondo.Poner(suya); actual = suya; }
     var f = Toca(p, actual, claro);
     if (p.FondoPuesto != antes) p.Guardar();
     if (f == null || Es(f, Fondo.Actual())) return;
@@ -62,7 +70,18 @@ static class FondoDoble {
   // Una elección hecha a mano: se guarda para ese modo y, si es el de ahora, se pone.
   public static void Elegir(Preferencias p, bool claro, string foto) {
     if (claro) p.FotoClaro = foto; else p.FotoOscuro = foto;
-    if (Estilo.Claro(p) == claro) {
+    // Para el otro modo: la que se ve ahora queda como la de este, y así hay dos que alternar.
+    if (Estilo.Claro(p) != claro) {
+      var ahora = Fondo.Actual();
+      // Windows reescribe ese archivo con cada fondo: para recordarlo hace falta una copia.
+      if (ahora.EndsWith("TranscodedWallpaper", StringComparison.OrdinalIgnoreCase) && File.Exists(ahora)) {
+        var copia = Entorno.Ruta(claro ? @"fondos\tuyo-oscuro.jpg" : @"fondos\tuyo-claro.jpg");
+        Directory.CreateDirectory(Path.GetDirectoryName(copia));
+        File.Copy(ahora, copia, true);
+        Fondo.Poner(ahora = copia);
+      }
+      if (File.Exists(ahora)) { if (claro) p.FotoOscuro = ahora; else p.FotoClaro = ahora; }
+    } else {
       p.FondoPuesto = claro ? "claro" : "oscuro";
       Nucleo.Aplicar("personalizacion", "Fondo de pantalla", new[] { Cambio.Dword(Papeles, "BackgroundType", 0), new Cambio { Tipo = "fondo", Valor = foto } });
     }

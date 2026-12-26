@@ -123,6 +123,14 @@ static partial class Pruebas {
     var anclado = Lanzador.Anclados().Contains(id);
     Lanzador.Anclar(id);
     Comprobar(anclado && !Lanzador.Anclados().Contains(id), "Anclar y desanclar");
+    var deWin = Lanzador.EnBarra();
+    Comprobar(deWin.Count > 0 && deWin.All(x => Lanzador.De(x) != null), "La barra sale con lo anclado en Windows: " + String.Join(", ", deWin.Select(x => Lanzador.De(x).Nombre)));
+    var suelto = Process.GetCurrentProcess().MainModule.FileName;   // un programa que no está en Inicio
+    Lanzador.AnclarBarra(suelto); Lanzador.AnclarBarra(deWin[0]);
+    var ahora = Lanzador.EnBarra();
+    Comprobar(ahora.Last() == suelto && !ahora.Contains(deWin[0]) && Lanzador.De(suelto).Nombre.Length > 0 && Lanzador.Imagen(suelto) != null, "En la barra se ancla cualquier programa y se quita lo que venía de Windows");
+    Lanzador.BarraComoWindows();
+    Comprobar(Lanzador.EnBarra().SequenceEqual(deWin), "La barra vuelve a estar como la de Windows");
     var v = Audio.Nivel();
     if (v == null) Manual("Volumen: esta VM no tiene dispositivo de audio; probar el deslizador en el equipo real");
     else {
@@ -624,7 +632,7 @@ static partial class Pruebas {
     int trozos = 0;
     var r = IA.Preguntar("¿Qué consume memoria?", s => trozos++);
     Comprobar(trozos > 1, "La respuesta se va enseñando según se escribe (" + trozos + " trozos)");
-    Comprobar(r.Datos.Contains("Más memoria:") && r.Texto.Length > 20, "Responde con datos reales del equipo, que se pueden ver: " + r.Texto);
+    Comprobar(System.Text.RegularExpressions.Regex.Match(r.Datos, @"usan son (.+?) \((.+?)\)").Groups.Cast<System.Text.RegularExpressions.Group>().Skip(1).All(g => g.Success && r.Texto.Contains(g.Value)), "Responde con datos reales del equipo, que se pueden ver: " + r.Texto);
     var previa = IA.Preguntar("¿De qué color te he dicho que es mi coche? Contesta solo con el color.", null, null, new List<Tuple<bool, string>> { Tuple.Create(true, "Mi coche es verde."), Tuple.Create(false, "Vale, tu coche es verde.") });
     Comprobar(previa.Texto.ToLowerInvariant().Contains("verde"), "La IA recuerda los últimos mensajes: " + previa.Texto);
     Comprobar(Process.GetProcessesByName("llama-completion").Length == 0 && !IA.EnMemoria, "Tras responder no queda el modelo en memoria");
@@ -650,7 +658,7 @@ static partial class Pruebas {
     // Dichas claramente: tienen que dar justo con la acción.
     var claras = new[] {
       "revisa mi equipo|revisar", "¿Puedes revisar el ordenador, por favor?|revisar", "Oye Sol, hazme un chequeo|revisar", "¿Qué programa consume más memoria?|gasta", "¿por qué va tan lento?|gasta",
-      "acelera el pc|acelerar", "optimiza mi ordenador|acelerar", "libera espacio en el disco|temporales", "borra los archivos temporales|temporales", "¿cuánto espacio me queda?|disco", "¿qué me ocupa el disco?|temporales", "analiza el disco|temporales", "analiza mis programas|programas-analizar", "¿qué programas me sobran?|programas-analizar", "analiza mis componentes|equipo", "¿qué pieza me conviene cambiar?|equipo", "pon la pantalla al máximo|hercios", "pon la pantalla a 144 Hz|hercios",
+      "acelera el pc|acelerar", "optimiza mi ordenador|optimizar", "libera la ram|optimizar", "cierra los procesos que sobran|optimizar", "libera espacio en el disco|liberar", "libéralo|liberar", "libera los 10,2 GB|liberar", "borra los archivos temporales|liberar", "¿qué has hecho por tu cuenta?|que-ha-hecho", "cierra Discord si falta memoria|cierra-solo|discord", "no cierres Discord por tu cuenta|no-cierra-solo|discord", "algo más ligero que Discord|ligeros|discord", "¿hay una alternativa a Spotify?|ligeros|spotify", "¿qué programas hay más ligeros?|ligeros", "¿qué programas llevo mucho sin abrir?|olvidados", "¿qué puedo desinstalar?|olvidados", "¿cuánto espacio me queda?|disco", "¿qué me ocupa el disco?|temporales", "analiza el disco|temporales", "analiza mis programas|programas-analizar", "¿qué programas me sobran?|programas-analizar", "analiza mis componentes|equipo", "¿qué pieza me conviene cambiar?|equipo", "pon la pantalla al máximo|hercios", "pon la pantalla a 144 Hz|hercios",
       "¿qué programas se abren al encender?|inicio", "quita Spotify del inicio|inicio-no|spotify", "que no arranque solo Teams|inicio-no|teams", "pon Discord en el inicio|inicio-si|discord",
       "cierra Word|cerrar|word", "cierra el programa Paint|cerrar|paint", "cierra sesión|sesion", "¿es seguro chrome.exe?|proceso|chrome.exe", "desinstala el programa VLC|desinstalar|vlc", "desinstala Zoom|desinstalar|zoom",
       "pon el modo ahorro|ahorro", "ahorra batería|ahorro", "máxima potencia|", "pon máxima potencia|potencia", "¿qué procesador tengo?|equipo", "¿cuánta ram tengo?|equipo", "¿cuánta batería queda?|bateria",

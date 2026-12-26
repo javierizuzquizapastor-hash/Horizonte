@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 
 sealed class App_ {
   public string Nombre, Id;
+  public string Programa, Argumentos;   // a qué .exe lleva; vacío en las de la Store
 }
 
 // Cambiar de sitio algo en una lista elegida por la persona.
@@ -45,9 +46,31 @@ static class Lanzador {
     var l = new List<App_>();
     dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
     foreach (dynamic i in shell.NameSpace("shell:AppsFolder").Items())
-      l.Add(new App_ { Nombre = i.Name, Id = i.Path });
+      l.Add(new App_ { Nombre = i.Name, Id = i.Path, Programa = i.ExtendedProperty("System.Link.TargetParsingPath") as string ?? "", Argumentos = i.ExtendedProperty("System.Link.Arguments") as string ?? "" });
     leida = DateTime.Now;
     return cache = l.OrderBy(a => a.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
+  }
+  // La aplicación de un identificador. También vale la ruta de un programa que no está en Inicio (portátiles, juegos).
+  public static App_ De(string id) {
+    if (String.IsNullOrEmpty(id)) return null;
+    var app = Apps().FirstOrDefault(a => a.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+    if (app != null || !EsRuta(id)) return app;
+    var nombre = FileVersionInfo.GetVersionInfo(id).FileDescription;
+    return new App_ { Id = id, Programa = id, Nombre = String.IsNullOrWhiteSpace(nombre) ? Path.GetFileNameWithoutExtension(id) : nombre.Trim() };
+  }
+  static bool EsRuta(string id) { return id.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && Entorno.EsLocal(id) && File.Exists(id); }
+  static readonly string[] Anfitriones = { "applicationframehost.exe", "explorer.exe", "rundll32.exe", "dllhost.exe", "msiexec.exe", "mmc.exe" };
+  // Muchos programas no dicen qué aplicación son: se sabe por su .exe. Si varias entradas de Inicio llevan al mismo, manda la que lo abre sin más.
+  public static string PorPrograma(List<App_> apps, string exe) {
+    if (String.IsNullOrEmpty(exe) || Anfitriones.Contains(Path.GetFileName(exe).ToLowerInvariant())) return null;
+    var suyas = apps.Where(a => exe.Equals(a.Programa, StringComparison.OrdinalIgnoreCase)).ToList();
+    var app = suyas.FirstOrDefault(a => String.IsNullOrEmpty(a.Argumentos)) ?? (suyas.Count == 1 ? suyas[0] : null);
+    return app == null ? exe : app.Id;
+  }
+  public static string DeVentana(IntPtr w) { return Resolver(BarraWindows.Aplicacion(w), BarraWindows.Programa(w)); }
+  static string Resolver(string id, string exe) {
+    var app = String.IsNullOrEmpty(id) ? null : Apps().FirstOrDefault(a => a.Id.Equals(id, StringComparison.OrdinalIgnoreCase));
+    return app != null ? app.Id : PorPrograma(Apps(), exe);
   }
   // Sin mirar mayúsculas ni tildes: «camara» encuentra «Cámara».
   public static bool Coincide(string nombre, string texto) {
@@ -59,6 +82,7 @@ static class Lanzador {
     return hay.FirstOrDefault(a => a.Nombre.Length == texto.Length) ?? hay.FirstOrDefault();
   }
   public static void Abrir(string id) {
+    if (EsRuta(id) && !Apps().Any(a => a.Id == id)) { Process.Start(new ProcessStartInfo(id) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(id) }); return; }
     Process.Start(new ProcessStartInfo(Entorno.Sistema("explorer.exe"), "\"shell:AppsFolder\\" + id + "\"") { UseShellExecute = false }).Dispose();
   }
   // El mismo icono que enseña Inicio para esa aplicación.
@@ -68,7 +92,7 @@ static class Lanzador {
   [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
   static extern void SHCreateItemFromParsingName(string ruta, IntPtr contexto, ref Guid interfaz, [MarshalAs(UnmanagedType.Interface)] out IImagenes item);
   [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr o);
-  public static System.Windows.Media.Imaging.BitmapSource Imagen(string id) { return ImagenDe("shell:AppsFolder\\" + id, 48); }
+  public static System.Windows.Media.Imaging.BitmapSource Imagen(string id) { return ImagenDe(EsRuta(id) ? id : "shell:AppsFolder\\" + id, 48); }
   // El de un archivo o carpeta cualquiera.
   public static System.Windows.Media.Imaging.BitmapSource ImagenDe(string id, int lado = 96) {
     try {
@@ -98,6 +122,29 @@ static class Lanzador {
     if (!l.Remove(id)) l.Add(id);
     Guardado.Escribir(Fichero, l);
   }
+
+  // La barra lleva su propia lista. Hasta que se cambie algo, es la que había en la barra de Windows, en su orden.
+  static string FicheroBarra { get { return Entorno.Ruta("barra.json"); } }
+  static List<string> deWindows;
+  public static List<string> EnBarra() {
+    if (File.Exists(FicheroBarra)) return Guardado.Leer<List<string>>(FicheroBarra);
+    if (deWindows == null) {
+      try { deWindows = BarraWindows.Anclado().Select(p => Resolver(p.Key, p.Value)).Where(i => De(i) != null).Distinct().ToList(); }
+      catch (Exception ex) { Registro.Anotar("Anclado en Windows: " + ex.Message); deWindows = new List<string>(); }
+      if (deWindows.Count == 0) deWindows = Anclados();
+    }
+    return new List<string>(deWindows);
+  }
+  public static void AnclarBarra(string id) {
+    var l = EnBarra();
+    if (!l.Remove(id)) l.Add(id);
+    Guardado.Escribir(FicheroBarra, l);
+  }
+  public static void MoverBarra(string id, int paso) {
+    var l = EnBarra();
+    if (Orden.Correr(l, id, paso)) Guardado.Escribir(FicheroBarra, l);
+  }
+  public static void BarraComoWindows() { deWindows = null; File.Delete(FicheroBarra); File.Delete(FicheroBarra + ".bak"); }
 
   public static void Mover(string id, int paso) {
     var l = Anclados();

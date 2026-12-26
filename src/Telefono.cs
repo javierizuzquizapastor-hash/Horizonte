@@ -269,7 +269,7 @@ static class Recomendados {
   };
   // Con la ventana a la vista: se ve qué baja, de dónde y si ha terminado.
   public static void Instalar(string id) {
-    if (!Todos.Any(t => t[2] == id)) throw new InvalidOperationException("No está en la lista.");
+    if (!Todos.Any(t => t[2] == id) && !Alternativas.Todas.Any(a => a.Destino == id)) throw new InvalidOperationException("No está en la lista.");
     Process.Start(new ProcessStartInfo(Entorno.Sistema("cmd.exe"), "/c winget install --id " + id + " --exact --source winget & pause") { UseShellExecute = true }).Dispose();
   }
   public static void Vista(Panel en, Ventana v) {

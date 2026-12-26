@@ -27,7 +27,7 @@ sealed class Preferencias {
   public int LuzFuerza = 50, FondoMinutos = 60, Descanso;
   public long FondoUltimo;   // cuándo se cambió el fondo, en UTC
   public string Zonas = "Dos mitades";
-  public bool FondoConModo = true;
+  public bool FondoConModo = true, FondoRepuesto, Optimizar = true;
   public string FondoPuesto = "", FotoClaro = "", FotoOscuro = "";   // para qué modo está puesto el de ahora, y el de cada uno
   public bool BarraBuscar = true, BarraTodas = true;
   public string BarraReloj = "Hora y fecha", BarraIconos = "Según el sitio", IslaSitio = "Centro";

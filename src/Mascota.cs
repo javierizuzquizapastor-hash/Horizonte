@@ -231,7 +231,8 @@ class VentanaSol : Window {
 
     Sol.Cambiado += Rehacer;
     Cerebro.Cambio += Mirar;
-    Closed += (s, e) => { Sol.Cambiado -= Rehacer; Cerebro.Cambio -= Mirar; Voz.DejarDeEsperar(); Callar(); if (charla != null) charla.Close(); };
+    Cerebro.Creciendo += Crecer;
+    Closed += (s, e) => { Sol.Cambiado -= Rehacer; Cerebro.Cambio -= Mirar; Cerebro.Creciendo -= Crecer; Voz.DejarDeEsperar(); Callar(); if (charla != null) charla.Close(); };
   }
   void Rehacer() {
     var a = Sol.Actual;
@@ -328,6 +329,19 @@ class VentanaSol : Window {
     figura.Saludar();
     if (Sol.Actual.Voz) Voz.Hablar(c.Texto);
   }
+  // La IA va escribiendo: se enseña según llega, sin esperar al final.
+  Turno creciendo;
+  TextBlock alCrecer;
+  void Crecer(Turno t) {
+    if (oculto || v.CharlaALaVista) return;
+    if (creciendo != t || bocadillo == null) {
+      creciendo = t;
+      alCrecer = new TextBlock { TextWrapping = TextWrapping.Wrap };
+      Decir(new ScrollViewer { Content = alCrecer, MaxHeight = 280, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, 200);
+    }
+    alCrecer.Text = t.Texto;
+    ((ScrollViewer)alCrecer.Parent).ScrollToEnd();
+  }
   // Lo que contesta sale aquí si la conversación no está a la vista en otro sitio.
   void Mirar() {
     figura.Pensar(Cerebro.Pensando);
@@ -335,7 +349,7 @@ class VentanaSol : Window {
     if (oculto || v.CharlaALaVista) { visto = t; Callar(); return; }
     if (delConsejo && Consejero.Actual == null) Callar();
     if (t == null || t == visto) { Postura(); return; }
-    if (Cerebro.Pensando) Decir(Frase("Un momento…"), 120);
+    if (Cerebro.Pensando) { if (bocadillo == null || creciendo != t) Decir(Frase("Un momento…"), 200); }
     else if (!t.Mio && t.Texto.Length > 0) {
       visto = t;
       var dentro = new StackPanel();

@@ -121,7 +121,10 @@ static class IA {
   static Process activo;
   static readonly object cierre = new object();
   public static bool EnMemoria { get { lock (cierre) return activo != null; } }
+  static int tanda;   // cambia al cancelar: lo que se pidió antes ya no arranca
+  public static int Tanda { get { return tanda; } }
   public static void Cancelar() {
+    System.Threading.Interlocked.Increment(ref tanda);
     // Se suelta ya: así se puede preguntar otra cosa sin esperar a que la anterior termine de cerrarse.
     lock (cierre) if (activo != null) { try { activo.Kill(); } catch (InvalidOperationException) { } activo = null; }
   }
@@ -140,7 +143,7 @@ static class IA {
       "Si hay datos o conclusiones del equipo, usa solo eso: di qué es lo más importante, con su número, y qué harías primero. No des consejos generales que no vengan de ahí. Si no estás seguro, dilo. No inventes ajustes ni digas que has hecho algo: no puedes ejecutar acciones." +
       (a.Persona.Length > 0 ? " Hablas con " + a.Persona + "." : "") + (a.Instrucciones.Length > 0 ? " Ten en cuenta: " + a.Instrucciones : "");
   }
-  public static string Generar(string pregunta, string datos, Action<string> parcial = null, List<Tuple<bool, string>> previos = null, string papel = null, int largo = 0) {
+  public static string Generar(string pregunta, string datos, Action<string> parcial = null, List<Tuple<bool, string>> previos = null, string papel = null, int largo = 0, int? deTanda = null) {
     var origen = Origen();
     var modelo = RutaModelo();
     if (origen == null || modelo == null) throw new InvalidOperationException("La IA local no está instalada.");
@@ -157,6 +160,7 @@ static class IA {
         UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true,
         RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8 };
       lock (cierre) {
+        if (deTanda != null && deTanda != tanda) throw new OperationCanceledException("Cancelada.");
         if (activo != null) throw new InvalidOperationException("La IA ya está respondiendo.");
         p.Start();
         activo = p;
@@ -185,11 +189,11 @@ static class IA {
   }
 
   // Solo conversa. Recibe los datos del equipo que hacen falta para esa pregunta, y se pueden ver debajo de la respuesta.
-  public static Respuesta Preguntar(string texto, Action<string> parcial = null, string contexto = null, List<Tuple<bool, string>> previos = null) {
+  public static Respuesta Preguntar(string texto, Action<string> parcial = null, string contexto = null, List<Tuple<bool, string>> previos = null, int? deTanda = null) {
     var r = new Respuesta();
     r.Datos = Diagnostico.ParaIA(texto);
     if (contexto != null) r.Datos = (r.Datos + "\n" + contexto).Trim();
-    r.Texto = Generar(texto, r.Datos, parcial, previos);
+    r.Texto = Generar(texto, r.Datos, parcial, previos, null, 0, deTanda);
     return r;
   }
 }

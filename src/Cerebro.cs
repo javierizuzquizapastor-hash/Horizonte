@@ -24,6 +24,7 @@ sealed class AjustesAsistente {
   public List<string> Temas = new List<string> { "seguridad", "rendimiento", "disco", "bateria", "inicio", "descargas" };
   public List<string> Chips = new List<string> { "revisar", "proteccion", "acelerar", "gasta", "jugar" };
   public List<Rutina> Rutinas = new List<Rutina> { new Rutina { Frase = "modo trabajo", Pasos = new List<string> { "quita el modo juego", "energía normal", "qué alarmas tengo" } } };
+  public List<string> Cerrables = new List<string>();   // los que puede cerrar sola si falta memoria
   public List<string> Conocidos = new List<string>();   // programas de inicio que ya se han visto
 }
 
@@ -78,6 +79,8 @@ static class Cerebro {
   public static bool Pensando;
   static Action pendiente;                      // lo que haría un «sí»
   static readonly Queue<string> cola = new Queue<string>();
+  static int vez;                               // sube con cada cosa que se le dice: lo que quede de la anterior se descarta
+  static DateTime anterior;                     // cuándo fue lo último antes de esta pregunta
 
   public static void Avisar() { if (Cambio != null) Cambio(); }
   public static DateTime Ultima;      // cuándo se dijo algo por última vez
@@ -144,15 +147,43 @@ static class Cerebro {
     if (texto.Length > 600) texto = texto.Substring(0, 600);
     Voz.Callar();
     IA.Cancelar();
+    vez++;
+    Pensando = false;
+    Turnos.RemoveAll(t => !t.Mio && t.Texto.Length == 0);
+    anterior = Ultima;
     cola.Clear();
+    var ultima = Turnos.LastOrDefault();
+    var ofrecido = ultima == null || ultima.Mio || (DateTime.Now - Ultima).TotalMinutes > 30 ? new List<string>() : ultima.Botones.Select(b => b[1]).ToList();
     foreach (var t in Turnos) t.Botones.Clear();
     Anadir(new Turno { Mio = true, Texto = texto });
-    try { await Atender(texto, v); }
+    try {
+      if (ArreglaEso.IsMatch(Llana(texto)) && !(pendiente != null && Generica.IsMatch(Llana(texto)))) {
+        var consejo = Consejero.Actual;
+        if (consejo != null && consejo.Orden != null) ofrecido.Add(consejo.Orden);
+        var orden = Arreglo(ofrecido, texto);
+        if (orden != null) { pendiente = null; if (consejo != null && orden == Hace(consejo.Orden)) Consejero.AhoraNo(); Cumplir(orden, v); return; }
+        if (Generica.IsMatch(Llana(texto)) && !Regex.IsMatch(Llana(texto), "^(?:si|vale|venga|dale)$")) { Contestar(new Contestacion { Texto = "¿Qué quieres que arregle?" }.Con("Optimizar el equipo", "hacer:optimizar").Con("Liberar espacio", "hacer:liberar").Con("Revisarlo todo", "hacer:revisar")); return; }
+      }
+      await Atender(texto, v);
+    }
     catch (Exception ex) { Registro.Anotar(ex.ToString()); Contestar("No he podido: " + ex.Message); }
+  }
+  static string Llana(string texto) { return Regex.Replace(Regex.Replace(Ayuda.Llano(texto), @"[^\w\s]", " ").Trim(), @"\s+", " "); }
+  // «Arréglalo», «libéralo», «quítalos»: lo que acaba de ofrecer. Vale para la última respuesta y para el aviso a la vista.
+  static readonly Regex Generica = new Regex(@"^(?:(?:si|vale|venga|pues|ok|dale) )*(?:arregla(?:lo|los|me)?|soluciona(?:lo|los)?|haz(?:lo|los)|hacedlo|mejoralo|optimizalo|encargate|adelante)(?: (?:eso|esto|todo|tu|ya|por mi|por favor|sol[oa]|entonces|de eso|de todo))*$");
+  static readonly Regex ArreglaEso = new Regex(Generica + @"|^(?:(?:si|vale|venga|pues|ok) )*(?:libera|borra|limpia|quita|desinstala|elimina|cierra)(?:lo|los|la|las)(?: (?:todo|todos|tu|ya|por favor))*$");
+  // Mirar otra vez no arregla nada: se cambia por lo que lo hace.
+  static string Hace(string orden) { return orden == "hacer:temporales" ? "hacer:liberar" : orden == "hacer:gasta" ? "hacer:optimizar" : orden; }
+  public static string Arreglo(List<string> ofrecido, string texto) {
+    var t = Llana(texto);
+    var l = ofrecido.Select(Hace).Where(o => o.StartsWith("varias:") || o.StartsWith("hacer:") && Acciones.De(o.Substring(6).Split('|')[0]) != null && Acciones.De(o.Substring(6).Split('|')[0]).Riesgo > 0).ToList();
+    var de = Regex.IsMatch(t, "libera|limpia|borra") ? "liberar|borrar-temporales|papelera|tirar" : Regex.IsMatch(t, "cierra") ? "cerrar|optimizar" : Regex.IsMatch(t, "desinstala|quita|elimina") ? "desinstalar|inicio-no|liberar" : null;
+    if (de != null) return de.Split('|').Select(id => l.FirstOrDefault(o => o.Substring(6).Split('|')[0] == id)).FirstOrDefault(o => o != null) ?? (ofrecido.Contains("hacer:olvidados") ? "hacer:olvidados" : null);
+    return l.FirstOrDefault(o => o.StartsWith("varias:")) ?? l.FirstOrDefault() ?? (ofrecido.Contains("hacer:olvidados") ? "hacer:olvidados" : null);
   }
   static async Task Atender(string texto, Ventana v) {
     var corto = Ayuda.Llano(texto).Trim('.', '!', '¡', ' ');
-    bool si = Regex.IsMatch(corto, "^(si|vale|ok|claro|hazlo|adelante|dale|venga|por favor)$"), no = Regex.IsMatch(corto, "^(no|ahora no|mejor no|dejalo|cancela)$");
+    bool si = Regex.IsMatch(corto, "^(si|vale|ok|claro|hazlo|adelante|dale|venga|por favor)$") || pendiente != null && Generica.IsMatch(Llana(texto)), no = Regex.IsMatch(corto, "^(no|ahora no|mejor no|dejalo|cancela)$");
     var consejo = Consejero.Actual;
     if (si && pendiente != null) { var hacer = pendiente; pendiente = null; hacer(); return; }
     if (no && pendiente != null) { pendiente = null; Contestar("Vale, no hago nada."); return; }
@@ -160,13 +191,18 @@ static class Cerebro {
     if (si && consejo != null && consejo.Orden != null) { Consejero.AhoraNo(); Cumplir(consejo.Orden, v); return; }
     if (no && consejo != null) { Consejero.AhoraNo(); Contestar("Vale, no insisto."); return; }
 
+    // Un «sí» o un «no» suelto no es una pregunta para la IA.
+    if (no) { Contestar("Vale."); return; }
+    if (si) { Contestar("Dime qué quieres que haga."); return; }
+
     var rutina = RutinaDe(texto);
     foreach (var p in rutina != null ? rutina.Pasos : Partes(texto)) cola.Enqueue(p);
     await Seguir(v, rutina == null);
   }
   // Hace los pasos uno detrás de otro; el que necesita permiso se para y sigue cuando llega el sí.
   static async Task Seguir(Ventana v, bool conversar) {
-    while (cola.Count > 0) {
+    int mia = vez;
+    while (mia == vez && cola.Count > 0) {
       var texto = cola.Dequeue();
       var hecho = Ordenes.Cumplir(Acciones.Directo(texto), v);
       if (hecho != null) { Contestar(hecho); continue; }
@@ -205,11 +241,13 @@ static class Cerebro {
   static async Task Hacer(Accion a, string dato, Ventana v) {
     var antes = a.Riesgo > 0 ? new HashSet<string>(Nucleo.Historial().Select(e => e.Id)) : null;
     Contestacion r;
+    int mia = vez;
     Pensando = true;
     Avisar();
     try { r = a.Lenta ? await Task.Run(() => a.Hacer(dato, v)) : a.Hacer(dato, v); }
     catch (Exception ex) { Registro.Anotar(ex.ToString()); r = "No he podido: " + ex.Message; }
-    finally { Pensando = false; }
+    finally { if (mia == vez) Pensando = false; }
+    if (mia != vez && a.Riesgo == 0) return;   // ya se ha preguntado otra cosa; lo que cambia algo sí se cuenta
     if (r == null) { await Conversar(a.Nombre + ": " + dato, v, new List<Accion>()); return; }
     if (antes != null) {
       var nuevas = Nucleo.Historial().Where(e => !e.Revertido && !antes.Contains(e.Id) && e.Grupo != "gaming").Select(e => e.Id).ToList();
@@ -241,7 +279,7 @@ static class Cerebro {
         await Task.Run(() => Programa.Revertir(e => ids.Contains(e.Id)));
         if (v != null) { v.Pref.Tema = Preferencias.Leer().Tema; Estilo.Aplicar(v.Pref); }
         Contestar("Deshecho. Está como antes.");
-      } else if (partes[0] == "ia") await Conversar(partes[1], v, new List<Accion>());
+      } else if (partes[0] == "ia") { IA.Cancelar(); vez++; await Conversar(partes[1], v, new List<Accion>()); }
       else Llevar(orden, v);
     } catch (Exception ex) { Registro.Anotar(ex.ToString()); Contestar("No he podido: " + ex.Message); }
     Avisar();
@@ -254,6 +292,15 @@ static class Cerebro {
   }
 
   // ---------- la IA local, para lo que no es una orden ----------
+  // «¿y eso cómo se hace?» necesita lo de antes; una pregunta nueva, no: mezclarlas confunde al modelo y lo hace más lento.
+  public static bool Sigue(string texto) {
+    var t = Ayuda.Llano(texto).Trim(' ', '.', '!', '?');
+    return Regex.IsMatch(t, @"^\W*(?:y|pero|entonces|por que|porque|sigue|continua|mas|otr[oa]s?|cual|seguro|explica\w*|resume\w*|repite\w*)\b(?:\W+\w+){0,3}\W*$|^\W*(?:y|pero|entonces)\b|\b(?:eso|esto|ese|esa|esos|esas|lo mismo|lo anterior|lo de antes|dijiste|has dicho|me dices|avis\w+)\b");
+  }
+  public static List<Tuple<bool, string>> Previos(List<Turno> l, string texto, TimeSpan hace) {
+    if (!Sigue(texto) || hace.TotalMinutes > 10) return new List<Tuple<bool, string>>();
+    return l.Where(t => t.Texto.Length > 0).Reverse().Skip(1).Take(2).Reverse().Select(t => Tuple.Create(t.Mio, t.Texto.Length > 400 ? t.Texto.Substring(0, 400) : t.Texto)).ToList();
+  }
   static async Task Conversar(string texto, Ventana v, List<Accion> quizas) {
     // Un modelo pequeño se equivoca con los datos del equipo: eso lo contesta quien lo ha medido.
     var tema = HayIA && IA.ModeloGrande() ? null : Diagnostico.Tema(texto);
@@ -266,23 +313,31 @@ static class Cerebro {
       Contestar(c);
       return;
     }
-    // Los últimos mensajes van con la pregunta para que «¿y eso cómo se hace?» tenga sentido.
-    var previos = Turnos.Where(t => t.Texto.Length > 0).Reverse().Skip(1).Take(4).Reverse().Select(t => Tuple.Create(t.Mio, t.Texto.Length > 700 ? t.Texto.Substring(0, 700) : t.Texto)).ToList();
-    var consejo = Consejero.Actual;
+    var previos = Previos(Turnos, texto, DateTime.Now - anterior);
+    var consejo = previos.Count > 0 ? Consejero.Actual : null;
+    int mia = vez, tanda = IA.Tanda;
     Pensando = true;
     var turno = Anadir(new Turno());
     try {
-      Action<string> parcial = s => App(() => { turno.Texto = s; if (Creciendo != null) Creciendo(turno); });
-      var r = await Task.Run(() => IA.Preguntar(texto, parcial, consejo == null ? null : "Aviso que Horizonte acaba de mostrar: " + consejo.Texto, previos));
-      turno.Datos = r.Datos.Length > 0 ? r.Datos : "Solo tu pregunta y los últimos mensajes.";
-      foreach (var q in quizas) turno.Botones.Add(new[] { q.Nombre, "hacer:" + q.Id });
+      Action<string> parcial = s => App(() => { if (mia != vez) return; turno.Texto = s; if (Creciendo != null) Creciendo(turno); });
+      var r = await Task.Run(() => IA.Preguntar(texto, parcial, consejo == null ? null : "Aviso que Horizonte acaba de mostrar: " + consejo.Texto, previos, tanda));
       // Detrás de los trozos que aún estén en cola, para que ninguno pise el final.
-      App(() => { turno.Texto = r.Texto; Pensando = false; Guardar(); Avisar(); if (Sol.Actual.Voz) Voz.Hablar(r.Texto); });
+      App(() => {
+        if (mia != vez) { Quitar(turno); return; }
+        turno.Datos = r.Datos.Length > 0 ? r.Datos : previos.Count > 0 ? "Solo tu pregunta y lo último que hemos hablado." : "Solo tu pregunta.";
+        foreach (var q in quizas) turno.Botones.Add(new[] { q.Nombre, "hacer:" + q.Id });
+        turno.Texto = r.Texto; Pensando = false; Guardar(); Avisar(); if (Sol.Actual.Voz) Voz.Hablar(r.Texto);
+      });
     } catch (Exception ex) {
-      Registro.Anotar(ex.Message);
-      App(() => { turno.Texto = turno.Texto.Length > 0 ? turno.Texto + "…" : ex.Message; Pensando = false; Avisar(); });
+      App(() => {
+        if (mia != vez) { Quitar(turno); return; }
+        Registro.Anotar(ex.Message);
+        turno.Texto = turno.Texto.Length > 0 ? turno.Texto + "…" : ex.Message; Pensando = false; Avisar();
+      });
     }
   }
+  // Una respuesta a medias de algo que ya no se quiere.
+  static void Quitar(Turno t) { if (Turnos.Remove(t)) Avisar(); }
   static void App(Action a) { System.Windows.Application.Current.Dispatcher.BeginInvoke(a); }
 
   // Varias acciones de una vez («Arreglar lo recomendado»). Cada una sigue pidiendo su permiso si lo necesita.

@@ -96,7 +96,7 @@ static class Chequeo {
     if (frenos.Count == 0) l.Add(new Punto { Texto = "Ahora mismo nada lo frena: procesador al " + Monitor.Pct(m.Cpu) + " y memoria al " + (100 - 100 * m.RamLibre / Math.Max(1, m.RamTotal)) + " %." });
   }
   static void Ocupado(Action<int, string, string, string> p) {
-    var i = Espacio.Ultimo ?? Espacio.Mirar();
+    var i = Espacio.Rapido();
     if (i.Seguro > 500L << 20) p(1, "Hay " + Espacio.Tam(i.Seguro) + " en el disco que se pueden quitar sin perder nada tuyo.", "Mirar qué ocupa", "hacer:temporales");
   }
   static void AlEncender(Action<int, string, string, string> p) {

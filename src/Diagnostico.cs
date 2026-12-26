@@ -76,7 +76,7 @@ static class Diagnostico {
 
   static Punto P(int estado, string texto, string boton = null, string orden = null) { return new Punto { Estado = estado, Texto = texto, Boton = boton, Orden = orden }; }
   static readonly Dictionary<string, string> Conocidos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { { "svchost", "servicios de Windows" }, { "Memory Compression", "memoria comprimida de Windows" }, { "MsMpEng", "antivirus de Windows" }, { "explorer", "Explorador de archivos" },
-    { "dwm", "ventanas de Windows" }, { "msedge", "Microsoft Edge" }, { "msedgewebview2", "páginas web dentro de programas" }, { "chrome", "Google Chrome" }, { "SearchHost", "búsqueda de Windows" }, { "SearchIndexer", "índice de búsqueda de Windows" }, { "powershell", "PowerShell" } };
+    { "WidgetBoard", "los widgets de Windows" }, { "Widgets", "los widgets de Windows" }, { "dwm", "ventanas de Windows" }, { "msedge", "Microsoft Edge" }, { "msedgewebview2", "páginas web dentro de programas" }, { "chrome", "Google Chrome" }, { "SearchHost", "búsqueda de Windows" }, { "SearchIndexer", "índice de búsqueda de Windows" }, { "powershell", "PowerShell" } };
   public static string Quien(string proceso) { string n; return Conocidos.TryGetValue(proceso, out n) ? n : proceso; }
   // Lo que se deduce de los componentes. Solo lo que se puede asegurar con lo leído.
   public static List<Punto> Puntos(Ficha f) {
@@ -158,11 +158,11 @@ static class Diagnostico {
   }
   static List<Punto> Mejoras() {
     var inicio = Arranque.Listar().Where(p => p.Activo && p.Nombre != "Horizonte" && p.Nombre != "SecurityHealth").ToList();
-    return Mejoras(Leer(), Frenos(Medir(1000)), Espacio.Ultimo ?? Espacio.Mirar(), inicio.Count, inicio.Sum(p => p.Memoria()));
+    return Mejoras(Leer(), Frenos(Medir(1000)), Espacio.Rapido(), inicio.Count, inicio.Sum(p => p.Memoria()));
   }
   public static Contestacion Opinion() { return Opinion(Mejoras()); }
   public static Contestacion Opinion(List<Punto> l) {
-    if (l.Count == 0) return "He mirado los componentes, el disco, la memoria y lo que se abre solo, y no cambiaría nada: tu equipo está bien como está.";
+    if (l.Count == 0) return "He mirado los componentes, " + (Espacio.Ultimo == null ? "" : "el disco, ") + "la memoria y lo que se abre solo, y no cambiaría nada: tu equipo está bien como está.";
     var r = new Contestacion { Texto = (l.Count == 1 ? "Solo haría una cosa. " : "Yo empezaría por aquí: ") + l[0].Texto };
     if (l.Count > 1) r.Texto += "\n\nDespués: " + l[1].Texto;
     if (l.Count > 2) r.Texto += "\n\nCon menos prisa: " + String.Join(" ", l.Skip(2).Take(3).Select(x => x.Texto));
@@ -191,7 +191,7 @@ static class Diagnostico {
 
   // ---------- las aplicaciones, una por una ----------
   public static Contestacion Programas() {
-    var i = Espacio.Ultimo ?? Espacio.Mirar();
+    var i = Espacio.Rapido();
     var f = Leer();
     var inicio = Arranque.Listar().Where(p => p.Activo && p.Nombre != "Horizonte" && p.Nombre != "SecurityHealth").Select(p => Tuple.Create(p, p.Memoria())).OrderByDescending(p => p.Item2).ToList();
     var ram = Medir(300).Procesos.Where(p => p.Item3 > 300L << 20 && !Consejero.Propio(p.Item1)).OrderByDescending(p => p.Item3).Take(3).ToList();
@@ -215,6 +215,7 @@ static class Diagnostico {
   public static string Tema(string pregunta) {
     var t = Ayuda.Llano(pregunta);
     Func<string, bool> va = r => Regex.IsMatch(t, r);
+    if (va(@"\b(?:consum\w*|gasta\w*)\b.*\b(?:memoria|ram|cpu|procesador|recursos)\b") && !va(@"^\W*(?:que es|que son|que significa|como funciona)\b")) return "gasta";
     if (!va(@"\b(mi|mis|me|tengo|aqui|equipo|pc|ordenador|portatil|el disco)\b") || va(@"^\W*(?:que es|que son|que significa|como funciona)\b")) return null;
     if (va(@"\b(disco|espacio|sitio|almacenamiento)\b")) return "temporales";
     if (va(@"\b(lent[oa]s?|tirones|trabad[oa]|rendimiento|consum\w*|gasta\w*|memoria|ram|cpu|ventilador|calienta)\b")) return "gasta";
@@ -228,14 +229,24 @@ static class Diagnostico {
     var t = Ayuda.Llano(pregunta);
     Func<string, bool> va = r => Regex.IsMatch(t, r);
     bool grande = IA.ModeloGrande();
-    bool general = va(@"\b(equipo|pc|ordenador|portatil|windows)\b") || va("recomiend|mejorar|harias|optimiz");
+    // «¿Qué es Windows?» no va de este equipo, y a un modelo pequeño los datos de más lo despistan.
+    bool propio = grande || va(@"\b(mi|mis|me|tengo|este|esta|aqui)\b") || va("harias|mejorarias");
+    bool general = propio && (va(@"\b(equipo|pc|ordenador|portatil|windows)\b") || va("recomiend|mejorar|harias|optimiz"));
     var l = new List<string>();
+    var ligeros = va("liger|alternativ|gast|consum|ram|memoria|en (?:vez|lugar) de") ? Alternativas.EnFrase(pregunta) : new List<Ligero>();
+    if (ligeros.Count > 0) return "Programas más ligeros comprobados. Recomienda solo estos y repite sus avisos:\n" + String.Join("\n", ligeros.Take(4).Select(Alternativas.Linea));
     // Un modelo pequeño se lía con los números sueltos: se le dan las conclusiones ya sacadas y solo tiene que contarlas.
-    if (!grande && (general || va("lent|rendimiento|tiron|disco|espacio|sitio"))) {
+    if (!grande && propio && (general || va("lent|rendimiento|tiron|disco|espacio|sitio"))) {
       var m = Mejoras().Take(3).ToList();
       return m.Count == 0 ? "Conclusión comprobada: el equipo está bien y no hay nada que mejorar." : "Conclusiones comprobadas, de más a menos importante. Contesta solo con ellas:\n" + String.Join("\n", m.Select((x, i) => (i + 1) + ". " + x.Texto));
     }
-    if (general || va("componente|grafica|procesador|cpu|ram|memoria|pantalla|hercios|juego|jugar|fps|ampliar|comprar|potente")) { var f = Leer(); l.Add(Texto(f)); l.AddRange(Puntos(f).Where(x => x.Estado > 0).Select(x => "Detectado: " + x.Texto)); }
+    if (!grande && va("consum|gasta|memoria|ram|cpu|procesador|calient|ventilador")) {
+      if (!propio && !va("consum|gasta")) return "";
+      var m = Medir(1000);
+      var top = m.Procesos.Where(p => !Consejero.Propio(p.Item1)).OrderByDescending(p => p.Item3).Take(3).ToList();
+      return "Medido ahora. Repite esta conclusión con tus palabras, sin cambiar nombres ni números:\nLos programas que más memoria usan son " + String.Join(", ", top.Select(p => Quien(p.Item1) + " (" + Espacio.Tam(p.Item3) + ")")) + ". Quedan libres " + Monitor.GB(m.RamLibre) + ". Cerrar " + (top.Count == 0 ? "lo que no uses" : Quien(top[0].Item1)) + " si no lo usas es lo que más ayuda.";
+    }
+    if (propio && (general || va("componente|grafica|procesador|cpu|ram|memoria|pantalla|hercios|juego|jugar|fps|ampliar|comprar|potente"))) { var f = Leer(); l.Add(Texto(f)); l.AddRange(Puntos(f).Where(x => x.Estado > 0).Select(x => "Detectado: " + x.Texto)); }
     if (general || va("lent|rendimiento|consum|gasta|memoria|ram|cpu|procesador|calient|ventilador|tiron|fps")) {
       var m = Medir(1000);
       l.Add("Ahora: procesador " + Monitor.Pct(m.Cpu) + ", gráfica " + Monitor.Pct(m.Gpu) + ", memoria libre " + Monitor.GB(m.RamLibre) + " de " + Monitor.GB(m.RamTotal) + "\nMás memoria: " + String.Join(", ", m.Procesos.OrderByDescending(p => p.Item3).Take(5).Select(p => p.Item1 + " " + (p.Item3 >> 20) + " MB")) +
