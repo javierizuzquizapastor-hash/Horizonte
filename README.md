@@ -2,15 +2,13 @@
 
 **Un Windows más limpio y más fácil, con una mascota que cuida tu PC.**
 
-[![Descargar Horizonte 1.0](docs/img/descargar.svg)](../../releases/latest/download/Horizonte-1.0.0.exe)
-
 Horizonte pone un menú, una barra y una configuración sencillos encima de Windows, y una mascota que vive en tu pantalla: revisa la seguridad, acelera el equipo, responde dudas y hace lo que le pidas. Todo pasa dentro de tu ordenador.
 
 ![La mascota avisando](docs/img/mascota.png)
 
 ## Instalar
 
-1. Descarga [**Horizonte-1.0.0.exe**](../../releases/latest/download/Horizonte-1.0.0.exe) (1,1 GB). Va todo dentro.
+1. Descarga **Horizonte-1.0.0.exe** en **Releases** (1,1 GB). Va todo dentro.
 2. Ábrelo y elige:
    - **Versión básica** (lo justo y fácil) o **Versión normal** (todo a la vista). Se cambia cuando quieras en Opciones, sin reinstalar.
    - Si quieres incluir la **IA** para conversar, que ocupa 1 GB. Se puede añadir después.
