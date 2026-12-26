@@ -38,7 +38,7 @@ static class Buscador {
     "12|Figura|mascota sol luna nube", "12|Tamaño|mascota grande pequena", "12|Opacidad|mascota transparente", "12|Cómo se llama|mascota nombre asistente", "12|Tener la mascota en la pantalla|quitar poner asistente", "12|De qué te avisa|avisos consejos mascota molestar", "12|Contestar también en voz alta|voz hablar", "12|Tus rutinas|ordenes automaticas frases", "12|Botones rápidos|asistente", "12|Preguntarme siempre antes de cambiar algo|confirmar permiso",
     "12|No molestar|silencio horas presentacion callar noche", "15|Descansos|parar vista ojos pausa",
     "15|Luz cálida por la noche|noche azul ojos dormir filtro", "15|Claro de día y oscuro de noche|automatico horas tema", "15|Cambiar el fondo cada cierto rato|rotar carpeta fotos presentacion", "15|Pasar mis ajustes a otro equipo|exportar importar copia configuracion migrar", "15|Modo sencillo|facil grande mayores accesible letra",
-    "15|La canción en la islita|musica sonando titulo", "15|Avisar si hay una versión nueva|actualizar horizonte",
+    "15|La canción en la islita|musica sonando titulo", "7|Actualizaciones|actualizar horizonte version nueva avisar",
   };
   // Lo que sigue estando en Windows.
   static readonly string[] DeWindows = {

@@ -575,6 +575,11 @@ partial class Ventana {
     Titulo("Versión");
     Elegir("version", new[] { "Versión básica", "Versión normal" }, Pref.Basica ? 0 : 1, n => PonerVersion(n == 0));
     Texto("La básica deja a la vista solo lo imprescindible. La normal lo enseña todo. Se cambia al momento y no se pierde nada.");
+    Titulo("Actualizaciones");
+    Marca(pagina, "Avisar si hay una versión nueva", Pref.AvisarVersion, si => { Pref.AvisarVersion = si; Pref.Guardar(); });
+    Marca(pagina, "Actualizar sola", Pref.ActualizarSola, si => { Pref.ActualizarSola = si; Pref.Guardar(); });
+    Texto("Tienes la " + Entorno.Version + ". Una vez al día mira en GitHub si hay otra; no envía nada tuyo. Si se actualiza sola, lo hace cuando llevas cinco minutos sin tocar el equipo. Tus ajustes y la IA se quedan como están.");
+    Lento(Fila(), "Buscar y actualizar ahora", Version_.Poner);
     Titulo("Tema");
     var temas = new[] { "Sistema", "Blanco", "Negro" };
     Elegir("tema", new[] { "Como Windows", "Blanco", "Negro" }, Array.IndexOf(temas, Pref.Tema), n => { Pref.Tema = temas[n]; Pref.Guardar(); Estilo.Aplicar(Pref); });

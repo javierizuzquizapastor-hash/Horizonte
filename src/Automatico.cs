@@ -303,12 +303,6 @@ partial class Ventana {
         Process_.Reabrir();
       });
     });
-    Tarjeta("Versiones", "\uE895", () => {
-      Marca(pagina, "Avisar si hay una versión nueva", Pref.AvisarVersion, si => { Pref.AvisarVersion = si; Pref.Guardar(); });
-      Marca(pagina, "Actualizar sola", Pref.ActualizarSola, si => { Pref.ActualizarSola = si; Pref.Guardar(); });
-      Texto("Tienes la " + Entorno.Version + ". Una vez al día mira en GitHub si hay otra; no envía nada tuyo. Si se actualiza sola, lo hace cuando llevas cinco minutos sin tocar el equipo. Tus ajustes y la IA se quedan como están.");
-      Lento(Fila(), "Buscar y actualizar ahora", Version_.Poner);
-    });
   }
 }
 

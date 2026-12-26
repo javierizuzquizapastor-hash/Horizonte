@@ -49,7 +49,7 @@ static class Version_ {
       try {
         // Con la mascota callada, al menos una frase corta.
         if (Mirar() != null && !v.Pref.ActualizarSola && (Sol.Actual.Avisos == "Ninguno" || IA.Modo() != 2))
-          v.Dispatcher.BeginInvoke((Action)(() => Notita.Decir("Hay una versión nueva de Horizonte. Ponla en Automático, Versiones.")));
+          v.Dispatcher.BeginInvoke((Action)(() => Notita.Decir("Hay una versión nueva de Horizonte. Ponla en Horizonte, Opciones.")));
       } catch (WebException) { proxima = DateTime.Now.AddHours(1); }   // sin internet: más tarde
       catch (Exception ex) { Registro.Anotar("Mirar versión: " + ex.Message); }
       finally { andando = false; }
