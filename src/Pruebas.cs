@@ -1111,6 +1111,20 @@ static partial class Pruebas {
               bool delante = false;
               for (int i = 0; i < 40 && !delante; i++) { await Task.Delay(250); delante = BarraWindows.ProcesoDelante() == "Notepad" && (encima == "$false" || BarraWindows.IsIconic(w)); }
               Comprobar(tapaba && delante, "Con un juego " + (encima == "$true" ? "siempre encima" : "sin bordes") + " a pantalla completa, lo que se abre sale delante" + (delante ? "" : ": " + BarraWindows.Delante()));
+              await Task.Delay(1500);   // que acabe de vigilar lo recién abierto
+              var suya = BarraWindows.GetForegroundWindow();
+              foreach (var minimizada in new[] { false, true }) {
+                if (minimizada) BarraWindows.ShowWindow(suya, 6);
+                if (BarraWindows.IsIconic(w)) BarraWindows.ShowWindow(w, 9);
+                BarraWindows.PonerDelante(w);
+                await Task.Delay(400);
+                bool detras = BarraWindows.GetForegroundWindow() == w;
+                int hay = BarraWindows.Ventanas().Count;
+                Lanzador.Abrir(bloc.Id);
+                await Task.Delay(1500);
+                bool sale = BarraWindows.GetForegroundWindow() == suya && !BarraWindows.IsIconic(suya) && BarraWindows.Ventanas().Count == hay;
+                Comprobar(detras && sale, "Y si ya estaba " + (minimizada ? "minimizado" : "abierto") + ", sale delante sin abrir otro" + (sale ? "" : ": " + BarraWindows.Delante()));
+              }
             } finally {
               if (!juego.HasExited) juego.Kill();
               foreach (var p in Process.GetProcessesByName("Notepad")) using (p) if (!ya.Contains(p.Id)) try { p.Kill(); } catch (InvalidOperationException) { }

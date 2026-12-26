@@ -251,6 +251,7 @@ partial class Ventana {
     bool completa = BarraWindows.PantallaCompleta();
     if (completa && !escondido) Registro.Anotar("Se esconde por pantalla completa: " + BarraWindows.Delante());
     escondido = completa;
+    if (completa) BarraWindows.Visto();
     if (barras.Count > 0) BarraWindows.Mostrar(false);   // el Explorador a veces la vuelve a enseñar
     foreach (var b in barras.ToList()) b.Actualizar(b.Sitio.Principal ? completa : BarraWindows.PantallaCompleta(b.Sitio));
     if (isla != null) isla.Actualizar(completa);

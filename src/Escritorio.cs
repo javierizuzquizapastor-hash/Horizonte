@@ -81,6 +81,19 @@ static class Lanzador {
     var hay = Apps().Where(a => Coincide(a.Nombre, texto)).ToList();
     return hay.FirstOrDefault(a => a.Nombre.Length == texto.Length) ?? hay.FirstOrDefault();
   }
+  // La ventana que ya tiene abierta esa aplicación. Discord o Steam se abren con un programa y enseñan la ventana con otro de su misma carpeta.
+  public static IntPtr Abierta(string id, IEnumerable<IntPtr> ventanas) {
+    var l = ventanas.ToList();
+    var w = l.FirstOrDefault(x => id.Equals(DeVentana(x), StringComparison.OrdinalIgnoreCase));
+    var app = w == IntPtr.Zero ? Apps().FirstOrDefault(a => a.Id == id) : null;
+    return app == null ? w : l.FirstOrDefault(x => MismaCarpeta(app.Programa, BarraWindows.Programa(x)));
+  }
+  public static bool MismaCarpeta(string programa, string deLaVentana) {
+    if (String.IsNullOrEmpty(programa) || String.IsNullOrEmpty(deLaVentana) || !Path.IsPathRooted(programa)) return false;
+    var carpeta = Path.GetDirectoryName(programa) + "\\";
+    return carpeta.Count(c => c == '\\') > 2 && !carpeta.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase)
+      && deLaVentana.StartsWith(carpeta, StringComparison.OrdinalIgnoreCase) && deLaVentana.IndexOf("\\steamapps\\", StringComparison.OrdinalIgnoreCase) < 0;
+  }
   public static void Abrir(string id) { BarraWindows.AbrirDelante(id, () => Abrir_(id)); }
   static void Abrir_(string id) {
     if (EsRuta(id) && !Apps().Any(a => a.Id == id)) { Process.Start(new ProcessStartInfo(id) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(id) }); return; }

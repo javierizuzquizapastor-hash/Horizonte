@@ -45,7 +45,7 @@ class VentanaLanzador : Window {
     FontFamily = new FontFamily(Estilo.Letra); FontSize = 13.5; UseLayoutRounding = true;
     SetResourceReference(ForegroundProperty, "Tinta");
     Closing += (s, e) => cerrando = true;
-    Deactivated += (s, e) => { if (!cerrando && !ocupado) Close(); };   // como Inicio: se va al pulsar fuera
+    Deactivated += (s, e) => { if (!cerrando && !ocupado) Dispatcher.BeginInvoke(new Action(() => { if (!cerrando) Close(); })); };   // como Inicio: se va al pulsar fuera
 
     var todo = new DockPanel { Margin = new Thickness(22, 22, 22, 12) };
     var fondo = new Border { Child = todo, CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1) };

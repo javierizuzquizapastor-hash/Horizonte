@@ -207,21 +207,48 @@ static class BarraWindows {
     bool unido = suyo != 0 && suyo != mio && AttachThreadInput(mio, suyo, true);
     try { BringWindowToTop(w); SetForegroundWindow(w); } finally { if (unido) AttachThreadInput(mio, suyo, false); }
   }
-  // Lo que ocupa toda la pantalla justo debajo de Horizonte; cero si no hay nada así.
+  static bool Llena(IntPtr w) {
+    Caja c;
+    if (!GetWindowRect(w, out c)) return false;
+    var z = System.Windows.Forms.Screen.FromHandle(w).Bounds;
+    return c.Izq <= z.Left && c.Arr <= z.Top && c.Der >= z.Right && c.Aba >= z.Bottom;
+  }
+  static IntPtr visto; static DateTime vistoA;   // el último juego que estuvo delante: algunos se minimizan al salir el menú
+  public static void Visto() { visto = GetForegroundWindow(); vistoA = DateTime.Now; }
+  // El juego o vídeo a pantalla completa que hay detrás de Horizonte; cero si no hay. Las capas que dejan pasar el ratón (datos en pantalla) no cuentan.
   public static IntPtr Tapando() {
     var yo = (uint)Process.GetCurrentProcess().Id;
-    var w = Ventanas().FirstOrDefault(x => !IsIconic(x) && De(x) != yo);
-    Caja c;
-    if (w == IntPtr.Zero || !GetWindowRect(w, out c)) return IntPtr.Zero;
-    var z = System.Windows.Forms.Screen.FromHandle(w).Bounds;
-    if (c.Izq > z.Left || c.Arr > z.Top || c.Der < z.Right || c.Aba < z.Bottom) return IntPtr.Zero;
-    try { using (var p = Process.GetProcessById((int)De(w))) return DeWindows.Contains(p.ProcessName, StringComparer.OrdinalIgnoreCase) ? IntPtr.Zero : w; }
-    catch (ArgumentException) { return IntPtr.Zero; }
+    foreach (var w in Ventanas().Where(x => !IsIconic(x) && De(x) != yo && (GetWindowLong(x, -20) & 0x20) == 0 && Llena(x)))
+      try { using (var p = Process.GetProcessById((int)De(w))) if (!DeWindows.Contains(p.ProcessName, StringComparer.OrdinalIgnoreCase)) return w; }
+      catch (ArgumentException) { }
+    return visto != IntPtr.Zero && IsIconic(visto) && (DateTime.Now - vistoA).TotalSeconds < 60 ? visto : IntPtr.Zero;
   }
-  // Con un juego a pantalla completa, lo que se abre se quedaría detrás: se espera a que salga su ventana y se trae delante.
+  // Trae una ventana y se asegura: al cerrarse el menú, Windows a veces le devuelve el sitio al juego.
+  public static void Traer(IntPtr w) {
+    var juego = Tapando();
+    if (juego == w) juego = IntPtr.Zero;
+    // Un juego «siempre encima» la taparía: se minimiza, como con Alt+Tab.
+    if (juego != IntPtr.Zero && (GetWindowLong(juego, -20) & 8) != 0 && !IsIconic(juego) && System.Windows.Forms.Screen.FromHandle(juego).DeviceName == System.Windows.Forms.Screen.FromHandle(w).DeviceName) ShowWindow(juego, 6);
+    PonerDelante(w);
+    if (juego == IntPtr.Zero) return;
+    var yo = (uint)Process.GetCurrentProcess().Id;
+    int van = 0;
+    var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
+    t.Tick += (s, e) => {
+      var delante = GetForegroundWindow();
+      if (++van >= 10) t.Stop();
+      if (delante == IntPtr.Zero || delante == juego || De(delante) == yo) PonerDelante(w);
+    };
+    t.Start();
+  }
+  // Con un juego a pantalla completa, lo que se abre se quedaría detrás. Si ya estaba abierto, se trae; si no, se espera a que salga su ventana.
   public static void AbrirDelante(string id, Action abrir) {
     var juego = Tapando();
     var antes = new HashSet<IntPtr>(Ventanas());
+    if (juego != IntPtr.Zero) {
+      var abierta = Lanzador.Abierta(id, antes.Where(x => x != juego && De(x) != De(juego)));
+      if (abierta != IntPtr.Zero) { Traer(abierta); return; }
+    }
     abrir();
     if (juego == IntPtr.Zero) return;
     var yo = (uint)Process.GetCurrentProcess().Id;
@@ -233,15 +260,10 @@ static class BarraWindows {
         var delante = GetForegroundWindow();
         // Quince segundos, o hasta que la persona se vaya a otra cosa.
         if (++van > 60 || traidas.Count > 0 && delante != juego && !traidas.Contains(delante) && antes.Contains(delante)) { t.Stop(); return; }
-        var hay = Ventanas().Where(x => De(x) != yo && De(x) != De(juego)).ToList();
-        // Lo recién abierto; si pasado un segundo no hay nada nuevo, es que ya estaba abierto.
-        var w = hay.FirstOrDefault(x => !antes.Contains(x) && !traidas.Contains(x));
-        if (w == IntPtr.Zero && traidas.Count == 0 && van >= 4) w = hay.FirstOrDefault(x => id.Equals(Lanzador.DeVentana(x), StringComparison.OrdinalIgnoreCase));
+        var w = Ventanas().FirstOrDefault(x => De(x) != yo && De(x) != De(juego) && !antes.Contains(x) && !traidas.Contains(x));
         if (w == IntPtr.Zero) return;
         traidas.Add(w);
-        PonerDelante(w);
-        // Un juego «siempre encima» seguiría tapándolo: se minimiza, como con Alt+Tab.
-        if ((GetWindowLong(juego, -20) & 8) != 0 && !IsIconic(juego)) ShowWindow(juego, 6);
+        Traer(w);
       } catch (Exception ex) { t.Stop(); Registro.Anotar("Poner delante: " + ex.Message); }
     };
     t.Start();
@@ -535,7 +557,7 @@ class VentanaBarra : Window {
         b = Boton(dentro, BarraWindows.Titulo(h), () => {
           if (BarraWindows.GetForegroundWindow() == h && !BarraWindows.IsIconic(h)) BarraWindows.ShowWindow(h, 6);
           else {
-            BarraWindows.PonerDelante(h);
+            BarraWindows.Traer(h);
           }
         });
         var propio = new ContextMenu();
