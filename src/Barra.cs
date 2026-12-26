@@ -158,12 +158,15 @@ static class BarraWindows {
     };
     SetWinEventHook(3, 3, IntPtr.Zero, alCambiar, 0, 0, 0);
   }
+  // Sin tener el foco, un menú no se entera de que se pulsa fuera y se queda abierto.
+  public static void Tomar(Window v) { SetForegroundWindow(new WindowInteropHelper(v).Handle); }
   // Para que pulsar la barra o la islita no quite el foco a lo que se está usando.
   public static void SinFoco(Window v) {
     v.SourceInitialized += (s, e) => {
       var w = new WindowInteropHelper(v).Handle;
       SetWindowLong(w, -20, GetWindowLong(w, -20) | 0x08000000 | 0x80);
     };
+    v.PreviewMouseRightButtonDown += (s, e) => Tomar(v);   // al bajar el botón: con el menú ya abierto, lo cerraría
   }
   public static string ProcesoDelante() {
     uint id;
@@ -227,9 +230,9 @@ static class BarraWindows {
   public static void Traer(IntPtr w) {
     var juego = Tapando();
     if (juego == w) juego = IntPtr.Zero;
-    // Un juego «siempre encima» la taparía: se minimiza, como con Alt+Tab.
-    if (juego != IntPtr.Zero && (GetWindowLong(juego, -20) & 8) != 0 && !IsIconic(juego) && System.Windows.Forms.Screen.FromHandle(juego).DeviceName == System.Windows.Forms.Screen.FromHandle(w).DeviceName) ShowWindow(juego, 6);
     PonerDelante(w);
+    // Un juego «siempre encima» la taparía: se minimiza, como con Alt+Tab. Después y sin activar nada (7): si no, Windows pone delante la que le parece.
+    if (juego != IntPtr.Zero && (GetWindowLong(juego, -20) & 8) != 0 && !IsIconic(juego) && System.Windows.Forms.Screen.FromHandle(juego).DeviceName == System.Windows.Forms.Screen.FromHandle(w).DeviceName) ShowWindow(juego, 7);
     if (juego == IntPtr.Zero) return;
     var yo = (uint)Process.GetCurrentProcess().Id;
     int van = 0;
@@ -298,7 +301,7 @@ class VentanaBarra : Window {
   readonly StackPanel ancladas = new StackPanel { Orientation = Orientation.Horizontal };
   readonly TextBlock reloj = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right, FontSize = 12 };
   readonly Dictionary<IntPtr, Button> botones = new Dictionary<IntPtr, Button>();
-  readonly Dictionary<string, StackPanel> huecos = new Dictionary<string, StackPanel>();   // sitio de cada anclada
+  readonly Dictionary<string, StackPanel> huecos = new Dictionary<string, StackPanel>(StringComparer.OrdinalIgnoreCase);   // sitio de cada anclada
   readonly Button red, sonido, bateria;
   string anclados;
   readonly StackPanel centro;
@@ -363,6 +366,7 @@ class VentanaBarra : Window {
       caja.SetResourceReference(Border.BorderBrushProperty, "Borde");
       var hueco = new Popup { Child = caja, StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Top, VerticalOffset = -6, PopupAnimation = PopupAnimation.Fade };
       mas = Boton(Estilo.Glifo("\uE70E", 12), "Más iconos", () => hueco.IsOpen = true);
+      mas.PreviewMouseLeftButtonDown += (s, e) => BarraWindows.Tomar(this);
       mas.Width = 30;
       mas.Visibility = Visibility.Collapsed;
       hueco.PlacementTarget = mas;
@@ -573,6 +577,9 @@ class VentanaBarra : Window {
         cerrar.Click += (s, e) => BarraWindows.Cerrar(h);
         propio.Items.Add(cerrar);
         if (conocida) {
+          var otra = new MenuItem { Header = "Abrir otra ventana" };
+          otra.Click += (s, e) => Ui.Intentar(() => Lanzador.Abrir_(app));
+          propio.Items.Insert(0, otra);
           var anclar = new MenuItem();
           anclar.Click += (s, e) => { Ui.Intentar(() => { Lanzador.AnclarBarra(app); v.Repintar(); }); };
           propio.Opened += (s, e) => anclar.Header = Lanzador.EnBarra().Contains(app) ? "Quitar de la barra" : "Anclar a la barra";
@@ -580,6 +587,7 @@ class VentanaBarra : Window {
         }
         b.ContextMenu = propio;
         Miniatura.Para(b, h);
+        ToolTipService.SetIsEnabled(b, false);   // el título ya sale en la vista previa
         b.MouseDown += (s, e) => { if (e.ChangedButton == System.Windows.Input.MouseButton.Middle) BarraWindows.Cerrar(h); };
         botones[w] = b;
         StackPanel suyo;

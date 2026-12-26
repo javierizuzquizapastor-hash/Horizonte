@@ -204,19 +204,22 @@ class Miniatura : Window {
   IntPtr id;
   // Sale tras un momento quieto encima; con una ya a la vista, la siguiente sale al instante.
   public static void Para(Button boton, IntPtr w) {
-    boton.MouseEnter += (s, e) => { Quitar(false); espera = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(abierta != null ? 60 : 450) }; espera.Tick += (a, b) => { espera.Stop(); if (boton.IsMouseOver && !BarraWindows.IsIconic(w)) Ui.Intentar(() => { Quitar(true); abierta = new Miniatura(boton, w); abierta.Show(); }); }; espera.Start(); };
+    boton.MouseEnter += (s, e) => Luego(abierta != null ? 60 : 450, () => { if (boton.IsMouseOver) Ui.Intentar(() => { Quitar(true); abierta = new Miniatura(boton, w); abierta.Show(); }); });
     boton.MouseLeave += (s, e) => Quitar(false);
     boton.PreviewMouseDown += (s, e) => Quitar(true);
     boton.Unloaded += (s, e) => Quitar(true);
   }
-  static void Quitar(bool ya) {
+  // Solo hay una cosa pendiente a la vez: abrir la siguiente o cerrar esta. Una espera olvidada anulaba todas las demás.
+  public static void Luego(int ms, Action accion) {
     if (espera != null) espera.Stop();
+    var t = espera = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+    t.Tick += (s, e) => { t.Stop(); accion(); };
+    t.Start();
+  }
+  static void Quitar(bool ya) {
     var m = abierta;
-    if (m == null) return;
-    if (ya) { abierta = null; m.Close(); return; }
-    espera = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
-    espera.Tick += (s, e) => { espera.Stop(); if (abierta == m && !m.IsMouseOver) { abierta = null; m.Close(); } };
-    espera.Start();
+    if (ya || m == null) { if (espera != null) espera.Stop(); abierta = null; if (m != null) m.Close(); return; }
+    Luego(300, () => { if (abierta == m && !m.IsMouseOver) { abierta = null; m.Close(); } });   // lo que se tarda en llevar el ratón hasta ella
   }
   Miniatura(Button boton, IntPtr w) {
     Title = "Miniatura";
@@ -224,18 +227,27 @@ class Miniatura : Window {
     FontFamily = new FontFamily(Estilo.Letra); FontSize = 12;
     SetResourceReference(BackgroundProperty, "Panel"); SetResourceReference(ForegroundProperty, "Tinta");
     BarraWindows.SinFoco(this);
-    var t = new TextBlock { Text = BarraWindows.Titulo(w), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(10, 6, 10, 4), VerticalAlignment = VerticalAlignment.Top };
-    var linea = new Border { Child = t, BorderThickness = new Thickness(1) };
+    var t = new TextBlock { Text = BarraWindows.Titulo(w), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(10, 6, 34, 4), VerticalAlignment = VerticalAlignment.Top };
+    var cruz = new Button { Content = Estilo.Glifo("\uE711", 10), Style = Estilo.De("Plano"), Width = 28, Height = 24, Padding = new Thickness(0), Margin = new Thickness(0, 2, 2, 0),
+      HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, HorizontalContentAlignment = HorizontalAlignment.Center, ToolTip = "Cerrar ventana" };
+    System.Windows.Automation.AutomationProperties.SetName(cruz, "Cerrar ventana");
+    cruz.Click += (s, e) => { Quitar(true); BarraWindows.Cerrar(w); };
+    var dentro = new Grid();
+    // Minimizada, Windows no guarda su imagen: se enseña el icono.
+    bool guardada = BarraWindows.IsIconic(w);
+    if (guardada) dentro.Children.Add(new Image { Source = ((Grid)boton.Content).Children.OfType<Image>().First().Source, Width = 48, Height = 48, Margin = new Thickness(0, 24, 0, 0) });
+    dentro.Children.Add(t); dentro.Children.Add(cruz);
+    var linea = new Border { Child = dentro, BorderThickness = new Thickness(1) };
     linea.SetResourceReference(Border.BorderBrushProperty, "Borde");
     Content = linea;
-    MouseLeftButtonUp += (s, e) => { Quitar(true); BarraWindows.SetForegroundWindow(w); };
+    MouseLeftButtonUp += (s, e) => { Quitar(true); BarraWindows.Traer(w); };
     MouseLeave += (s, e) => Quitar(false);
     var barra = Window.GetWindow(boton);
     var x = boton.TranslatePoint(new Point(boton.ActualWidth / 2, 0), barra).X + barra.Left;
     SourceInitialized += (s, e) => {
       var yo = new WindowInteropHelper(this).Handle;
       Medida m;
-      if (DwmRegisterThumbnail(yo, w, out id) == 0 && DwmQueryThumbnailSourceSize(id, out m) == 0 && m.Ancho > 0 && m.Alto > 0) {
+      if (!guardada && DwmRegisterThumbnail(yo, w, out id) == 0 && DwmQueryThumbnailSourceSize(id, out m) == 0 && m.Ancho > 0 && m.Alto > 0) {
         double k = Lugar.Escala, f = Math.Min(240.0 / m.Ancho, 150.0 / m.Alto), an = Math.Max(110, m.Ancho * f), al = m.Alto * f;
         Width = an + 20; Height = al + 40;
         var p = new Propiedades { Banderas = 1 | 4 | 8 | 16, Opacidad = 255, Visible = true, SoloDentro = false, Destino = new Mover.Marco { Izq = (int)((10 + (an - m.Ancho * f) / 2) * k), Arr = (int)(30 * k), Der = (int)((10 + (an + m.Ancho * f) / 2) * k), Aba = (int)((30 + al) * k) } };

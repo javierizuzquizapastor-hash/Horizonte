@@ -1095,6 +1095,14 @@ static partial class Pruebas {
           var enCharla = Charla.Tarjeta(new Consejo { Id = "x", Texto = "x", Boton = "Sí", Orden = "hacer:gasta" }, v, () => { });
           Comprobar(cruces == 1 && !saludo.IsVisible && enCharla.Child is Grid, "Los avisos se cierran con una crucecita, sin elegir nada");
         }
+        {
+          var hecho = "";
+          Miniatura.Luego(30, () => hecho += "a"); Miniatura.Luego(60, () => hecho += "b");
+          await Task.Delay(500);
+          Miniatura.Luego(200, () => hecho += "c");
+          await Task.Delay(600);
+          Comprobar(hecho == "bc", "Vista previa de la barra: tras pasar de un programa a otro, sigue saliendo" + (hecho == "bc" ? "" : ": " + hecho));
+        }
         // Un juego de mentira, de otro programa y a toda pantalla: normal («sin bordes») y de los que se ponen siempre encima.
         foreach (var encima in new[] { "$false", "$true" }) {
           var orden = "Add-Type -AssemblyName System.Windows.Forms; $f=New-Object Windows.Forms.Form; $f.Text='Juego de prueba'; $f.FormBorderStyle='None'; $f.StartPosition='Manual'; $f.Bounds=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $f.BackColor='Black'; $f.TopMost=" + encima + "; $f.Add_Shown({$f.Activate()}); [Windows.Forms.Application]::Run($f)";

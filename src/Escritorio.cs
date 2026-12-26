@@ -34,11 +34,16 @@ static class Orden {
 static class Lanzador {
   static List<App_> cache;
   static DateTime leida;
-  // Lo recién instalado tiene que salir: se vuelve a leer en un momento tranquilo, no al abrir el menú.
+  // Lo recién instalado tiene que salir: se vuelve a leer en otro hilo, y mientras vale la lista de antes.
+  static bool renovando;
   public static void Renovar() {
-    if (cache != null && (DateTime.Now - leida).TotalSeconds < 60) return;
-    cache = null; deSerie = null;
-    Apps();
+    if (renovando || cache != null && (DateTime.Now - leida).TotalSeconds < 60) return;
+    renovando = true;
+    var hilo = new System.Threading.Thread(() => {
+      try { cache = LeerApps(); deSerie = null; } catch (Exception ex) { Registro.Anotar(ex.ToString()); } finally { renovando = false; }
+    }) { IsBackground = true };
+    hilo.SetApartmentState(System.Threading.ApartmentState.STA);
+    hilo.Start();
   }
   // La carpeta AppsFolder es la misma lista que ve el menú Inicio. Llamar desde un hilo STA.
   static readonly object leyendo = new object();
@@ -70,6 +75,10 @@ static class Lanzador {
     if (String.IsNullOrEmpty(exe) || Anfitriones.Contains(Path.GetFileName(exe).ToLowerInvariant())) return null;
     var suyas = apps.Where(a => exe.Equals(a.Programa, StringComparison.OrdinalIgnoreCase)).ToList();
     var app = suyas.FirstOrDefault(a => String.IsNullOrEmpty(a.Argumentos)) ?? (suyas.Count == 1 ? suyas[0] : null);
+    if (suyas.Count == 0) {   // Discord o Steam se abren con un programa y enseñan la ventana con otro de su misma carpeta
+      var vecinas = apps.Where(a => MismaCarpeta(a.Programa, exe)).ToList();
+      app = vecinas.Count == 1 ? vecinas[0] : vecinas.FirstOrDefault(a => a.Nombre.Equals(Path.GetFileNameWithoutExtension(exe), StringComparison.OrdinalIgnoreCase));
+    }
     return app == null ? exe : app.Id;
   }
   public static string DeVentana(IntPtr w) { return Resolver(BarraWindows.Aplicacion(w), BarraWindows.Programa(w)); }
@@ -86,21 +95,16 @@ static class Lanzador {
     var hay = Apps().Where(a => Coincide(a.Nombre, texto)).ToList();
     return hay.FirstOrDefault(a => a.Nombre.Length == texto.Length) ?? hay.FirstOrDefault();
   }
-  // La ventana que ya tiene abierta esa aplicación. Discord o Steam se abren con un programa y enseñan la ventana con otro de su misma carpeta.
-  public static IntPtr Abierta(string id, IEnumerable<IntPtr> ventanas) {
-    var l = ventanas.ToList();
-    var w = l.FirstOrDefault(x => id.Equals(DeVentana(x), StringComparison.OrdinalIgnoreCase));
-    var app = w == IntPtr.Zero ? Apps().FirstOrDefault(a => a.Id == id) : null;
-    return app == null ? w : l.FirstOrDefault(x => MismaCarpeta(app.Programa, BarraWindows.Programa(x)));
-  }
+  // La ventana que ya tiene abierta esa aplicación.
+  public static IntPtr Abierta(string id, IEnumerable<IntPtr> ventanas) { return ventanas.FirstOrDefault(x => id.Equals(DeVentana(x), StringComparison.OrdinalIgnoreCase)); }
   public static bool MismaCarpeta(string programa, string deLaVentana) {
-    if (String.IsNullOrEmpty(programa) || String.IsNullOrEmpty(deLaVentana) || !Path.IsPathRooted(programa)) return false;
-    var carpeta = Path.GetDirectoryName(programa) + "\\";
+    if (String.IsNullOrEmpty(programa) || String.IsNullOrEmpty(deLaVentana)) return false;
+    var carpeta = programa.Substring(0, programa.LastIndexOf('\\') + 1);   // sin Path: en Inicio hay accesos a webs y Path falla con ellos
     return carpeta.Count(c => c == '\\') > 2 && !carpeta.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase)
       && deLaVentana.StartsWith(carpeta, StringComparison.OrdinalIgnoreCase) && deLaVentana.IndexOf("\\steamapps\\", StringComparison.OrdinalIgnoreCase) < 0;
   }
   public static void Abrir(string id) { BarraWindows.AbrirDelante(id, () => Abrir_(id)); }
-  static void Abrir_(string id) {
+  public static void Abrir_(string id) {
     if (EsRuta(id) && !Apps().Any(a => a.Id == id)) { Process.Start(new ProcessStartInfo(id) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(id) }); return; }
     Process.Start(new ProcessStartInfo(Entorno.Sistema("explorer.exe"), "\"shell:AppsFolder\\" + id + "\"") { UseShellExecute = false }).Dispose();
   }
@@ -146,7 +150,7 @@ static class Lanzador {
   static string FicheroBarra { get { return Entorno.Ruta("barra.json"); } }
   static List<string> deWindows;
   public static List<string> EnBarra() {
-    if (File.Exists(FicheroBarra)) return Guardado.Leer<List<string>>(FicheroBarra);
+    if (File.Exists(FicheroBarra)) return Guardado.Leer<List<string>>(FicheroBarra).Select(i => i.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? PorPrograma(Apps(), i) ?? i : i).Distinct().ToList();   // lo anclado desde una ventana de Discord era su .exe, que cambia con cada versión
     if (deWindows == null) {
       try { deWindows = BarraWindows.Anclado().Select(p => Resolver(p.Key, p.Value)).Where(i => De(i) != null).Distinct().ToList(); }
       catch (Exception ex) { Registro.Anotar("Anclado en Windows: " + ex.Message); deWindows = new List<string>(); }

@@ -114,6 +114,16 @@ class VentanaLanzador : Window {
     if (i != null) Abrir((string)i.Tag);
   }
 
+  // El menú del botón derecho se hace al pedirlo: hacerlos todos leía del disco una vez por programa.
+  void ConMenu(FrameworkElement en, string id) {
+    en.ContextMenuOpening += (s, e) => {
+      e.Handled = true;
+      var m = Menu_(id);
+      m.PlacementTarget = en;
+      if (e.CursorLeft < 0) m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;   // pedido con el teclado
+      m.IsOpen = true;
+    };
+  }
   ContextMenu Menu_(string id) {
     var m = new ContextMenu();
     var anclar = new MenuItem { Header = Lanzador.Anclados().Contains(id) ? "Quitar del menú" : "Anclar al menú" };
@@ -133,7 +143,8 @@ class VentanaLanzador : Window {
     var img = new Image { Width = lado, Height = lado };
     ImageSource hecho;
     if (iconos.TryGetValue(id, out hecho)) img.Source = hecho;
-    else Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => {
+    else img.IsVisibleChanged += (s, e) => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => {   // solo los que se ven: con muchos programas, sacarlos todos tardaba segundos
+      if (!img.IsVisible || img.Source != null || cerrando) return;
       if (!iconos.TryGetValue(id, out hecho)) iconos[id] = hecho = Lanzador.Imagen(id);
       img.Source = hecho;
     }));
@@ -150,7 +161,8 @@ class VentanaLanzador : Window {
       dentro.Children.Add(new TextBlock { Text = app.Nombre, FontSize = 12, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap,
         TextTrimming = TextTrimming.CharacterEllipsis, Height = 32, Margin = new Thickness(0, 6, 0, 0) });
       var b = new Button { Content = dentro, Width = 92, Height = 90, Padding = new Thickness(4, 10, 4, 4), Style = Estilo.De("Plano"),
-        VerticalContentAlignment = VerticalAlignment.Top, ContextMenu = Menu_(id), ToolTip = app.Nombre };
+        VerticalContentAlignment = VerticalAlignment.Top, ToolTip = app.Nombre };
+      ConMenu(b, id);
       AutomationProperties.SetName(b, app.Nombre);
       var destino = id;
       b.Click += (s, e) => Abrir(destino);
@@ -175,7 +187,7 @@ class VentanaLanzador : Window {
       fila.Children.Add(new TextBlock { Text = a.Item1, Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
       var item = new ListBoxItem { Content = fila, Tag = a.Item2 };
       AutomationProperties.SetName(item, a.Item1);
-      if (!a.Item2.StartsWith("ms-") && !a.Item2.StartsWith("horizonte:")) item.ContextMenu = Menu_(a.Item2);
+      if (!a.Item2.StartsWith("ms-") && !a.Item2.StartsWith("horizonte:")) ConMenu(item, a.Item2);
       lista.Items.Add(item);
     }
     if (buscando) {

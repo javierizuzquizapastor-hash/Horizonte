@@ -33,6 +33,7 @@ sealed class Frenado {
 
 // Baja la prioridad de lo que no es el juego. No se cierra nada: al salir cada programa vuelve a la suya.
 static class Freno {
+  public static readonly object Candado = new object();
   static string Fichero { get { return Entorno.Ruta("frenados.json"); } }
   static readonly string[] Intocables = { "explorer", "dwm", "horizonte", "llama-completion", "audiodg", "csrss", "winlogon",
     "fontdrvhost", "sihost", "ctfmon", "textinputhost", "msiafterburner", "rtss", "taskmgr",

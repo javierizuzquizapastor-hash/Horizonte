@@ -92,7 +92,7 @@ static class Gaming {
     };
     paso("Cerrar programas", () => Freno.Cerrar(o.Cerrar));
     // Activado a mano no se sabe cuál es el juego: lo que está delante no se frena.
-    if (o.Frenar) paso("Frenar lo de fondo", () => Freno.Frenar(juego ?? BarraWindows.ProcesoDelante(), NoEsJuego()));
+    if (o.Frenar) paso("Frenar lo de fondo", () => { lock (Freno.Candado) Freno.Frenar(juego ?? BarraWindows.ProcesoDelante(), NoEsJuego()); });
     if (j != null && j.Prioridad && !o.Silencioso) paso("Prioridad del juego", () => {
       foreach (var p in Process.GetProcessesByName(juego))
         using (p) p.PriorityClass = ProcessPriorityClass.High;
@@ -120,15 +120,23 @@ static class Gaming {
   // Cada pocos segundos y al cambiar de ventana.
   public static void Repasar() {
     if (!File.Exists(Entorno.Ruta("partida")) || !OpcionesJuego.Leer().Frenar) return;
-    try { Freno.Repasar(EnMarcha(), BarraWindows.ProcesoDelante(), NoEsJuego()); }
-    catch (Exception ex) { Registro.Anotar(ex.ToString()); }
+    // Mira todos los procesos: en otro hilo, que se llama a cada cambio de ventana y frenaba la barra y el menú.
+    if (System.Threading.Interlocked.Increment(ref repasos) > 1) return;   // el que está en marcha da otra vuelta
+    System.Threading.Tasks.Task.Run(() => {
+      int n;
+      do {
+        n = repasos;
+        try { lock (Freno.Candado) if (File.Exists(Entorno.Ruta("partida"))) Freno.Repasar(EnMarcha(), BarraWindows.ProcesoDelante(), NoEsJuego()); }
+        catch (Exception ex) { Registro.Anotar(ex.ToString()); }
+      } while (System.Threading.Interlocked.CompareExchange(ref repasos, 0, n) != n);
+    });
   }
+  static int repasos;
   public static void Desactivar() {
     // Si algo no se puede deshacer se reintenta más tarde; Afterburner se llama solo la primera vez.
     var marca = Entorno.Ruta("partida");
     if (File.Exists(marca)) try { Herramientas.Perfil(OpcionesJuego.Leer().PerfilAlSalir); } catch (Exception ex) { Registro.Anotar(ex.Message); }
-    Freno.Soltar();
-    File.Delete(marca);
+    lock (Freno.Candado) { Freno.Soltar(); File.Delete(marca); }   // juntos: un repaso en medio volvería a frenar lo recién soltado
     Nucleo.Revertir(e => e.Grupo == "gaming");
   }
 
