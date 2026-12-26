@@ -127,7 +127,7 @@ partial class Ventana {
     TeclaWindows.AlEspacio(Previa.EnLista, () => Intentar(Previa.Alternar));
     Automatico.Latir(this);
     // La lista de aplicaciones se prepara en reposo para que el primer menú salga al instante.
-    Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => Intentar(() => Lanzador.Apps())));
+    if (!Pref.BarraPropia) Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => Intentar(() => Lanzador.Apps())));   // la barra ya la lee
     var vigia = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
     vigia.Tick += (s, e) => { Intentar(Sonar); Refrescar(); };
     var atenta = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };

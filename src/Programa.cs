@@ -10,8 +10,8 @@ using System.Windows;
 [assembly: AssemblyTitle("Horizonte")]
 [assembly: AssemblyProduct("Horizonte")]
 [assembly: AssemblyDescription("Windows, más limpio y más fácil")]
-[assembly: AssemblyVersion("1.0.5.0")]
-[assembly: AssemblyFileVersion("1.0.5.0")]
+[assembly: AssemblyVersion("1.0.6.0")]
+[assembly: AssemblyFileVersion("1.0.6.0")]
 
 static class Programa {
   public static double ArranqueMs;
@@ -124,6 +124,7 @@ static class Programa {
         v.Closed += (s, e) => app.Shutdown();
         v.Residir();
         if (!fondo) v.Show();
+        else v.Dispatcher.BeginInvoke((Action)(() => Registro.Anotar("Arranque sin ventana en " + reloj.ElapsedMilliseconds + " ms")), System.Windows.Threading.DispatcherPriority.Loaded);   // ya pintado
         if (fondo && args[0] == "--relevo") v.Dispatcher.BeginInvoke((Action)(() => Notita.Decir("Horizonte está actualizado: versión " + Entorno.Version + ".")), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         app.Run();
       }

@@ -391,10 +391,17 @@ class VentanaBarra : Window {
       Loaded += (s, e) => Reservar();
       Closing += (s, e) => { if (reservado) Bandeja.Devolver(new WindowInteropHelper(this).Handle); };
     }
-    Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.ApplicationIdle, new Action(() => {
-      try { PonerAncladas(); } catch (Exception ex) { Registro.Anotar(ex.ToString()); }
-      listas = true;
-    }));
+    // Leerla tarda medio segundo: en otro hilo, y mientras la barra ya se ve y responde.
+    var hilo = new System.Threading.Thread(() => {
+      try { Lanzador.Apps(); } catch (Exception ex) { Registro.Anotar(ex.ToString()); }
+      Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() => {
+        listas = true;
+        Ui.Intentar(v.Repintar);
+        if (principal) Registro.Anotar("Barra completa en " + (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalMilliseconds.ToString("0") + " ms");
+      }));
+    }) { IsBackground = true };
+    hilo.SetApartmentState(System.Threading.ApartmentState.STA);
+    hilo.Start();
   }
 
   public void Colocar() {
@@ -536,6 +543,7 @@ class VentanaBarra : Window {
     var ahora = Hora(v.Pref.BarraReloj, DateTime.Now);
     if (reloj.Text != ahora) reloj.Text = ahora;
 
+    if (!listas) return;   // sin la lista no se sabe de qué aplicación es cada ventana
     var ventanas = BarraWindows.Ventanas();
     foreach (var w in botones.Keys.Except(ventanas).ToList()) { ((Panel)botones[w].Parent).Children.Remove(botones[w]); botones.Remove(w); }
     var delante = BarraWindows.GetForegroundWindow();

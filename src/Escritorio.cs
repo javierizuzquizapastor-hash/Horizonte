@@ -41,14 +41,19 @@ static class Lanzador {
     Apps();
   }
   // La carpeta AppsFolder es la misma lista que ve el menú Inicio. Llamar desde un hilo STA.
+  static readonly object leyendo = new object();
   public static List<App_> Apps() {
-    if (cache != null) return cache;
+    var hay = cache;
+    if (hay != null) return hay;
+    lock (leyendo) return cache ?? (cache = LeerApps());   // si otro hilo ya la está leyendo, se espera la suya
+  }
+  static List<App_> LeerApps() {
     var l = new List<App_>();
     dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
     foreach (dynamic i in shell.NameSpace("shell:AppsFolder").Items())
       l.Add(new App_ { Nombre = i.Name, Id = i.Path, Programa = i.ExtendedProperty("System.Link.TargetParsingPath") as string ?? "", Argumentos = i.ExtendedProperty("System.Link.Arguments") as string ?? "" });
     leida = DateTime.Now;
-    return cache = l.OrderBy(a => a.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
+    return l.OrderBy(a => a.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
   }
   // La aplicación de un identificador. También vale la ruta de un programa que no está en Inicio (portátiles, juegos).
   public static App_ De(string id) {

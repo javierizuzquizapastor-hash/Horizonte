@@ -29,7 +29,7 @@ static class Historial {
     if ((DateTime.Now - ultima).TotalSeconds < 55) return;
     bool primera = monitor == null;
     ultima = DateTime.Now;
-    if (primera) { monitor = new Monitor(); return; }   // la primera lectura no tiene con qué compararse
+    if (primera) { Task.Run(() => monitor = new Monitor()); return; }   // prepararlo tarda casi medio segundo; la primera lectura no tiene con qué compararse
     var m = monitor.Leer(false);
     var g = Calor.Leer().Select(x => x.Item2).DefaultIfEmpty(0).Max();
     File.AppendAllText(Fichero, String.Join(";", DateTime.UtcNow.ToString("s", Inv), (m.Cpu ?? 0).ToString("0", Inv), (m.RamTotal == 0 ? 0 : 100 - 100.0 * m.RamLibre / m.RamTotal).ToString("0", Inv), g.ToString("0", Inv)) + "\r\n");
