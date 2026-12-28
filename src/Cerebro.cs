@@ -125,12 +125,12 @@ static class Cerebro {
   }
 
   // ---------- entender ----------
-  static readonly Regex Duda = new Regex(@"^(como|que es|que son|para que|donde|por que|porque|cual es|se puede)\b");
+  static readonly Regex Duda = new Regex(@"^(como|que es|que son|para que|donde|por que|porque|cual es|se puede|how|what is|what are|what's|why|where|which is|can i)\b");
   // Preguntas de criterio: las contesta la IA con los datos del equipo; la acción parecida queda como botón.
-  static readonly Regex Abierta = new Regex(@"^(por que|porque|que me (recomiendas|aconsejas)|que (harias|opinas|crees)|deberia|me conviene|merece la pena|puedo (jugar|editar|usar|poner)|como (puedo|hago para) (mejorar|que)|es (bueno|suficiente|normal))\b");
+  static readonly Regex Abierta = new Regex(@"^(por que|porque|que me (recomiendas|aconsejas)|que (harias|opinas|crees)|deberia|me conviene|merece la pena|puedo (jugar|editar|usar|poner)|como (puedo|hago para) (mejorar|que)|es (bueno|suficiente|normal)|why|what (do you (recommend|think|suggest)|would you)|should i|is it (worth|good|enough|normal)|can i (play|edit|use|put)|how can i (improve|make))\b");
   public static Idea Entender(string texto) {
     var exacta = Acciones.Exacta(texto);
-    if (exacta != null && (!General || exacta.Accion.Riesgo > 0 || exacta.Accion.Grupo == "Día a día" || exacta.Accion.Grupo == "Horizonte")) return new Idea { Accion = exacta.Accion, Dato = exacta.Dato, Segura = true };
+    if (exacta != null && (!General || exacta.Accion.Riesgo > 0 || exacta.Accion.Grupo == "Día a día" || exacta.Accion.Grupo == "Horizon PC")) return new Idea { Accion = exacta.Accion, Dato = exacta.Dato, Segura = true };
     var idea = new Idea();
     if (General) return idea;   // aquí una orden clara se cumple, pero lo que solo se parece a algo del equipo es para la IA
     var guia = Ayuda.Buscar(texto);
@@ -149,12 +149,12 @@ static class Cerebro {
   }
   // «pon modo oscuro y quita la islita»: se parte si se entiende cada trozo, o si solo así se entiende alguno.
   public static List<string> Partes(string texto) {
-    var l = Regex.Split(texto, @",?\s+(?:y luego|y despu[eé]s|luego|y)\s+", RegexOptions.IgnoreCase).Where(p => p.Trim().Length > 0).ToList();
+    var l = Regex.Split(texto, Idioma.Ingles ? @",?\s+(?:and then|then|and)\s+" : @",?\s+(?:y luego|y despu[eé]s|luego|y)\s+", RegexOptions.IgnoreCase).Where(p => p.Trim().Length > 0).ToList();
     Func<string, bool> clara = p => Ordenes.Rapida(p) || Acciones.Exacta(p) != null;
     return l.Count > 1 && (l.All(clara) || (!clara(texto) && l.Any(clara))) ? l : new List<string> { texto };
   }
   public static Rutina RutinaDe(string texto) {
-    var t = Ayuda.Llano(Acciones.Directo(texto));
+    var t = Ayuda.Llano(Acciones.Pelado(texto));
     return Sol.Actual.Rutinas.FirstOrDefault(r => r.Frase.Trim().Length > 0 && Ayuda.Llano(r.Frase.Trim()) == t);
   }
 
@@ -186,7 +186,7 @@ static class Cerebro {
     }
     catch (Exception ex) { Registro.Anotar(ex.ToString()); Contestar("No he podido: " + ex.Message); }
   }
-  static string Llana(string texto) { return Regex.Replace(Regex.Replace(Ayuda.Llano(texto), @"[^\w\s]", " ").Trim(), @"\s+", " "); }
+  static string Llana(string texto) { return Regex.Replace(Regex.Replace(Ayuda.Llano(Idioma.Orden(texto)), @"[^\w\s]", " ").Trim(), @"\s+", " "); }
   // «Arréglalo», «libéralo», «quítalos»: lo que acaba de ofrecer. Vale para la última respuesta y para el aviso a la vista.
   static readonly Regex Generica = new Regex(@"^(?:(?:si|vale|venga|pues|ok|dale) )*(?:arregla(?:lo|los|me)?|soluciona(?:lo|los)?|haz(?:lo|los)|hacedlo|mejoralo|optimizalo|encargate|adelante)(?: (?:eso|esto|todo|tu|ya|por mi|por favor|sol[oa]|entonces|de eso|de todo))*$");
   static readonly Regex ArreglaEso = new Regex(Generica + @"|^(?:(?:si|vale|venga|pues|ok) )*(?:libera|borra|limpia|quita|desinstala|elimina|cierra)(?:lo|los|la|las)(?: (?:todo|todos|tu|ya|por favor))*$");
@@ -201,7 +201,7 @@ static class Cerebro {
   }
   static async Task Atender(string texto, Ventana v) {
     var corto = Ayuda.Llano(texto).Trim('.', '!', '¡', ' ');
-    bool si = Regex.IsMatch(corto, "^(si|vale|ok|claro|hazlo|adelante|dale|venga|por favor)$") || pendiente != null && Generica.IsMatch(Llana(texto)), no = Regex.IsMatch(corto, "^(no|ahora no|mejor no|dejalo|cancela)$");
+    bool si = Regex.IsMatch(corto, @"^(si|vale|ok|claro|hazlo|adelante|dale|venga|por favor|yes|yeah|yep|sure|okay|do it|go ahead|please)$") || pendiente != null && Generica.IsMatch(Llana(texto)), no = Regex.IsMatch(corto, @"^(no|ahora no|mejor no|dejalo|cancela|nope|not now|no thanks|never mind|leave it|cancel)$");
     var consejo = General ? null : Consejero.Actual;
     if (si && pendiente != null) { var hacer = pendiente; pendiente = null; hacer(); return; }
     if (no && pendiente != null) { pendiente = null; Contestar("Vale, no hago nada."); return; }
@@ -223,7 +223,7 @@ static class Cerebro {
     while (mia == vez && cola.Count > 0) {
       var texto = cola.Dequeue();
       texto = Clima.Sigue(texto) ?? texto;
-      var hecho = Ordenes.Cumplir(Acciones.Directo(texto), v);
+      var hecho = Ordenes.Cumplir(Acciones.Directo(texto), v, texto);
       if (hecho != null) { Contestar(hecho); continue; }
       var idea = Entender(texto);
       if (idea.Accion != null && idea.Segura) { if (await Pedir(idea.Accion, idea.Dato, v)) continue; return; }
@@ -335,7 +335,7 @@ static class Cerebro {
     while (r.Count > 0 && !r[0].Item1) r.RemoveAt(0);   // que empiece por una pregunta
     return r;
   }
-  static readonly Regex DelEquipo = new Regex(@"\b(?:mi|este|el) (?:pc|ordenador|equipo|portatil|grafica|procesador|disco)\b");
+  static readonly Regex DelEquipo = new Regex(@"\b(?:mi|este|el) (?:pc|ordenador|equipo|portatil|grafica|procesador|disco)\b|\b(?:my|this) (?:pc|computer|laptop|graphics card|gpu|processor|cpu|disk|drive)\b");
   static async Task Conversar(string texto, Ventana v, List<Accion> quizas) {
     // Un modelo pequeño se equivoca con los datos del equipo: eso lo contesta quien lo ha medido.
     var tema = General || HayIA && IA.ModeloGrande() ? null : Diagnostico.Tema(texto);
@@ -356,7 +356,7 @@ static class Cerebro {
     var turno = Anadir(new Turno());
     try {
       Action<string> parcial = s => App(() => { if (mia != vez) return; turno.Texto = s; if (Creciendo != null) Creciendo(turno); });
-      var r = await Task.Run(() => IA.Preguntar(texto, parcial, consejo == null ? null : "Aviso que Horizonte acaba de mostrar: " + consejo.Texto, previos, tanda, general));
+      var r = await Task.Run(() => IA.Preguntar(texto, parcial, consejo == null ? null : "Aviso que Horizon PC acaba de mostrar: " + consejo.Texto, previos, tanda, general));
       // Detrás de los trozos que aún estén en cola, para que ninguno pise el final.
       App(() => {
         if (mia != vez) { Quitar(turno); return; }
@@ -402,7 +402,7 @@ static class Voz {
   static SpeechSynthesizer habla;
   static SpeechRecognitionEngine oido, portero;
   [System.Runtime.InteropServices.DllImport("winmm.dll")] static extern int waveInGetNumDevs();
-  static RecognizerInfo Espanol { get { return SpeechRecognitionEngine.InstalledRecognizers().FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "es"); } }
+  static RecognizerInfo Espanol { get { return SpeechRecognitionEngine.InstalledRecognizers().FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == Idioma.Codigo); } }
   public static bool Puede { get { return waveInGetNumDevs() > 0 && Espanol != null; } }
   // Por qué no puede oír, dicho para la persona; null si puede.
   public static string Falta { get {
@@ -418,7 +418,7 @@ static class Voz {
     try {
       if (habla == null) {
         habla = new SpeechSynthesizer();
-        var es = habla.GetInstalledVoices().FirstOrDefault(x => x.Enabled && x.VoiceInfo.Culture.TwoLetterISOLanguageName == "es");
+        var es = habla.GetInstalledVoices().FirstOrDefault(x => x.Enabled && x.VoiceInfo.Culture.TwoLetterISOLanguageName == Idioma.Codigo);
         if (es != null) habla.SelectVoice(es.VoiceInfo.Name);
         habla.SetOutputToDefaultAudioDevice();
       }

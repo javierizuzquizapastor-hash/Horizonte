@@ -159,8 +159,8 @@ static class Automatico {
           if (e == null || e.Length > 2 << 20) continue;
           using (var s = new StreamReader(e.Open())) l[f] = s.ReadToEnd();
         }
-    } catch (InvalidDataException) { throw new InvalidDataException("Ese archivo no son ajustes de Horizonte."); }
-    if (l.Count == 0) throw new InvalidDataException("Ese archivo no son ajustes de Horizonte.");
+    } catch (InvalidDataException) { throw new InvalidDataException("Ese archivo no son ajustes de Horizon PC."); }
+    if (l.Count == 0) throw new InvalidDataException("Ese archivo no son ajustes de Horizon PC.");
     var json = new System.Web.Script.Serialization.JavaScriptSerializer();
     var esta = Preferencias.Leer();
     foreach (var f in l) try { if (f.Key == "preferencias.json") json.Deserialize<Preferencias>(f.Value); else if (f.Key == "asistente.json") json.Deserialize<AjustesAsistente>(f.Value); else json.DeserializeObject(f.Value); }
@@ -227,7 +227,7 @@ partial class Ventana {
   void PaginaSolo() {
     pagina.MaxWidth = 680;
     Action guardar = () => { Pref.Guardar(); Automatico.Latir(this); };
-    Texto("Cosas que Horizonte hace sin que tengas que acordarte. Se quitan igual que se ponen.");
+    Texto("Cosas que Horizon PC hace sin que tengas que acordarte. Se quitan igual que se ponen.");
     Tarjeta("Memoria y programas", "\uE9F5", () => {
       Marca(pagina, "Optimizar sola", Pref.Optimizar, si => { Pref.Optimizar = si; guardar(); });
       Texto("Cuando falta memoria, cierra ayudantes de fondo que no se usan y recoge la que sobra. Si el procesador se llena, lo de fondo espera y lo que estás usando va primero, menos lo que esté sonando. Al jugar manda el modo juego.");
@@ -273,7 +273,7 @@ partial class Ventana {
       var min = new[] { 0, 30, 45, 60, 90 };
       Elegir("descansos", new[] { "Nunca", "30 min", "45 min", "1 hora", "1 h 30 min" }, Array.IndexOf(min, Pref.Descanso), n => { Pref.Descanso = min[n]; Pref.Guardar(); });
       Marca(pagina, "Modo sencillo", Pref.Sencillo, si => { Pref.Sencillo = si; Pref.Guardar(); Menu(); Ir(PaginaDeSolo); });
-      Texto("Letra más grande en Horizonte y solo lo imprescindible en el menú. Pensado para quien no se lleva bien con los ordenadores.");
+      Texto("Letra más grande en Horizon PC y solo lo imprescindible en el menú. Pensado para quien no se lleva bien con los ordenadores.");
       Marca(pagina, "La canción en la islita", Pref.IslaMusica, si => { Pref.IslaMusica = si; Pref.Guardar(); });
     });
     Tarjeta("Energía", "\uE83F", () => {
@@ -284,12 +284,12 @@ partial class Ventana {
       Texto("Pasar mis ajustes a otro equipo");
       var f = Fila();
       Boton(f, "Guardar mis ajustes…", () => {
-        var d = new Win32.SaveFileDialog { Filter = "Ajustes de Horizonte|*.zip", FileName = "mis-ajustes-de-horizonte.zip" };
+        var d = new Win32.SaveFileDialog { Filter = "Ajustes de Horizon PC|*.zip", FileName = "mis-ajustes-de-horizonte.zip" };
         if (d.ShowDialog(this) == true) { Automatico.Guardar(d.FileName); Decir("Guardados. Llevan tus gustos, notas, tareas y rutinas; no llevan conversaciones ni contraseñas."); }
       });
       Boton(f, "Traer unos ajustes…", () => {
-        var d = new Win32.OpenFileDialog { Filter = "Ajustes de Horizonte|*.zip" };
-        if (d.ShowDialog(this) != true || !Confirmar("Se cambiarán tus ajustes, notas y tareas de Horizonte por los de ese archivo. ¿Sigo?")) return;
+        var d = new Win32.OpenFileDialog { Filter = "Ajustes de Horizon PC|*.zip" };
+        if (d.ShowDialog(this) != true || !Confirmar("Se cambiarán tus ajustes, notas y tareas de Horizon PC por los de ese archivo. ¿Sigo?")) return;
         Automatico.Traer(d.FileName);
         Process_.Reabrir();
       });

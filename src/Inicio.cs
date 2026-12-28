@@ -35,7 +35,7 @@ class VentanaLanzador : Window {
 
   public VentanaLanzador(Ventana v) {
     dueno = v;
-    Title = "Lanzador de Horizonte";
+    Title = "Lanzador de Horizon PC";
     var area = Lugar.Area(Lugar.Actual);
     Width = 600; Height = Math.Min(660, area.Height - 16);
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false;
@@ -276,7 +276,7 @@ class VentanaLanzador : Window {
       var m = new MenuItem { Header = Lanzador.Apagado[n] };
       m.Click += (s, e) => {
         ocupado = true;
-        var si = n == 0 || MessageBox.Show("¿" + Lanzador.Apagado[n] + "?", "Horizonte", MessageBoxButton.YesNo) == MessageBoxResult.Yes;
+        var si = n == 0 || MessageBox.Show("¿" + Lanzador.Apagado[n] + "?", "Horizon PC", MessageBoxButton.YesNo) == MessageBoxResult.Yes;
         ocupado = false;
         if (si) Lanzador.Energia(n);
       };

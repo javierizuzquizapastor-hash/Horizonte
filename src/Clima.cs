@@ -52,12 +52,13 @@ static class Clima {
   public static string Respuesta(string texto, string pregunta) {
     var t = Regex.Replace(Ayuda.Llano(texto), @"[^\w\s]", " ").Trim();
     var m = Regex.Match(t, @"^(?:(?:pues|vale|es|vivo|estoy|estamos|aqui|hoy|manana) )*(?:en |a |al |de |por )?(?<x>\w+(?: \w+){0,5})$");
-    if (!m.Success || Regex.IsMatch(m.Groups["x"].Value, @"^(?:que|quien|como|cuando|cual|cuanto|donde|cuenta\w*|dime|abre|pon|busca|quita|recom\w*|explica\w*|escrib\w*|nada|no|si|da igual|dejalo|gracias|hola|ni idea)\b")) return null;
+    if (!m.Success || Regex.IsMatch(m.Groups["x"].Value, @"^(?:que|quien|como|cuando|cual|cuanto|donde|cuenta\w*|dime|abre|pon|busca|quita|recom\w*|explica\w*|escrib\w*|nada|no|si|da igual|dejalo|gracias|hola|ni idea|what|who|how|when|which|where|why|tell|open|set|find|remove|recommend|explain|write|nothing|yes|never|forget|thanks|hello|hi)\b")) return null;
     var plan_ = Subir.IsMatch(pregunta) ? " para subir" : Fuera(pregunta) ? " para andar" : "";
     var dia = Regex.Match(t, @"\b" + Cuando + @"\b").Value;
     return "el tiempo en " + Regex.Replace(m.Groups["x"].Value, @"\b" + Cuando + @"\b", "").Trim() + " " + (dia.Length > 0 ? dia : Regex.Match(pregunta, @"\b" + Cuando + @"\b").Value) + plan_;
   }
   public static string Sigue(string texto) {
+    texto = Idioma.Orden(texto);
     if ((DateTime.Now - espera).TotalMinutes < 5) { espera = DateTime.MinValue; var r = Acciones.Exacta(texto) == null ? Respuesta(texto, esperaT) : null; if (r != null) return r; }
     if ((DateTime.Now - ultima).TotalMinutes > 10) return null;
     var t = Regex.Replace(Ayuda.Llano(texto), @"[^\w\s]", " ").Trim();

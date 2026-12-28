@@ -196,7 +196,7 @@ class VentanaSol : Window {
 
   public VentanaSol(Ventana ventana) {
     v = ventana;
-    Title = "Asistente de Horizonte";
+    Title = "Asistente de Horizon PC";
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; ShowActivated = false;
     AllowsTransparency = true; Background = Brushes.Transparent;
     BarraWindows.SinFoco(this);

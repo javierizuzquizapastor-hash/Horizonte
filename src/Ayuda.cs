@@ -52,7 +52,7 @@ static class Ayuda {
     new Guia(@"papelera|recuperar|borre|borrado sin querer", "Lo borrado suele estar en la Papelera: clic derecho y «Restaurar».", "Abrir la Papelera", "shell:RecycleBinFolder"),
     new Guia(@"apagar|reiniciar|suspender|cerrar sesion", "Abre el menú (tecla Windows) y pulsa el botón de apagado, abajo a la derecha."),
     new Guia(@"atajos?|combinaciones de teclas", "Windows: menú · Windows + I: Configuración · Windows + E: archivos · Windows + D: escritorio · Alt + Tab: cambiar de ventana · Windows + V: copiado antes · Windows + Mayús + S: recorte."),
-    new Guia(@"(quit|desinstal|volver|vuelv).*(horizonte|barra de windows|como antes)", "Clic derecho en la barra → «Usar la barra de Windows». Para quitar Horizonte del todo, pulsa «Desinstalar Horizonte» abajo en su ventana: Windows queda como estaba.", "Abrir Horizonte", "pagina:9"),
+    new Guia(@"(quit|desinstal|volver|vuelv).*(horizon|barra de windows|como antes)", "Clic derecho en la barra → «Usar la barra de Windows». Para quitar Horizon PC del todo, pulsa «Desinstalar Horizon PC» abajo en su ventana: Windows queda como estaba.", "Abrir Horizon PC", "pagina:9"),
     new Guia(@"(personaliz|cambi|mover|mueve|coloc|configur|pon).*(\bbarra\b|islita|panel lateral)", "Puedes elegir dónde va la barra, el reloj, los iconos, el sitio de la islita y qué sale en cada panel.", "Personalizar", "pagina:11"),
     new Guia(@"descarga|donde (esta|se guarda)|\barchivo|documentos|\bfotos?\b|no encuentro", "Lo que bajas de Internet va a Descargas. También puedes escribir el nombre del archivo en el Explorador, en la caja de buscar de arriba.", "Abrir Descargas", "shell:Downloads"),
     new Guia(@"instalar|bajar (un )?(programa|aplicacion|juego)", "Lo más seguro es instalar desde Microsoft Store o desde la página oficial del programa.", "Abrir la Store", "ms-windows-store:"),
@@ -73,7 +73,7 @@ static class Ayuda {
   // La guía que más palabras de la pregunta reconoce, o null. Las de dos condiciones pesan más.
   public static Guia Buscar(string pregunta) {
     var t = Llano(pregunta);
-    return Guias.Select(g => new { g, n = Regex.Matches(t, g.Palabras).Count * (g.Palabras.Contains(").*(") ? 3 : 1) })
+    return Guias.Select((g, i) => new { g, n = Regex.Matches(t, Idioma.Ingles ? Idioma.Guias[i] : g.Palabras).Count * (g.Palabras.Contains(").*(") ? 3 : 1) })
       .Where(x => x.n > 0).OrderByDescending(x => x.n).Select(x => x.g).FirstOrDefault();
   }
 }

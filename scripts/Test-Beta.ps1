@@ -56,11 +56,12 @@ try {
     @('5.7', '--probar', "`"$tmp\resultado-5.7.txt`"", '5.7'),
     @('5.8', '--probar', "`"$tmp\resultado-5.8.txt`"", '5.8'),
     @('6.0', '--probar', "`"$tmp\resultado-6.0.txt`"", '6.0'),
-    @('7.0', '--probar', "`"$tmp\resultado-7.0.txt`"", '7.0'))
-  foreach ($n in 'nucleo', '5.7', '5.8', '6.0', '7.0') { $lineas += Get-Content "$tmp\resultado-$n.txt" -Encoding UTF8 }
+    @('7.0', '--probar', "`"$tmp\resultado-7.0.txt`"", '7.0'),
+    @('idioma', '--probar', "`"$tmp\resultado-idioma.txt`"", 'idioma'))
+  foreach ($n in 'nucleo', '5.7', '5.8', '6.0', '7.0', 'idioma') { $lineas += Get-Content "$tmp\resultado-$n.txt" -Encoding UTF8 }
   Invoke-Horizonte '--probar', "`"$tmp\foto2.txt`"", 'foto'
   $igual = (Get-Content "$tmp\foto1.txt" -Raw) -eq (Get-Content "$tmp\foto2.txt" -Raw)
-  foreach ($n in '5.7', '5.8', '6.0', '7.0') { $lineas += "$(if ($igual) {'OK'} else {'FALLO'})|$n|Al terminar, los ajustes de Windows quedan como estaban" }
+  foreach ($n in '5.7', '5.8', '6.0', '7.0', 'idioma') { $lineas += "$(if ($igual) {'OK'} else {'FALLO'})|$n|Al terminar, los ajustes de Windows quedan como estaban" }
   Invoke-Grupos @(
     @('claras', '--capturas', "`"$tmp\capturas`"", 'claras'),
     @('oscuras', '--capturas', "`"$tmp\capturas-oscuras`"", 'oscuras'),

@@ -1,91 +1,102 @@
-# Horizonte
+# Horizon PC
 
-**Un Windows más limpio y más fácil, con una mascota que cuida tu PC.**
+**English** · [Español](README.es.md)
 
-Horizonte pone un menú, una barra y una configuración sencillos encima de Windows, y una mascota que vive en tu pantalla: revisa la seguridad, acelera el equipo, responde dudas y hace lo que le pidas. Todo pasa dentro de tu ordenador.
+**A cleaner, easier Windows, with a mascot that looks after your PC.** In English and Spanish.
 
-![La mascota avisando](docs/img/mascota.png)
+Horizon PC puts a simple menu, taskbar and settings on top of Windows, plus a mascot that lives on your screen: it checks your security, speeds up your PC, answers questions and does what you ask. Everything happens inside your computer.
 
-## Instalar
+> It was called Horizonte up to version 1.0.12. If you already have it, it updates itself and keeps your settings.
 
-1. Descarga **Horizonte-1.0.12.exe** en **Releases** (1,1 GB). Va todo dentro.
-2. Ábrelo y elige:
-   - **Versión básica** (lo justo y fácil) o **Versión normal** (todo a la vista). Se cambia cuando quieras en Opciones, sin reinstalar.
-   - Si quieres incluir la **IA** para conversar, que ocupa 1 GB. Se puede añadir después.
-3. Pulsa **Instalar**.
+![The mascot giving a warning](docs/img/en/mascota.png)
 
-> Windows puede avisar de que no conoce el programa, porque no está firmado con un certificado de pago. En ese caso: «Más información» → «Ejecutar de todas formas». Antes puedes comprobar que el archivo es el original comparando su huella con `SHA256.txt`:
-> `Get-FileHash .\Horizonte-1.0.12.exe`
+## Install
 
-Necesitas Windows 11, o Windows 10 al día (2004 o posterior; en pruebas), de 64 bits, 4 GB de memoria (8 GB para que la IA vaya bien) y 2,5 GB libres durante la instalación completa.
+1. Download **Horizon-PC-1.1.0.exe** from **Releases** (1.1 GB). Everything is inside.
+2. Open it and choose:
+   - Your **language**, at the top.
+   - **Basic version** (just the essentials) or **Standard version** (everything in view). You can switch whenever you like in Options, without reinstalling.
+   - Whether to include the **AI** for conversations, which takes up 1 GB. You can add it later.
+3. Press **Install**.
 
-## La mascota
+> Windows may warn you that it doesn't recognise the program, because it isn't signed with a paid certificate. If so: "More info" → "Run anyway". Before that, you can check that the file is the original by comparing its fingerprint with `SHA256.txt`:
+> `Get-FileHash .\Horizon-PC-1.1.0.exe`
 
-Se asoma tras la barra. Tócala y háblale, escríbele en la islita de arriba (`Ctrl + Alt + S`) o arrástrale un archivo: te contesta con bocadillos. Si no la quieres, clic derecho → «Quitar la mascota».
+You need Windows 11, or an up-to-date Windows 10 (2004 or later; still being tested), 64-bit, 4 GB of memory (8 GB for the AI to run well) and 2.5 GB free during the full installation.
 
-| Puedes decirle | Y hace esto |
+## The mascot
+
+It peeks out from behind the taskbar. Tap it and talk to it, write to it in the island at the top (`Ctrl + Alt + S`) or drag a file onto it: it answers in speech bubbles. If you don't want it, right-click → "Remove the mascot".
+
+| You can say | And it does this |
 | --- | --- |
-| «Revisa mi equipo» | Mira antivirus, cortafuegos, disco, memoria e inicio, y te propone arreglos |
-| «¿Por qué va tan lento?» | Te enseña qué gasta más |
-| «¿Es seguro este archivo?» (o arrástralo) | Comprueba quién lo firma, de dónde viene y si tiene virus |
-| «Quita Spotify del inicio» | Deja de abrirse solo al encender |
-| «Modo oscuro y volumen al 30» | Las dos cosas seguidas |
-| «Voy a jugar» | Frena lo que sobra; al terminar, todo vuelve |
-| «Deshazlo» | Lo último que cambió vuelve a como estaba |
+| "Check my PC" | Looks at antivirus, firewall, disk, memory and startup, and suggests fixes |
+| "Why is my PC so slow?" | Shows you what uses the most |
+| "Is this file safe?" (or drag it) | Checks who signed it, where it came from and whether it has a virus |
+| "Remove Spotify from startup" | It stops opening by itself when you turn the PC on |
+| "Dark mode and volume to 30" | Both things, one after the other |
+| "Game mode" | Holds back what isn't needed; when you finish, everything goes back |
+| "Undo that" | The last thing it changed goes back to how it was |
 
-- **Sale a avisarte** si algo va mal: el equipo se calienta demasiado, una aplicación se come la memoria, un programa nuevo que se cuela en el inicio, una descarga que conviene comprobar, poco espacio, la batería… Tú eliges de qué.
-- **Se personaliza**: nombre, figura, color, tamaño, forma de hablar, botones rápidos y rutinas propias («modo cine» → baja la luz, sube el volumen…).
-- **Pregunta** antes de lo que no tiene vuelta atrás, salvo que se lo pidas con todas las letras («libera espacio»). La IA solo conversa: lo que se hace solo, como recoger memoria, sigue reglas fijas, queda apuntado y se apaga en Automático.
+- **It comes out to tell you** if something is wrong: the PC is overheating, an app is eating the memory, a new program has slipped into startup, a download is worth checking, low space, the battery… You choose what about.
+- **You can customise it**: name, shape, colour, size, way of speaking, quick buttons and your own routines ("movie mode" → dims the light, turns the volume up…).
+- **It asks** before doing anything that can't be undone, unless you ask for it in so many words. The AI only talks: what happens by itself, such as freeing memory, follows fixed rules, is written down and can be turned off in Automatic.
 
-## Y además
+## And also
 
-- Menú de inicio, barra y Configuración propios, claros u oscuros, con el fondo de pantalla a juego.
-- Se pone a tu gusto: color, reloj y botones de la barra, sitio de la islita, qué sale en cada panel, tus webs, el orden de todo y cada atajo.
-- Una islita arriba y un panel lateral con lo que elijas: calculadora, notas, traductor, transcriptor, WhatsApp, música…
-- Más de 40 utilidades: mapa del disco, archivos repetidos, copias de seguridad, colocar ventanas, leer texto de la pantalla, pasar archivos al móvil…
-- Atajos para todo (`Ctrl + Alt + K` enseña la lista) y un panel de juego (`Ctrl + Alt + G`).
-- Un buscador que encuentra cualquier ajuste, y cosas que se hacen solas: luz cálida, claro de día y oscuro de noche, descansos.
-- Analiza el disco entero, los programas y los componentes, y dice qué cambiaría primero y por qué.
-- Un análisis a fondo que mide el equipo mientras lo usas y encuentra el cuello de botella.
-- Modo juego automático y ajustado a cada PC, con MSI Afterburner y RivaTuner si los quieres.
-- Limpieza, programas de inicio y rendimiento.
-- Todo lo que cambia queda apuntado y se puede deshacer, de uno en uno o entero.
+- Its own start menu, taskbar and Settings, light or dark, with a matching wallpaper.
+- Set it up your way: colour, taskbar clock and buttons, where the island goes, what each panel shows, your websites, the order of everything and every shortcut.
+- An island at the top and a side panel with whatever you choose: calculator, notes, translator, transcriber, WhatsApp, music…
+- More than 40 utilities: disk map, duplicate files, backups, arranging windows, reading text off the screen, sending files to your phone…
+- Shortcuts for everything (`Ctrl + Alt + K` shows the list) and a game panel (`Ctrl + Alt + G`).
+- A search that finds any setting, and things that happen by themselves: warm light, light by day and dark by night, breaks.
+- It analyses the whole disk, your programs and your components, and says what it would change first and why.
+- An in-depth analysis that measures the PC while you use it and finds the bottleneck.
+- Automatic game mode tuned for each PC, with MSI Afterburner and RivaTuner if you want them.
+- Cleanup, startup programs and performance.
+- Everything it changes is written down and can be undone, one by one or all at once.
 
-![Elegir el aspecto y el fondo](docs/img/aspecto.png)
+![Choosing the look and the wallpaper](docs/img/en/aspecto.png)
 
-![Hablar con ella en la islita](docs/img/islita.png)
+![Talking to it in the island](docs/img/en/islita.png)
 
-![Personalizar la mascota](docs/img/personalizar.png)
+![Customising the mascot](docs/img/en/personalizar.png)
 
-## Privacidad
+## Privacy
 
-No hay cuentas, ni estadísticas, ni servidores de Horizonte. La IA piensa dentro de tu equipo y debajo de cada respuesta se ve qué datos ha usado. Si le preguntas algo que no es del equipo, busca tu pregunta en internet (DuckDuckGo, o Wikipedia y Bing), sin tu nombre ni datos del equipo; el tiempo lo mira en Open-Meteo con el sitio que digas (si no lo conoce, lo busca en Photon, de OpenStreetMap). Se apaga en Opciones → IA. Por lo demás, Horizonte solo usa internet cuando tú abres algo que lo necesita: una web o búsqueda, los vídeos y la música del panel lateral, descargar otro modelo de IA (de Hugging Face), instalar programas, o probar tu conexión. Aparte de eso, una vez al día mira en GitHub si hay una versión nueva, sin enviar nada tuyo; se apaga en Opciones → Actualizaciones. Pasar archivos al móvil va por tu wifi, sin salir de casa. El dictado y la voz son los de Windows, sin conexión. El micrófono solo escucha cuando tocas la mascota, salvo que actives «oye Sol».
+There are no accounts, no statistics and no Horizon PC servers. The AI thinks inside your computer, and under each answer you can see what data it used. If you ask something that isn't about your PC, it searches the internet for your question (DuckDuckGo, or Wikipedia and Bing), without your name or any data from your PC; it checks the weather on Open-Meteo with the place you say (if it doesn't know it, it looks it up on Photon, from OpenStreetMap). You can turn that off in Options → AI. Otherwise, Horizon PC only uses the internet when you open something that needs it: a website or search, the videos and music in the side panel, downloading another AI model (from Hugging Face), installing programs, or testing your connection. Apart from that, once a day it looks on GitHub for a new version, without sending anything of yours; you can turn it off in Options → Updates. Sending files to your phone goes over your own Wi-Fi and never leaves home. Dictation and voice are the ones in Windows, offline. The microphone only listens when you tap the mascot, unless you turn on "hey Sol".
 
-La IA incluida es pequeña para que funcione en cualquier PC: **puede equivocarse**.
+The included AI is small so that it works on any PC: **it can make mistakes**.
 
-## Actualizarlo
+## Updating
 
-Horizonte avisa cuando hay una versión nueva y la pone él: son unos pocos MB y conserva tus ajustes y la IA. También en Opciones → Actualizaciones, o diciendo «actualiza Horizonte». Cada actualización va firmada y se comprueba antes de instalarla. Desde la 1.0.1 o anteriores hay que instalar la 1.0.12 a mano, encima.
+Horizon PC tells you when there's a new version and installs it itself: it's just a few MB and keeps your settings and the AI. You can also do it in Options → Updates, or by saying "update Horizon PC". Every update is signed and checked before it's installed. From 1.0.1 or earlier you have to install 1.1.0 by hand, on top.
 
-## Quitarlo
+## Changing the language
 
-Horizonte → **Desinstalar Horizonte**, o desde las aplicaciones instaladas de Windows. Devuelve los ajustes a como estaban y borra la IA.
+It starts in the language of your Windows: Spanish or English. Change it at the top of the installer, or later in Options → Language.
 
-## Para quien programa
+## Removing it
 
-C# y WPF, sin instalar nada: se compila con el compilador que trae Windows.
+Horizon PC → **Uninstall Horizon PC**, or from Windows' installed apps. It puts your settings back as they were and deletes the AI.
+
+## For developers
+
+C# and WPF, with nothing to install: it's built with the compiler that comes with Windows.
 
 ```powershell
-scripts\Compilar.ps1              # deja bin\Horizonte.exe
-scripts\Empaquetar.ps1 -IA <carpeta>   # crea el instalador
+scripts\Compilar.ps1              # leaves bin\Horizonte.exe
+scripts\Empaquetar.ps1 -IA <folder>   # makes the installer
 ```
 
-`-IA` es una carpeta con `motor\` ([llama.cpp](https://github.com/ggml-org/llama.cpp)), el modelo [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) y sus licencias.
+`-IA` is a folder with `motor\` ([llama.cpp](https://github.com/ggml-org/llama.cpp)), the [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF) model and their licences.
 
-`scripts\Test-Beta.ps1` pasa las pruebas. **Cambian ajustes de Windows de verdad y desinstalan Horizonte**: solo en una máquina de pruebas, con `$env:HORIZONTE_PRUEBAS = '1'`.
+The code, its comments and its texts are in Spanish. The English is in `src\ingles.txt` and `Compilar.ps1` puts the two together, so fixing a translation only means changing that file. What people say in English is understood in `src\Idioma.cs`.
 
-## Licencia
+`scripts\Test-Beta.ps1` runs the tests. **They change real Windows settings and uninstall Horizon PC**: only on a test machine, with `$env:HORIZONTE_PRUEBAS = '1'`.
 
-Horizonte es software libre, con licencia [GPL-3.0](LICENSE): puedes usarlo, estudiarlo, cambiarlo y compartirlo. Si repartes una versión tuya, tiene que llevar esta misma licencia y ofrecer su código. Se ofrece sin ninguna garantía.
+## Licence
 
-Lo de otros autores tiene sus propias licencias: están en [TERCEROS.md](TERCEROS.md).
+Horizon PC is free software under the [GPL-3.0](LICENSE) licence: you can use it, study it, change it and share it. If you distribute your own version, it must carry this same licence and offer its code. It comes with no warranty.
+
+Other authors' work has its own licences: they're in [TERCEROS.md](TERCEROS.md).

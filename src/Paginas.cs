@@ -88,7 +88,7 @@ partial class Ventana {
       var libre = IA.DiscoGB();
       PonerCpu(cpu, m); PonerMemoria(ram, m);
       disco.Poner("Disco", 1 - libre / total, "quedan " + libre.ToString("0.0") + " GB de " + total.ToString("0"));
-      estado.Text = "Energía: " + Pref.Perfil.ToLowerInvariant() + " · Modo juego " + (Gaming.Activo ? "puesto" : "quitado") + " · IA " + (IA.Ajustes().Activa ? "encendida" : "apagada");
+      estado.Text = "Energía: " + T(Pref.Perfil).ToLowerInvariant() + " · Modo juego " + (Gaming.Activo ? "puesto" : "quitado") + " · IA " + (IA.Ajustes().Activa ? "encendida" : "apagada");
     };
     var inicial = new Muestra();
     Monitor.Memoria(out inicial.RamTotal, out inicial.RamLibre);
@@ -175,7 +175,7 @@ partial class Ventana {
     Action<Muestra> pintar = m => {
       PonerCpu(cpu, m); PonerMemoria(ram, m);
       gpu.Poner("Gráfica", m.Gpu / 100, Monitor.Pct(m.Gpu));
-      cifras.Text = "Disco: " + Monitor.Tasa(m.Disco) + " · Red: " + Monitor.Tasa(m.Red) + " · Horizonte ocupa " + (m.Propio >> 20) + " MB";
+      cifras.Text = "Disco: " + Monitor.Tasa(m.Disco) + " · Red: " + Monitor.Tasa(m.Red) + " · Horizon PC ocupa " + (m.Propio >> 20) + " MB";
     };
     pintar(inicial);
     alMedir = m => {
@@ -215,7 +215,7 @@ partial class Ventana {
     Nucleo.Aplicar("perfil", "Perfil de rendimiento", new[] { Energia.Plan(plan) });
     Pref.Perfil = new[] { "Equilibrado", "Rendimiento máximo", "Ahorro", "Personalizado" }[n];
     Pref.Guardar();
-    Decir("Perfil " + Pref.Perfil + " aplicado.");
+    Decir("Perfil " + T(Pref.Perfil) + " aplicado.");
   }
 
   // ---------- Gaming ----------
@@ -245,7 +245,7 @@ partial class Ventana {
     casilla("Procesador, memoria y gráfica en una esquina (juegos en ventana o sin bordes)", o.DatosEnPantalla, v => o.DatosEnPantalla = v);
     Marca(pagina, "Guardar los últimos 30 segundos", Grabacion.Lista, si => Grabacion.Preparar(si));
     Texto("La grabadora de Windows va guardando lo último que pasa; con " + (Atajos.De(Pref, "grabar").Length > 0 ? Atajos.De(Pref, "grabar") : "su atajo") + " se queda en Vídeos. Gasta algo de gráfica.");
-    Texto("Además: energía al máximo, grabación en segundo plano apagada y la IA en pausa. Todo vuelve a como estaba al terminar, aunque Horizonte se cierre de golpe.");
+    Texto("Además: energía al máximo, grabación en segundo plano apagada y la IA en pausa. Todo vuelve a como estaba al terminar, aunque Horizon PC se cierre de golpe.");
 
     Titulo("Cerrar al empezar a jugar");
     var abiertos = Freno.ConVentana().Union(o.Cerrar).ToList();
@@ -477,11 +477,11 @@ partial class Ventana {
     Titulo("Perfiles");
     var p = Fila();
     Boton(p, "Exportar perfil…", () => {
-      var d = new Win32.SaveFileDialog { Filter = "Perfil Horizonte|*.json", FileName = "mi-perfil.json" };
+      var d = new Win32.SaveFileDialog { Filter = "Perfil Horizon PC|*.json", FileName = "mi-perfil.json" };
       if (d.ShowDialog(this) == true) { Personalizacion.Exportar(d.FileName); Decir("Perfil guardado."); }
     });
     Boton(p, "Importar perfil…", () => {
-      var d = new Win32.OpenFileDialog { Filter = "Perfil Horizonte|*.json" };
+      var d = new Win32.OpenFileDialog { Filter = "Perfil Horizon PC|*.json" };
       if (d.ShowDialog(this) == true) { int n = Personalizacion.Importar(d.FileName); Ir(4); Decir(n + " opciones aplicadas."); }
     });
     Boton(p, "Deshacer todo", () => { Programa.Revertir(e => e.Grupo == "personalizacion"); Ir(4); });
@@ -601,27 +601,26 @@ partial class Ventana {
     Titulo("Idioma");
     var idiomas = new[] { "es", "en" };
     Elegir("idioma", new[] { "Español", "English" }, Array.IndexOf(idiomas, Pref.Idioma), n => {
-      Pref.Idioma = idiomas[n]; Pref.Guardar(); Estilo.Ingles = n == 1; Menu(); Ir(7);
+      Pref.Idioma = idiomas[n]; Pref.Guardar(); Programa.Reiniciar();
     });
-    Texto("En inglés se traducen el menú y los botones principales.");
     Titulo("Instalación");
     var f = Fila();
     Boton(f, "Asistente de instalación", () => new Asistente(Pref).ShowDialog());
-    Boton(f, "Desinstalar Horizonte", Quitar);
-    if (!Pref.Instalado) Texto("Al instalar, Horizonte arranca con Windows y la tecla Windows abre su menú.");
-    else Marca(pagina, "La tecla Windows abre Horizonte", Pref.TeclaWindows, v => { Pref.TeclaWindows = TeclaWindows.Activa = v; Pref.Guardar(); });
+    Boton(f, "Desinstalar Horizon PC", Quitar);
+    if (!Pref.Instalado) Texto("Al instalar, Horizon PC arranca con Windows y la tecla Windows abre su menú.");
+    else Marca(pagina, "La tecla Windows abre Horizon PC", Pref.TeclaWindows, v => { Pref.TeclaWindows = TeclaWindows.Activa = v; Pref.Guardar(); });
     if (Pref.Instalado) {
       Boton(Fila(), "Barra e islitas", () => Ir(PaginaDeIslas));
     }
   }
 
   void Quitar() {
-    if (!Confirmar("Se restaurarán los valores originales y se quitará Horizonte.")) return;
+    if (!Confirmar("Se restaurarán los valores originales y se quitará Horizon PC.")) return;
     if (lado != null) lado.Close();   // suelta el visor web para poder borrar sus archivos
     FondoDoble.Quieto = true;
     Instalador.Desinstalar();
     var notas = new[] { "nota.txt", "notas.json", "tareas.json" }.Any(f => File.Exists(Entorno.Ruta(f)));
-    MessageBox.Show("Horizonte se ha quitado. Windows queda como estaba antes." + (notas ? "\n\nTus notas y tareas siguen en " + Entorno.Datos + ", por si vuelves." : ""), "Horizonte");
+    MessageBox.Show("Horizon PC se ha quitado. Windows queda como estaba antes." + (notas ? "\n\nTus notas y tareas siguen en " + Entorno.Datos + ", por si vuelves." : ""), "Horizon PC");
     Application.Current.Shutdown();   // cerrar la ventana no basta: seguiría en segundo plano
   }
 

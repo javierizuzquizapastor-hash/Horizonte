@@ -44,7 +44,7 @@ class VentanaIsla : Window {
 
   public VentanaIsla(Ventana ventana) {
     v = ventana;
-    Title = "Islita de Horizonte";
+    Title = "Islita de Horizon PC";
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; ShowActivated = false;
     AllowsTransparency = true; Background = Brushes.Transparent;
     Width = 320; SizeToContent = SizeToContent.Height;
@@ -132,7 +132,7 @@ class VentanaIsla : Window {
     for (int i = 0; i < IA.Modos.Length; i++) { int n = i; entrada((IA.Modo() == n ? "✓  " : "     ") + "Asistente: " + Char.ToLower(IA.Modos[n][0]) + IA.Modos[n].Substring(1), () => { v.PonerModo(n); Llenar(); }); }
     entrada("     Elegir qué sale aquí", () => { Plegar(); v.Mostrar(); v.Ir(Ventana.PaginaDeIslas); });
     entrada("     Configuración", () => { Plegar(); v.AbrirConfiguracion(); });
-    entrada("     Cerrar Horizonte por ahora", Application.Current.Shutdown);
+    entrada("     Cerrar Horizon PC por ahora", Application.Current.Shutdown);
     m.IsOpen = true;
   }
 

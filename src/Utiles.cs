@@ -56,6 +56,8 @@ static class Utiles {
   // Lo que se escribe en su casilla: ahí sobra decir «temporizador». «20» son minutos.
   public static DateTime? EnCasilla(string texto, DateTime ahora) {
     texto = texto.Trim();
+    var orden = Idioma.Orden("timer " + texto);   // «20 minutes», «7 pm»
+    if (Regex.IsMatch(orden, "^(?:temporizador|alarma) ") && !Regex.IsMatch(texto, @"^\d{1,3}$")) return Entender(orden, ahora);
     if (Regex.IsMatch(texto, @"^\d{1,3}$")) texto += " minutos";
     return Entender(texto, ahora) ?? Entender((Regex.IsMatch(texto, @"^\d{1,2}[:.h]\d{2}$") ? "alarma " : "temporizador ") + texto, ahora);
   }

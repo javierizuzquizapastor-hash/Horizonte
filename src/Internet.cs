@@ -12,7 +12,7 @@ using System.Web.Script.Serialization;
 sealed class Encontrado { public string Titulo, Sitio, Texto; }
 
 static class Internet {
-  public const string Marca = "Buscado en internet: ";
+  public static readonly string Marca = "Buscado en internet: ";
   public static string Bajar(string url) {
     ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
     var p = (HttpWebRequest)WebRequest.Create(url);
@@ -52,7 +52,7 @@ static class Internet {
     return ((Dictionary<string, object>)((Dictionary<string, object>)q)["pages"]).Values.Cast<Dictionary<string, object>>().Where(p => p.ContainsKey("extract"))
       .Select(p => Uno((string)p["title"], "https://es.wikipedia.org/", (string)p["extract"])).ToList();
   }
-  static readonly Regex DeRelleno = new Regex(@"^(?:que|quien|quienes|cual|cuales|como|cuando|cuanto|cuanta|cuantos|cuantas|donde|por|para|con|sin|sobre|del|los|las|una|uno|unos|unas|hay|fue|son|esta|este|esto|ese|eso|dime|sabes|puedes|busca|mira|hoy|ahora|the|es|el|la|en|de|al|se|un|lo|me|mi|tu|su|ha|he|y|o|a)$");
+  static readonly Regex DeRelleno = new Regex(@"^(?:que|quien|quienes|cual|cuales|como|cuando|cuanto|cuanta|cuantos|cuantas|donde|por|para|con|sin|sobre|del|los|las|una|uno|unos|unas|hay|fue|son|esta|este|esto|ese|eso|dime|sabes|puedes|busca|mira|hoy|ahora|the|es|el|la|en|de|al|se|un|lo|me|mi|tu|su|ha|he|y|o|a|what|who|which|when|where|why|how|is|are|was|were|do|does|did|of|to|in|on|at|for|and|or|an|my|me|i|you|it|this|that|tell|about|today|now|can|with)$");
   public static List<string> Claves(string que) { return Regex.Matches(Ayuda.Llano(que), @"\w+").Cast<Match>().Select(m => m.Value).Where(p => !DeRelleno.IsMatch(p)).Distinct().ToList(); }
   // ¿Va de lo que se pregunta? Tiene que llevar más de la mitad de sus palabras. Un resultado que no viene a cuento confunde al modelo más que no tener ninguno.
   public static bool Viene(Encontrado h, List<string> claves) {
@@ -83,7 +83,7 @@ static class Internet {
     return r;
   }
   // Charlar, escribir o traducir no necesita buscar: la pregunta se queda en casa.
-  static readonly Regex DeCasa = new Regex(@"^\W*(?:(?:me |puedes |podrias |quiero que |por favor )*(?:escrib|redact|cuenta(?:me)? un|inventa|traduc|resum|corrig|haz(?:me)? un|dame ideas|imagina)|gracias|hola|me llamo|mi nombre|soy|tengo|vivo|recuerda|como estas|que tal|te (?:quiero|gusta)|estoy (?:triste|aburrid|cansad))|\b(?:como me llamo|donde vivo|te he dicho|te dije|me has dicho|hemos hablado)\b|\bchiste\b|\bpoema\b|\bcontrasena\b");
+  static readonly Regex DeCasa = new Regex(@"^\W*(?:(?:me |puedes |podrias |quiero que |por favor )*(?:escrib|redact|cuenta(?:me)? un|inventa|traduc|resum|corrig|haz(?:me)? un|dame ideas|imagina)|gracias|hola|me llamo|mi nombre|soy|tengo|vivo|recuerda|como estas|que tal|te (?:quiero|gusta)|estoy (?:triste|aburrid|cansad))|\b(?:como me llamo|donde vivo|te he dicho|te dije|me has dicho|hemos hablado)\b|\bchiste\b|\bpoema\b|\bcontrasena\b|^\W*(?:(?:can you |could you |please |i want you to )*(?:write|draft|tell me an?|make up|translate|summari[sz]e|correct|proofread|give me ideas|imagine)\b|thanks|thank you|hi\b|hello|hey\b|my name|i'm |i am |i have |i live|remember|how are you|i (?:love|like) you)|\b(?:what is my name|what's my name|where do i live|i told you|you told me|we talked)\b|\b(?:joke|poem|password)\b");
   public static bool Toca(string pregunta) { var t = Ayuda.Llano(pregunta); return !DeCasa.IsMatch(t) && Regex.Matches(t, @"\w+").Count >= 2; }
   // Lo que verá el modelo, o "" si no hay red: entonces contesta con lo que sabe.
   public static string ParaIA(string pregunta) {

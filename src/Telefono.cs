@@ -201,8 +201,8 @@ sealed class Pasarela : IDisposable {
   }
   string Pagina() {
     var l = String.Join("", archivos.Select((f, i) => "<a class=f href=\"/" + Clave + "/bajar/" + i + "\">" + WebUtility.HtmlEncode(Path.GetFileName(f)) + "<small>" + Espacio.Tam(File.Exists(f) ? new FileInfo(f).Length : 0) + "</small></a>"));
-    return "<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Horizonte</title><style>:root{color-scheme:light dark}body{font:17px system-ui;margin:0 auto;max-width:560px;padding:24px;background:Canvas;color:CanvasText}h1{font-size:24px}h2{font-size:17px;margin-top:30px}" +
-      ".f,label{display:block;padding:16px;margin:8px 0;border-radius:12px;background:color-mix(in srgb,CanvasText 8%,Canvas);color:inherit;text-decoration:none;overflow-wrap:anywhere}small{display:block;opacity:.7}label{background:#0067c0;color:#fff;text-align:center}input{position:absolute;opacity:0}</style><h1>Horizonte</h1>" +
+    return "<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Horizon PC</title><style>:root{color-scheme:light dark}body{font:17px system-ui;margin:0 auto;max-width:560px;padding:24px;background:Canvas;color:CanvasText}h1{font-size:24px}h2{font-size:17px;margin-top:30px}" +
+      ".f,label{display:block;padding:16px;margin:8px 0;border-radius:12px;background:color-mix(in srgb,CanvasText 8%,Canvas);color:inherit;text-decoration:none;overflow-wrap:anywhere}small{display:block;opacity:.7}label{background:#0067c0;color:#fff;text-align:center}input{position:absolute;opacity:0}</style><h1>Horizon PC</h1>" +
       "<h2>Del ordenador al móvil</h2>" + (l.Length > 0 ? l : "<p>No hay ningún archivo elegido.") + "<h2>Del móvil al ordenador</h2><label>Elegir fotos o archivos<input type=file multiple id=e></label><p id=t role=status></p><script>const t=document.getElementById('t');document.getElementById('e').onchange=async e=>{let n=0,a=[...e.target.files];" +
       "for(const f of a){t.textContent='Enviando '+(n+1)+' de '+a.length+': '+f.name;try{const r=await fetch('/" + Clave + "/subir/'+encodeURIComponent(f.name),{method:'POST',body:f});if(!r.ok)throw 0;n++}catch(x){t.textContent='No se ha podido enviar '+f.name;return}}t.textContent=n+(n==1?' archivo enviado.':' archivos enviados.')}</script></html>";
   }
@@ -210,7 +210,7 @@ sealed class Pasarela : IDisposable {
 
 // El cortafuegos de Windows corta lo que llega de fuera sin decirlo: sin una regla, el móvil se queda esperando.
 static class Paso {
-  const string Regla = "Horizonte: pasar archivos al móvil";
+  const string Regla = "Horizon PC: pasar archivos al móvil";
   static string Yo { get { return Process.GetCurrentProcess().MainModule.FileName; } }
   // ¿Deja pasar a este programa en la red en la que se está? Solo mira.
   public static bool Abierto() {
@@ -275,7 +275,7 @@ static class Telefono {
       abrir.IsEnabled = true;
       if (!en.IsVisible) return;
       if (pasa) { Ui.Intentar(mostrar); return; }
-      Ui.Texto(sitio, "El cortafuegos de Windows no deja que el móvil llegue a este equipo. Hay que permitirlo una vez, y Windows te pedirá permiso. Solo vale para Horizonte y desde tu misma red.");
+      Ui.Texto(sitio, "El cortafuegos de Windows no deja que el móvil llegue a este equipo. Hay que permitirlo una vez, y Windows te pedirá permiso. Solo vale para Horizon PC y desde tu misma red.");
       Ui.Boton(sitio, "Permitir y mostrar el código", async () => {
         try { await System.Threading.Tasks.Task.Run(() => Nucleo.Elevar("--elevado movil 1")); }
         catch (Exception ex) { Registro.Anotar("Cortafuegos: " + ex.Message); texto.Text = "No se ha dado el permiso, así que el móvil no podrá entrar."; return; }
@@ -320,7 +320,7 @@ static class Recomendados {
     new[] { "Trabajar", "LibreOffice", "TheDocumentFoundation.LibreOffice", "Documentos, hojas y presentaciones, compatible con Office." }, new[] { "Trabajar", "7-Zip", "7zip.7zip", "Abre y crea archivos comprimidos." }, new[] { "Trabajar", "Bitwarden", "Bitwarden.Bitwarden", "Guarda tus contraseñas con una sola clave." },
     new[] { "Crear", "OBS Studio", "OBSProject.OBSStudio", "Graba la pantalla o retransmite." }, new[] { "Crear", "Audacity", "Audacity.Audacity", "Graba y corta sonido." }, new[] { "Crear", "paint.net", "dotPDN.PaintDotNet", "Retoca fotos sin complicarse." }, new[] { "Crear", "HandBrake", "HandBrake.HandBrake", "Convierte y encoge vídeos." },
     new[] { "Tu equipo", "Fan Control", "Rem0o.FanControl", "Decide cuándo y cuánto giran los ventiladores." }, new[] { "Tu equipo", "CrystalDiskInfo", "CrystalDewWorld.CrystalDiskInfo", "Todos los detalles de la salud del disco." }, new[] { "Tu equipo", "PowerToys", "Microsoft.PowerToys", "Más herramientas de Microsoft." }, new[] { "Tu equipo", "scrcpy", "Genymobile.scrcpy", "La pantalla de tu Android en el PC." },
-    new[] { "Jugar", "Steam", "Valve.Steam", "Tienda y biblioteca de juegos." }, new[] { "Jugar", "MSI Afterburner", "Guru3D.Afterburner", "Ajusta la gráfica. Horizonte lo configura." }, new[] { "Jugar", "Playnite", "Playnite.Playnite", "Todos tus juegos juntos." },
+    new[] { "Jugar", "Steam", "Valve.Steam", "Tienda y biblioteca de juegos." }, new[] { "Jugar", "MSI Afterburner", "Guru3D.Afterburner", "Ajusta la gráfica. Horizon PC lo configura." }, new[] { "Jugar", "Playnite", "Playnite.Playnite", "Todos tus juegos juntos." },
   };
   // Con la ventana a la vista: se ve qué baja, de dónde y si ha terminado.
   public static void Instalar(string id) {
@@ -329,7 +329,7 @@ static class Recomendados {
   }
   public static void Vista(Panel en, Ventana v) {
     Ui.Rotulo(en, "Programas recomendados");
-    Ui.Texto(en, "Gratuitos y conocidos. «Instalar» usa el instalador de Windows y descarga cada uno de su página oficial. Horizonte no gana nada con ellos.");
+    Ui.Texto(en, "Gratuitos y conocidos. «Instalar» usa el instalador de Windows y descarga cada uno de su página oficial. Horizon PC no gana nada con ellos.");
     List<string> hay;
     try { hay = Instalados.Listar().Select(i => i.Nombre).ToList(); } catch (Exception ex) { Registro.Anotar(ex.Message); hay = new List<string>(); }
     foreach (var g in Todos.GroupBy(t => t[0])) {
@@ -355,7 +355,7 @@ static partial class Caja {
     };
     if (n == 0) {
       var modo = Personalizacion.Opciones.First(o => o.Id == "modo");
-      cabeza("¿Claro u oscuro?", "Vale para Horizonte y para Windows. Oscuro cansa menos la vista de noche.");
+      cabeza("¿Claro u oscuro?", "Vale para Horizon PC y para Windows. Oscuro cansa menos la vista de noche.");
       elegir(modo.Valores, modo.Actual(), i => { if (modo.Actual() != i) Personalizacion.Elegir(modo, i); v.Pref.Tema = "Sistema"; v.Pref.Guardar(); Estilo.Aplicar(v.Pref); });
     } else if (n == 1) {
       cabeza("¿Qué tamaño de letra prefieres?", "Grande pone el modo sencillo: letra mayor y solo lo imprescindible en el menú.");

@@ -23,7 +23,7 @@ class IconoAjeno {
 }
 
 static class Bandeja {
-  public const string Titulo = "Avisos de Horizonte";
+  public static readonly string Titulo = "Avisos de Horizon PC";
   delegate IntPtr Proceso(IntPtr w, uint msg, IntPtr a, IntPtr b);
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
   struct Clase { public uint Estilo; public Proceso Atiende; public int A, B; public IntPtr Modulo, Icono, Cursor, Fondo; public string Menu, Nombre; }

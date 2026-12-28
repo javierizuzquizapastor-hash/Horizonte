@@ -47,7 +47,8 @@ static partial class Pruebas {
     if (Environment.GetEnvironmentVariable("HORIZONTE_PRUEBAS") != "1") throw new InvalidOperationException("Las pruebas solo se pasan en un equipo de pruebas (HORIZONTE_PRUEBAS=1).");
     var secciones = new Dictionary<string, Action> {
       { "nucleo", ProbarNucleo }, { "5.2", () => { ProbarEscritorio(); ProbarUtiles(); } }, { "5.3", ProbarPersonalizacion }, { "5.4", ProbarLimpieza },
-      { "5.5", ProbarRendimiento }, { "5.6", () => { ProbarGaming(); ProbarJuegoPropio(); } }, { "5.7", ProbarSeguridad }, { "5.8", ProbarIA }, { "6.0", ProbarAsistente }, { "7.0", ProbarCaja } };
+      { "5.5", ProbarRendimiento }, { "5.6", () => { ProbarGaming(); ProbarJuegoPropio(); } }, { "5.7", ProbarSeguridad }, { "5.8", ProbarIA }, { "6.0", ProbarAsistente }, { "7.0", ProbarCaja }, { "idioma", ProbarIdioma } };
+    if (solo == "en-ingles") { ProbarIngles(); File.WriteAllText(fichero, String.Join("\n", salida.ToString().Split('\n').Select(l => l.Trim()).Where(l => l.Contains("|")).Select(l => l.Substring(l.IndexOf(l.Contains("OK|") ? "OK|" : "FALLO|")))), Encoding.UTF8); return 0; }
     if (solo == "caida") {   // proceso auxiliar: activa gaming y espera a que lo maten
       Gaming.Activar(null);
       Thread.Sleep(60000);
@@ -59,7 +60,7 @@ static partial class Pruebas {
     foreach (var s in secciones.Where(s => solo == null || solo.Split(',').Contains(s.Key))) {
       apartado = s.Key;
       // Seguridad e IA corren a la vez que las que cambian ajustes: su comparación la hace Test-Beta.ps1 al acabar todas.
-      bool aparte = s.Key == "5.7" || s.Key == "5.8" || s.Key == "6.0" || s.Key == "7.0";
+      bool aparte = s.Key == "5.7" || s.Key == "5.8" || s.Key == "6.0" || s.Key == "7.0" || s.Key == "idioma";
       var antes = aparte ? null : Foto();
       Caso(s.Key, s.Value);
       if (!aparte) { var luego = Foto(); Comprobar(antes == luego, "Al terminar, los ajustes de Windows quedan como estaban" + String.Concat(luego.Split('\n').Except(antes.Split('\n')).Select(l => " · cambió " + l.Trim()))); }
@@ -298,7 +299,7 @@ static partial class Pruebas {
       Comprobar(x.Disco != null && x.Red != null, "Disco " + Monitor.Tasa(x.Disco) + ", red " + Monitor.Tasa(x.Red));
       if (x.Gpu == null) Manual("GPU: la VM no ofrece contador 3D (se muestra «no disponible»); comprobar con la RX 6650 XT");
       else Comprobar(x.Gpu >= 0, "GPU " + Monitor.Pct(x.Gpu));
-      Comprobar(x.Procesos.Count > 20 && x.Propio > 0, x.Procesos.Count + " nombres de proceso; Horizonte usa " + (x.Propio >> 20) + " MB");
+      Comprobar(x.Procesos.Count > 20 && x.Propio > 0, x.Procesos.Count + " nombres de proceso; Horizon PC usa " + (x.Propio >> 20) + " MB");
       var cim = Proc.PowerShell("$o=Get-CimInstance Win32_OperatingSystem;\"$($o.TotalVisibleMemorySize) $($o.FreePhysicalMemory)\"").Trim().Split(' ');
       long total = long.Parse(cim[0]) * 1024, libre = long.Parse(cim[1]) * 1024;
       Comprobar(Math.Abs(total - x.RamTotal) < total / 100, "RAM total coincide con Windows: " + Monitor.GB(x.RamTotal));
@@ -362,7 +363,7 @@ static partial class Pruebas {
     var encendido = Gaming.Activo;
     hijo.Kill();
     for (int i = 0; i < 80 && Gaming.Activo; i++) Thread.Sleep(250);
-    Comprobar(encendido && !Gaming.Activo && Energia.Actual() == plan, "Si Horizonte muere de golpe, el vigilante restaura");
+    Comprobar(encendido && !Gaming.Activo && Energia.Actual() == plan, "Si Horizon PC muere de golpe, el vigilante restaura");
     Comprobar(Gaming.Gpu().Length > 0, "GPU detectada: " + Gaming.Gpu());
     Manual("FPS y detección con juegos reales en el equipo con RX 6650 XT y 16 GB");
   }
@@ -510,7 +511,7 @@ static partial class Pruebas {
     Directory.Delete(raiz, true);
     Comprobar(Herramientas.Todas.All(h => h.Paquete.Contains(".") && h.Ruta.EndsWith(".exe")), "Programas integrados: " +
       String.Join(", ", Herramientas.Todas.Select(h => h.Nombre + (h.Encontrada() == null ? " (sin instalar)" : " (instalado)"))));
-    Comprobar(Herramientas.De("presentmon").Encontrada() != null, "El medidor de fotogramas viene con Horizonte");
+    Comprobar(Herramientas.De("presentmon").Encontrada() != null, "El medidor de fotogramas viene con Horizon PC");
     var medida = Fotogramas.Resumen(new[] { "Application,msBetweenPresents" }.Concat(Enumerable.Repeat("j.exe,10.0", 99)).Concat(new[] { "j.exe,50.0", "cortada" }).ToArray());
     Comprobar(medida != null && Math.Round(medida.Item1) == 96 && Math.Round(medida.Item2) == 20 && Fotogramas.Resumen(new[] { "x" }) == null, "Lee la medición: media y peores momentos");
     var perfil = Rtss.Poner("[OSD]\r\nEnableOSD=0\r\n[Framerate]\r\nLimit=0\r\n", "Framerate", "Limit", 60);
@@ -668,7 +669,7 @@ static partial class Pruebas {
     // Dichas claramente: tienen que dar justo con la acción.
     var claras = new[] {
       "revisa mi equipo|revisar", "¿Puedes revisar el ordenador, por favor?|revisar", "Oye Sol, hazme un chequeo|revisar", "¿Qué programa consume más memoria?|gasta", "¿por qué va tan lento?|gasta",
-      "acelera el pc|acelerar", "optimiza mi ordenador|optimizar", "libera la ram|optimizar", "cierra los procesos que sobran|optimizar", "libera espacio en el disco|liberar", "libéralo|liberar", "libera los 10,2 GB|liberar", "borra los archivos temporales|liberar", "¿qué has hecho por tu cuenta?|que-ha-hecho", "actualiza Horizonte|actualizar-horizonte", "haz un análisis profundo|a-fondo", "¿cuál es mi cuello de botella?|a-fondo", "¿qué me quita rendimiento?|a-fondo", "analiza el pc a fondo|a-fondo", "mide mientras juego|a-fondo-largo", "¿hay una versión nueva?|actualizar-horizonte", "actualiza Windows|actualizar", "cierra Discord si falta memoria|cierra-solo|discord", "no cierres Discord por tu cuenta|no-cierra-solo|discord", "algo más ligero que Discord|ligeros|discord", "¿hay una alternativa a Spotify?|ligeros|spotify", "¿qué programas hay más ligeros?|ligeros", "¿qué programas llevo mucho sin abrir?|olvidados", "¿qué puedo desinstalar?|olvidados", "¿cuánto espacio me queda?|disco", "¿qué me ocupa el disco?|temporales", "analiza el disco|temporales", "analiza mis programas|programas-analizar", "¿qué programas me sobran?|programas-analizar", "analiza mis componentes|equipo", "¿qué pieza me conviene cambiar?|equipo", "pon la pantalla al máximo|hercios", "pon la pantalla a 144 Hz|hercios",
+      "acelera el pc|acelerar", "optimiza mi ordenador|optimizar", "libera la ram|optimizar", "cierra los procesos que sobran|optimizar", "libera espacio en el disco|liberar", "libéralo|liberar", "libera los 10,2 GB|liberar", "borra los archivos temporales|liberar", "¿qué has hecho por tu cuenta?|que-ha-hecho", "actualiza Horizon PC|actualizar-horizonte", "haz un análisis profundo|a-fondo", "¿cuál es mi cuello de botella?|a-fondo", "¿qué me quita rendimiento?|a-fondo", "analiza el pc a fondo|a-fondo", "mide mientras juego|a-fondo-largo", "¿hay una versión nueva?|actualizar-horizonte", "actualiza Windows|actualizar", "cierra Discord si falta memoria|cierra-solo|discord", "no cierres Discord por tu cuenta|no-cierra-solo|discord", "algo más ligero que Discord|ligeros|discord", "¿hay una alternativa a Spotify?|ligeros|spotify", "¿qué programas hay más ligeros?|ligeros", "¿qué programas llevo mucho sin abrir?|olvidados", "¿qué puedo desinstalar?|olvidados", "¿cuánto espacio me queda?|disco", "¿qué me ocupa el disco?|temporales", "analiza el disco|temporales", "analiza mis programas|programas-analizar", "¿qué programas me sobran?|programas-analizar", "analiza mis componentes|equipo", "¿qué pieza me conviene cambiar?|equipo", "pon la pantalla al máximo|hercios", "pon la pantalla a 144 Hz|hercios",
       "¿qué programas se abren al encender?|inicio", "quita Spotify del inicio|inicio-no|spotify", "que no arranque solo Teams|inicio-no|teams", "pon Discord en el inicio|inicio-si|discord",
       "cierra Word|cerrar|word", "cierra el programa Paint|cerrar|paint", "cierra sesión|sesion", "¿es seguro chrome.exe?|proceso|chrome.exe", "desinstala el programa VLC|desinstalar|vlc", "desinstala Zoom|desinstalar|zoom",
       "pon el modo ahorro|ahorro", "ahorra batería|ahorro", "máxima potencia|", "pon máxima potencia|potencia", "¿qué procesador tengo?|equipo", "¿cuánta ram tengo?|equipo", "¿cuánta batería queda?|bateria",
@@ -677,7 +678,7 @@ static partial class Pruebas {
       "¿estoy protegido?|proteccion", "busca virus|analizar", "análisis completo|analizar-todo", "actualiza el antivirus|firmas", "¿qué virus ha encontrado?|amenazas",
       "mira qué ocupa el disco|temporales", "activa el modo juego|jugar", "¿qué mejorarías de mi ordenador?|opinion", "¿tú qué harías?|opinion", "¿cómo puedo mejorar el rendimiento?|opinion", "¿puedo jugar al Fortnite con este equipo?|aguanta|fortnite", "¿mi pc sirve para jugar?|", "¿puede mi pc mover Cyberpunk?|aguanta|cyberpunk", "configura el modo juego para mi pc|juego-ajustar", "ajusta el Afterburner|juego-ajustar", "¿cómo está configurado el modo juego?|juego-estado", "limita los fps a 60|juego-fps|60", "pon los juegos a 120 fps|juego-fps|120", "quita el límite de fps|juego-sin-limite", "pon el contador de fps|juego-contador", "quita los fps|juego-no-contador", "usa el perfil 2 al jugar|juego-perfil|2", "pon el perfil 1 al terminar de jugar|juego-perfil-fin|1", "cierra Discord al jugar|juego-cierra|discord", "no cierres Spotify al jugar|juego-no-cierra|spotify", "instala Afterburner|juego-instalar", "optimiza los juegos|juego-ajustar", "voy a jugar al Fortnite|jugar", "quita el modo juego|no-jugar", "busca mis juegos|buscar-juegos",
       "¿por qué está tan lento el ordenador hoy?|gasta", "cierra todo|cerrar-todo", "no quiero que se abra Steam al encender|inicio-no|steam", "quita los programas que se abren al inicio|", "cambia a modo claro|claro", "quita el modo oscuro|claro",
-      "apaga la pantalla|pantalla-fuera", "apágate|apagar", "reinícialo|reiniciar", "ponlo a dormir|suspender", "¿cuánto lleva encendido el ordenador?|encendido", "¿qué es Horizonte?|quien", "¿eres ChatGPT?|quien", "¿me espías?|privacidad", "¿tienes acceso a internet?|privacidad",
+      "apaga la pantalla|pantalla-fuera", "apágate|apagar", "reinícialo|reiniciar", "ponlo a dormir|suspender", "¿cuánto lleva encendido el ordenador?|encendido", "¿qué es Horizon PC?|quien", "¿eres ChatGPT?|quien", "¿me espías?|privacidad", "¿tienes acceso a internet?|privacidad",
       "hazlo todo más grande|letra", "instala Spotify|instalar|spotify", "¿qué tiempo hace hoy?|tiempo", "bloquéalo|bloquear", "¿es peligroso este correo que me ha llegado?|", "ponlo todo oscuro|oscuro",
       "pon el modo oscuro|oscuro", "quiero que pongas el modo oscuro|oscuro", "¿podrías limpiar el disco?|temporales", "necesito que me abras Word|abrir|word", "me gustaría jugar un rato|jugar", "quiero ver mis programas|programas",
       "¿me puedes decir la hora?|fecha", "haz sitio en el disco|temporales", "escanea el equipo en busca de virus|analizar", "analiza el pc|revisar", "optimiza el pc para jugar|jugar", "modo normal|normal", "¿puedes cerrar el Paint?|cerrar|paint", "modo claro|claro", "pon color verde|color|verde", "cambia el color a morado|color|morado", "cambia el fondo de pantalla|fondo", "pon los iconos grandes|iconos-grandes",
@@ -869,36 +870,36 @@ static partial class Pruebas {
       var cuanto = Stopwatch.StartNew();
       var p = Process.Start(exe, "--fondo");
       try {
-        Func<string> falta = () => String.Join(", ", new[] { Visible("Barra de Horizonte") ? null : "la barra", Visible("Islita de Horizonte") ? null : "la islita",
+        Func<string> falta = () => String.Join(", ", new[] { Visible("Barra de Horizon PC") ? null : "la barra", Visible("Islita de Horizon PC") ? null : "la islita",
           IsWindowVisible(BarraWindows.DeWindows_()) ? "ocultar la de Windows" : null }.Where(x => x != null));
         Esperar(() => falta() == "");
         var tarda = cuanto.Elapsed.TotalSeconds;
         Thread.Sleep(Math.Max(0, 3000 - (int)cuanto.ElapsedMilliseconds));   // y pasado un rato todo sigue en su sitio
-        Comprobar(!p.HasExited && !Visible("Horizonte"), "Arranca en segundo plano sin abrir ventana");
+        Comprobar(!p.HasExited && !Visible("Horizon PC"), "Arranca en segundo plano sin abrir ventana");
         Comprobar(falta() == "" && tarda < 6, "Pone su barra y la islita, y oculta la barra de Windows (" + tarda.ToString("0.0") + " s)" + (falta() == "" ? "" : "; falta " + falta() + "; delante: " + BarraWindows.Delante()));
         PulsarWindows();
-        Comprobar(Esperar(() => Visible("Lanzador de Horizonte")), "La tecla Windows abre el lanzador de Horizonte");
+        Comprobar(Esperar(() => Visible("Lanzador de Horizon PC")), "La tecla Windows abre el lanzador de Horizon PC");
         Thread.Sleep(500);
         PulsarWindows();
-        Comprobar(Esperar(() => !Visible("Lanzador de Horizonte")), "Otra pulsación lo cierra");
+        Comprobar(Esperar(() => !Visible("Lanzador de Horizon PC")), "Otra pulsación lo cierra");
         Process.Start(exe).WaitForExit(10000);
-        Comprobar(Esperar(() => Visible("Horizonte")), "Abrir Horizonte otra vez muestra la ventana");
-        PostMessage(FindWindow(null, "Horizonte"), 0x10, IntPtr.Zero, IntPtr.Zero);
-        Comprobar(Esperar(() => !Visible("Horizonte")) && !p.HasExited, "Cerrar la ventana lo deja en segundo plano");
+        Comprobar(Esperar(() => Visible("Horizon PC")), "Abrir Horizon PC otra vez muestra la ventana");
+        PostMessage(FindWindow(null, "Horizon PC"), 0x10, IntPtr.Zero, IntPtr.Zero);
+        Comprobar(Esperar(() => !Visible("Horizon PC")) && !p.HasExited, "Cerrar la ventana lo deja en segundo plano");
         TeclaWindows.keybd_event(0x5B, 0, 0, UIntPtr.Zero);
         TeclaWindows.keybd_event(0x49, 0, 0, UIntPtr.Zero);
         TeclaWindows.keybd_event(0x49, 0, 2, UIntPtr.Zero);
         TeclaWindows.keybd_event(0x5B, 0, 2, UIntPtr.Zero);
-        Comprobar(Esperar(() => Visible("Horizonte")), "Windows+I abre la configuración de Horizonte");
-        PostMessage(FindWindow(null, "Horizonte"), 0x10, IntPtr.Zero, IntPtr.Zero);
-        Esperar(() => !Visible("Horizonte"));
+        Comprobar(Esperar(() => Visible("Horizon PC")), "Windows+I abre la configuración de Horizon PC");
+        PostMessage(FindWindow(null, "Horizon PC"), 0x10, IntPtr.Zero, IntPtr.Zero);
+        Esperar(() => !Visible("Horizon PC"));
         Programa.Cerrar();
         Comprobar(p.WaitForExit(5000) && Esperar(() => IsWindowVisible(BarraWindows.DeWindows_())), "Al salir vuelve la barra de Windows");
         p = Process.Start(exe, "--fondo");
         Esperar(() => !IsWindowVisible(BarraWindows.DeWindows_()));
         Thread.Sleep(1000);
         p.Kill();
-        Comprobar(Esperar(() => IsWindowVisible(BarraWindows.DeWindows_())), "Si Horizonte muere de golpe, vuelve la barra de Windows");
+        Comprobar(Esperar(() => IsWindowVisible(BarraWindows.DeWindows_())), "Si Horizon PC muere de golpe, vuelve la barra de Windows");
         p = Process.Start(exe, "--fondo");
         Esperar(() => !IsWindowVisible(BarraWindows.DeWindows_()));
         Thread.Sleep(2000);
@@ -972,6 +973,7 @@ static partial class Pruebas {
     Boton_(w, texto).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
   }
   static void Foto(Window w, string fichero, double ancho, double alto, double escala, FrameworkElement solo = null) {
+    Fugas(w, fichero);
     var raiz = solo ?? (FrameworkElement)w.Content;
     var lienzo = new DrawingVisual();
     using (var d = lienzo.RenderOpen()) {
@@ -1047,9 +1049,6 @@ static partial class Pruebas {
         pref.Tema = "Negro"; Estilo.Aplicar(pref);
         pref.Guardar();
         Comprobar(claro != app.Resources["Fondo"].ToString() && Preferencias.Leer().Tema == "Negro", "El tema cambia al instante y se recuerda");
-        Estilo.Ingles = true;
-        Comprobar(Estilo.T("Limpieza") == "Cleanup", "Idioma inglés disponible");
-        Estilo.Ingles = false;
         }
         if (solo == "paginas" || solo == "claras" || solo == "oscuras") return;
         pref.Tema = "Negro"; Estilo.Aplicar(pref);
@@ -1257,7 +1256,7 @@ static partial class Pruebas {
         for (int i = 0; i < 80 && !Arbol(lado).OfType<Microsoft.Web.WebView2.Wpf.WebView2>().Any(w => w.CoreWebView2 != null && w.CoreWebView2.DocumentTitle.Length > 0 && w.CoreWebView2.Source.StartsWith("https")); i++) await Task.Delay(250);
         var visorWeb = Arbol(lado).OfType<Microsoft.Web.WebView2.Wpf.WebView2>().FirstOrDefault();
         Comprobar(visorWeb != null && visorWeb.CoreWebView2 != null && visorWeb.CoreWebView2.Source.StartsWith(VentanaLateral.Sitios.First(x => x.Id == pref.LateralWebs[0]).Url),
-          "El «móvil» del panel lateral carga la página dentro de Horizonte: " + (visorWeb == null || visorWeb.CoreWebView2 == null ? "sin visor" : visorWeb.CoreWebView2.Source));
+          "El «móvil» del panel lateral carga la página dentro de Horizon PC: " + (visorWeb == null || visorWeb.CoreWebView2 == null ? "sin visor" : visorWeb.CoreWebView2.Source));
         lado.Plegar();
         Comprobar(!lado.Desplegado && lado.ActualWidth < 30, "Plegado queda como una pestaña en el borde");
         lado.Soltar();

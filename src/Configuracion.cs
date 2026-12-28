@@ -129,7 +129,7 @@ partial class Ventana {
       IA.DiscoGB().ToString("0.0") + " GB libres\n" + Entorno.Windows + ", compilación " + Entorno.Compilacion);
 
     Titulo("Todavía en Windows");
-    Texto("La red y el sonido de cada día están en Horizonte. Cuentas, actualizaciones, Bluetooth, idioma y aplicaciones predeterminadas se cambian todavía en Windows.");
+    Texto("La red y el sonido de cada día están en Horizon PC. Cuentas, actualizaciones, Bluetooth, idioma y aplicaciones predeterminadas se cambian todavía en Windows.");
     var w = Fila();
     Action<string, string> abrir = (nombre, destino) => Boton(w, nombre, () => Lanzador.Uri(destino));
     Boton(w, "Red y Wi-Fi", () => VentanaPanel.Alternar(this, "red"));

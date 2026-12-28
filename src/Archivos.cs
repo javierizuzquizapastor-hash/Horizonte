@@ -354,7 +354,7 @@ static class Archivos {
     Ui.Boton(en, "Elegir archivos y borrarlos", () => {
       var d = new Microsoft.Win32.OpenFileDialog { Multiselect = true };
       if (d.ShowDialog() != true) return;
-      if (MessageBox.Show("Se van a borrar para siempre " + d.FileNames.Length + " archivos:\n" + String.Join("\n", d.FileNames.Take(8).Select(Path.GetFileName)) + "\n\nNo se podrán recuperar de ninguna forma. ¿Seguro?", "Horizonte", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+      if (MessageBox.Show("Se van a borrar para siempre " + d.FileNames.Length + " archivos:\n" + String.Join("\n", d.FileNames.Take(8).Select(Path.GetFileName)) + "\n\nNo se podrán recuperar de ninguna forma. ¿Seguro?", "Horizon PC", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
       Piezas.Correr(null, estado, x => { int n = 0; foreach (var f in d.FileNames) { Destruir(f); n++; } return n; }, n => estado.Text = "Borrados " + n + " archivos.");
     }).HorizontalAlignment = HorizontalAlignment.Left;
   }

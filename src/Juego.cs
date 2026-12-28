@@ -113,7 +113,7 @@ class VentanaDatos : Window {
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr w, int indice);
   [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr w, int indice, int valor);
   public VentanaDatos() {
-    Title = "Datos de Horizonte";
+    Title = "Datos de Horizon PC";
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; ShowActivated = false;
     AllowsTransparency = true; Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(170, 0, 0, 0));
     Foreground = Brushes.White; FontFamily = new FontFamily(Estilo.Letra); FontSize = 12;
@@ -156,9 +156,9 @@ sealed class Herramienta {
 static class Herramientas {
   public static readonly Herramienta[] Todas = {
     new Herramienta { Id = "afterburner", Nombre = "MSI Afterburner", Paquete = "Guru3D.Afterburner",
-      Ruta = @"MSI Afterburner\MSIAfterburner.exe", Para = "Ajusta la tarjeta gráfica y los ventiladores. Horizonte pone el perfil que elijas para cada juego." },
+      Ruta = @"MSI Afterburner\MSIAfterburner.exe", Para = "Ajusta la tarjeta gráfica y los ventiladores. Horizon PC pone el perfil que elijas para cada juego." },
     new Herramienta { Id = "rtss", Nombre = "RivaTuner Statistics Server", Paquete = "Guru3D.RTSS",
-      Ruta = @"RivaTuner Statistics Server\RTSS.exe", Para = "Muestra los FPS dentro del juego y permite limitarlos. Horizonte lo abre al jugar." },
+      Ruta = @"RivaTuner Statistics Server\RTSS.exe", Para = "Muestra los FPS dentro del juego y permite limitarlos. Horizon PC lo abre al jugar." },
     new Herramienta { Id = "presentmon", Nombre = "Intel PresentMon", Paquete = "Intel.PresentMon.Console",
       Ruta = "PresentMon.exe", Para = "Mide los fotogramas y los tirones de verdad, con cualquier tarjeta. Viene incluido: se usa desde los ajustes de cada juego." },
   };
@@ -272,7 +272,7 @@ static class Fotogramas {
   }
   public static string Medir(string juego) {
     var herramienta = Herramientas.De("presentmon").Encontrada();
-    if (herramienta == null) throw new FileNotFoundException("Falta PresentMon, que viene con Horizonte. Vuelve a instalar Horizonte.");
+    if (herramienta == null) throw new FileNotFoundException("Falta PresentMon, que viene con Horizon PC. Vuelve a instalar Horizon PC.");
     var csv = Entorno.Ruta("fotogramas.csv");
     File.Delete(csv);
     var args = "--process_name \"" + Path.GetFileName(juego) + "\" --output_file \"" + csv + "\" --delay " + Espera + " --timed " + Segundos +

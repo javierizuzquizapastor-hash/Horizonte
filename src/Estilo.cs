@@ -10,7 +10,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 
 sealed class Preferencias {
-  public string Tema = "Sistema", Idioma = "es", Acento = "Sistema", Perfil = "Equilibrado";
+  public string Tema = "Sistema", Idioma = global::Idioma.Codigo, Acento = "Sistema", Perfil = "Equilibrado";
   public bool Animaciones = true, GamingAutomatico = true, Instalado, TeclaWindows = true, BarraPropia = true, Isla = true;
   public int Intervalo = 2, PlanPersonalizado = 0;
   public List<string> IslaModulos = new List<string> { "ia", "equipo", "sonido", "musica", "energia", "juego" };
@@ -391,33 +391,10 @@ static class Estilo {
   public static Style De(string nombre) { return (Style)Application.Current.FindResource(nombre); }
 
   // ---------- idioma ----------
-  public static bool Ingles;
+  // Lo que se guarda en español (colores, perfiles, nombres de opciones) y se enseña en el idioma elegido.
   public static string T(string es) {
     string en;
-    return Ingles && en_.TryGetValue(es, out en) ? en : es;
+    return Idioma.Ingles && es != null && Textos_en.Pares.TryGetValue(es, out en) ? en :
+      Idioma.Ingles && es != null && es.IndexOf('+') > 0 && es.IndexOf(' ') < 0 ? String.Join("+", es.Split('+').Select(T)) : es;   // «Ctrl+Alt+Espacio»
   }
-  static readonly Dictionary<string, string> en_ = new Dictionary<string, string> {
-    { "Estado", "Status" }, { "Avanzado", "Advanced" }, { "Dispositivos y sistema", "Devices and system" }, { "Inicio", "Home" }, { "Rendimiento", "Performance" }, { "Limpieza", "Cleanup" },
-    { "Personalización", "Personalization" }, { "Seguridad", "Security" }, { "IA", "AI" }, { "Opciones", "Options" }, { "Configuración", "Settings" }, { "Recuperación", "Recovery" },
-    { "Estado del equipo", "PC status" }, { "Accesos", "Shortcuts" }, { "Abrir el menú", "Open menu" },
-    { "Controles rápidos", "Quick controls" }, { "Volumen", "Volume" }, { "Brillo", "Brightness" }, { "no disponible", "not available" },
-    { "Ahora mismo", "Right now" }, { "Protección", "Protection" }, { "Procesos", "Processes" }, { "Perfil de rendimiento", "Performance profile" }, { "Medir ahora", "Measure now" },
-    { "Activar el modo juego", "Turn game mode on" }, { "Quitar el modo juego", "Turn game mode off" }, { "Juegos", "Games" },
-    { "Añadir juego…", "Add game…" }, { "Detectar juegos automáticamente", "Detect games automatically" }, { "Quitar", "Remove" },
-    { "Excluir / incluir", "Exclude / include" }, { "Opciones oficiales de la GPU", "Official GPU settings" },
-    { "Niveles de limpieza", "Cleanup levels" }, { "Aplicar nivel", "Apply level" }, { "Deshacer limpieza", "Undo cleanup" },
-    { "Archivos temporales", "Temporary files" }, { "Calcular espacio", "Calculate size" }, { "Borrar temporales", "Delete temporary files" },
-    { "Programas de inicio", "Startup programs" }, { "Aplicaciones preinstaladas", "Preinstalled apps" }, { "Buscar aplicaciones", "Find apps" },
-    { "Quitar seleccionadas", "Remove selected" }, { "Fondo de pantalla…", "Wallpaper…" }, { "Exportar perfil…", "Export profile…" },
-    { "Importar perfil…", "Import profile…" }, { "Análisis rápido", "Quick scan" }, { "Análisis completo", "Full scan" },
-    { "Analizar carpeta…", "Scan folder…" }, { "Volver a mirar", "Refresh" }, { "Abrir Seguridad de Windows", "Open Windows Security" },
-    { "Activar IA", "Turn AI on" }, { "Apagar IA", "Turn AI off" }, { "Pausar respuesta", "Stop answer" }, { "Desinstalar IA", "Uninstall AI" },
-    { "Preguntar", "Ask" }, { "Datos enviados al modelo", "Data sent to the model" }, { "Modelo", "Model" }, { "Comprobar disponibilidad y licencia", "Check availability and license" },
-    { "Descargar modelo", "Download model" }, { "Tema", "Theme" }, { "Color de acento", "Accent color" }, { "Animaciones", "Animations" },
-    { "Versión básica", "Basic version" }, { "Versión normal", "Standard version" }, { "Pasar a la versión normal", "Switch to the standard version" },
-    { "Idioma", "Language" }, { "Asistente de instalación", "Setup assistant" }, { "Desinstalar Horizonte", "Uninstall Horizonte" },
-    { "Historial de cambios", "Change history" }, { "Deshacer seleccionado", "Undo selected" }, { "Deshacer todo", "Undo all" },
-    { "Instalar", "Install" }, { "Cancelar", "Cancel" }, { "Listo.", "Done." }, { "Trabajando…", "Working…" }, { "Buscar aplicación", "Search app" },
-    { "Anclar / desanclar", "Pin / unpin" }, { "Abrir", "Open" }, { "Abrir carpeta de registros", "Open log folder" },
-  };
 }

@@ -32,16 +32,25 @@ class Dialogo : Window {
 
 // Instalar es pulsar un botón. Lo demás está en «Más opciones» y no hace falta tocarlo.
 class Asistente : Dialogo {
-  public Asistente(Preferencias pref) : base("Instalar Horizonte", 520, 700) {
+  public static bool OtroIdioma;   // se ha cambiado: hay que volver a abrirlo
+  public Asistente(Preferencias pref, bool elegirIdioma = false) : base("Instalar Horizon PC", 520, 700) {
     ResizeMode = ResizeMode.CanMinimize;
     FontFamily = new System.Windows.Media.FontFamily(Estilo.Letra); FontSize = 14;
     Cuerpo.Margin = new Thickness(36, 28, 36, 20);
     SourceInitialized += (s, e) => Ventana.BarraTitulo(this, pref);
     var requisitos = Instalador.Requisitos();
 
+    if (elegirIdioma) {
+      var idioma = new ComboBox { Width = 120, HorizontalAlignment = HorizontalAlignment.Right };
+      idioma.Items.Add("Español"); idioma.Items.Add("English");
+      idioma.SelectedIndex = Idioma.Ingles ? 1 : 0;
+      System.Windows.Automation.AutomationProperties.SetName(idioma, "Idioma");
+      idioma.SelectionChanged += (s, e) => { pref.Idioma = Idioma.Ingles ? "es" : "en"; pref.Guardar(); OtroIdioma = true; Close(); };
+      Cuerpo.Children.Add(idioma);
+    }
     var logo = Estilo.Logo(72);
     Cuerpo.Children.Add(logo);
-    Centrado("Horizonte", 26, true);
+    Centrado("Horizon PC", 26, true);
     Centrado("Windows, más limpio y más fácil.", 14, false);
     foreach (var linea in new[] { "Un menú, una barra y unos ajustes sencillos.", "Se activa solo al encender el equipo.",
         "Puedes quitarlo cuando quieras y todo vuelve a como estaba." }) {
@@ -80,7 +89,7 @@ class Asistente : Dialogo {
       "Lleva una IA incluida; la recomendada para este equipo, " + recomendado.Nombre + ", se puede descargar después desde su página."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
     var elegir = new WrapPanel { Margin = new Thickness(0, 0, 0, 14) };
     var modo = new ComboBox { Width = 150, Margin = new Thickness(0, 0, 8, 0) };
-    foreach (var m in IA.Modos) modo.Items.Add(m);
+    foreach (var m in IA.Modos) modo.Items.Add(Estilo.T(m));
     modo.SelectedIndex = pref.Instalado && !(IA.Modo() == 1 && Sol.Actual.Visible) ? IA.Modo() : 2;   // quien tenía la figura de la 1.0 pasa a tener la mascota
     System.Windows.Automation.AutomationProperties.SetName(modo, "Cuándo trabaja el asistente");
     elegir.Children.Add(modo);
@@ -102,18 +111,14 @@ class Asistente : Dialogo {
     mas.Content = dentro;
     var punto = new CheckBox { Content = "Crear un punto de restauración (pide permiso de administrador)" };
     dentro.Children.Add(punto);
-    var idioma = new ComboBox { Width = 180, HorizontalAlignment = HorizontalAlignment.Left };
-    idioma.Items.Add("Español"); idioma.Items.Add("English");
-    idioma.SelectedIndex = pref.Idioma == "en" ? 1 : 0;
-    dentro.Children.Add(idioma);
     Button instalar = null;
     instalar = Boton(Cuerpo, "Instalar", () => {
       instalar.IsEnabled = false;
       var avisos = Instalador.Instalar(new Opciones {
-        Idioma = idioma.SelectedIndex == 1 ? "en" : "es", Tema = pref.Tema, Nivel = rapido.IsChecked == true ? 2 : 0,
+        Idioma = Idioma.Codigo, Tema = pref.Tema, Nivel = rapido.IsChecked == true ? 2 : 0,
         Plan = 0, Modelo = modelos.Count > 0 && conIA.IsChecked == true ? modelos[cual.SelectedIndex] : null, ModoIA = modo.SelectedIndex,
         Basica = basica.IsChecked == true, Punto = punto.IsChecked == true, ProgramasJuego = juego.IsChecked == true });
-      if (avisos.Contains("No se pudo")) MessageBox.Show(avisos, "Horizonte");
+      if (avisos.Contains("No se pudo")) MessageBox.Show(avisos, "Horizon PC");
       Close();
       Programa.Relevar();
     });

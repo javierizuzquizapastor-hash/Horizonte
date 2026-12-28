@@ -71,7 +71,7 @@ static class Semana {
   }
   public static string Informe() {
     var f = Diagnostico.Leer();
-    var t = new StringBuilder("Horizonte " + System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + "\r\n" + Entorno.Windows + ", compilación " + Entorno.Compilacion + "\r\n" + IA.RamGB().ToString("0") + " GB de memoria, pantalla " + Pantalla.Actual() + "\r\n\r\nÚltimas anotaciones:\r\n");
+    var t = new StringBuilder("Horizon PC " + System.Reflection.Assembly.GetExecutingAssembly().GetName().Version.ToString(3) + "\r\n" + Entorno.Windows + ", compilación " + Entorno.Compilacion + "\r\n" + IA.RamGB().ToString("0") + " GB de memoria, pantalla " + Pantalla.Actual() + "\r\n\r\nÚltimas anotaciones:\r\n");
     var logs = Path.Combine(Entorno.Datos, "logs");
     var ultimo = Directory.Exists(logs) ? new DirectoryInfo(logs).GetFiles().OrderByDescending(x => x.LastWriteTime).FirstOrDefault() : null;
     if (ultimo != null) { var l = File.ReadAllLines(ultimo.FullName); t.Append(String.Join("\r\n", l.Skip(Math.Max(0, l.Length - 60)))); }

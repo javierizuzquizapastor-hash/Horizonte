@@ -98,7 +98,7 @@ static class Vigia {
           var j = new JavaScriptSerializer { MaxJsonLength = 20 << 20 }.Deserialize<Dictionary<string, object>>(File.ReadAllText(man));
           var n = Convert.ToString(j.ContainsKey("name") ? j["name"] : "");
           var clave = Regex.Match(n, @"^__MSG_(\w+)__$");
-          if (clave.Success) foreach (var idioma in new[] { "es", "es_419", Convert.ToString(j.ContainsKey("default_locale") ? j["default_locale"] : "en") }) {
+          if (clave.Success) foreach (var idioma in new[] { Idioma.Codigo, Idioma.Ingles ? "en_US" : "es_419", Convert.ToString(j.ContainsKey("default_locale") ? j["default_locale"] : "en") }) {
             var f = Path.Combine(Path.GetDirectoryName(man), "_locales", idioma, "messages.json");
             if (!File.Exists(f)) continue;
             var m = new JavaScriptSerializer().Deserialize<Dictionary<string, Dictionary<string, object>>>(File.ReadAllText(f)).FirstOrDefault(x => x.Key.Equals(clave.Groups[1].Value, StringComparison.OrdinalIgnoreCase));
@@ -176,7 +176,7 @@ static class Vigia {
       var ahi = p.Carpetas.FirstOrDefault(c => String.Equals(Path.GetPathRoot(c), Path.GetPathRoot(d), StringComparison.OrdinalIgnoreCase));
       if (ahi != null) { estado.Text = "«" + ahi + "» ya está en ese disco. Elige otro o quítala de la lista."; p.Disco = ""; return; }
       p.Disco = d;
-      var destino = Path.Combine(d, "Copia de Horizonte");
+      var destino = Path.Combine(d, "Copia de Horizon PC");
       Directory.CreateDirectory(destino);
       Piezas.Correr(hacer, estado, x => Copiar(p.Carpetas, destino, x), fallos => { if (fallos == 0) { p.Ultima = DateTime.UtcNow; Guardado.Escribir(FicheroCopia, p); } estado.Text = fallos == 0 ? "Copia hecha en " + destino + "." : "Algunos archivos no se han podido copiar: puede faltar espacio o estar abiertos. Cierra programas y repite."; });
     });

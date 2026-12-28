@@ -68,7 +68,7 @@ class VentanaLateral : Window {
 
   public VentanaLateral(Ventana ventana) {
     v = ventana;
-    Title = "Panel lateral de Horizonte";
+    Title = "Panel lateral de Horizon PC";
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; ShowActivated = false;
     FontFamily = new FontFamily(Estilo.Letra); FontSize = 13; UseLayoutRounding = true;
     SetResourceReference(BackgroundProperty, "Panel");

@@ -1,11 +1,11 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
 PackageIdentifier: javierizuzquizapastor-hash.Horizonte
-PackageVersion: 1.0.12
-PackageLocale: es-ES
+PackageVersion: 1.1.0
+PackageLocale: en-US
 Publisher: javierizuzquizapastor-hash
-PackageName: Horizonte
+PackageName: Horizon PC
 License: GPL-3.0-only
-ShortDescription: Un Windows más limpio y más fácil, con una mascota que cuida tu PC.
+ShortDescription: A cleaner, easier Windows, with a mascot that looks after your PC. In English and Spanish.
 PackageUrl: https://github.com/javierizuzquizapastor-hash/Horizonte
 Installers:
   - Architecture: x64
@@ -14,7 +14,7 @@ Installers:
     Scope: user
     InstallModes:
       - interactive
-    InstallerUrl: https://github.com/javierizuzquizapastor-hash/Horizonte/releases/download/v1.0.12/Horizonte-1.0.12.exe
+    InstallerUrl: https://github.com/javierizuzquizapastor-hash/Horizonte/releases/download/v1.1.0/Horizon-PC-1.1.0.exe
     InstallerSha256: PON_AQUI_LA_HUELLA
 ManifestType: singleton
 ManifestVersion: 1.6.0

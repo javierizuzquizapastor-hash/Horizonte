@@ -49,14 +49,14 @@ static class Version_ {
       try {
         // Con la mascota callada, al menos una frase corta.
         if (Mirar() != null && !v.Pref.ActualizarSola && (Sol.Actual.Avisos == "Ninguno" || IA.Modo() != 2))
-          v.Dispatcher.BeginInvoke((Action)(() => Notita.Decir("Hay una versión nueva de Horizonte. Ponla en Horizonte, Opciones.")));
+          v.Dispatcher.BeginInvoke((Action)(() => Notita.Decir("Hay una versión nueva de Horizon PC. Ponla en Horizon PC, Opciones.")));
       } catch (WebException) { proxima = DateTime.Now.AddHours(1); }   // sin internet: más tarde
       catch (Exception ex) { Registro.Anotar("Mirar versión: " + ex.Message); }
       finally { andando = false; }
     });
   }
   public static IEnumerable<Consejo> Avisos() {
-    if (Pendiente != null && !Preferencias.Leer().ActualizarSola) yield return new Consejo { Id = "version " + Pendiente, Tema = "seguridad", Texto = "Hay una versión nueva de Horizonte, la " + Pendiente + ". Se pone en un momento y tus ajustes se quedan como están.", Boton = "Actualizar", Orden = "hacer:actualizar-horizonte" };
+    if (Pendiente != null && !Preferencias.Leer().ActualizarSola) yield return new Consejo { Id = "version " + Pendiente, Tema = "seguridad", Texto = "Hay una versión nueva de Horizon PC, la " + Pendiente + ". Se pone en un momento y tus ajustes se quedan como están.", Boton = "Actualizar", Orden = "hacer:actualizar-horizonte" };
   }
 
   public static bool Firmado(byte[] datos, string firma, string publica) {
@@ -104,7 +104,7 @@ static class Version_ {
     lock (turno) {
       var exe = Path.Combine(Instalador.Destino, "Horizonte.exe");
       var yo = Process.GetCurrentProcess();
-      if (!String.Equals(yo.MainModule.FileName, exe, StringComparison.OrdinalIgnoreCase)) return "Solo se puede actualizar el Horizonte instalado.";
+      if (!String.Equals(yo.MainModule.FileName, exe, StringComparison.OrdinalIgnoreCase)) return "Solo se puede actualizar el Horizon PC instalado.";
       if (Gaming.Activo) return "Estás jugando. Lo hago cuando termines.";
       string version;
       try { version = Mirar(); } catch (WebException) { return "No he podido mirar si hay una versión nueva. Comprueba la conexión a internet."; }

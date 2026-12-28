@@ -108,14 +108,14 @@ partial class Ventana {
 
     Closing += (s, e) => { if (!saliendo) { e.Cancel = true; Hide(); } };
     Application.Current.SessionEnding += (s, e) => saliendo = true;
-    icono = new Forms.NotifyIcon { Text = "Horizonte", Visible = true,
+    icono = new Forms.NotifyIcon { Text = "Horizon PC", Visible = true,
       Icon = System.Drawing.Icon.ExtractAssociatedIcon(Process.GetCurrentProcess().MainModule.FileName) };
     var menu = new Forms.ContextMenuStrip();
-    menu.Items.Add("Abrir Horizonte", null, (s, e) => Mostrar());
+    menu.Items.Add("Abrir Horizon PC", null, (s, e) => Mostrar());
     menu.Items.Add("Configuración", null, (s, e) => AbrirConfiguracion());
     menu.Items.Add("Hablar con el asistente", null, (s, e) => AbrirAsistente());
     menu.Items.Add("Buscar aplicaciones", null, (s, e) => AbrirLanzador());
-    menu.Items.Add("Cerrar Horizonte por ahora", null, (s, e) => Application.Current.Shutdown());
+    menu.Items.Add("Cerrar Horizon PC por ahora", null, (s, e) => Application.Current.Shutdown());
     icono.ContextMenuStrip = menu;
     icono.MouseClick += (s, e) => { if (e.Button == Forms.MouseButtons.Left) Mostrar(); };
     Application.Current.Exit += (s, e) => icono.Dispose();
@@ -138,7 +138,7 @@ partial class Ventana {
       if (IA.Modo() != 2 || Gaming.Activo || Automatico.Silencio(DateTime.Now, Sol.Actual)) Consejero.Actual = null; else Consejero.Mirar();
       if ((Consejero.Actual == null ? null : Consejero.Actual.Id) != antes) Cerebro.Avisar();
       // Sin asistente a la vista ni islita, el consejo sale como aviso junto al reloj.
-      if (isla == null && !Sol.Actual.Visible && Consejero.Actual != null && Consejero.Actual.Id != antes) icono.ShowBalloonTip(8000, "Horizonte", Consejero.Actual.Texto, Forms.ToolTipIcon.Info);
+      if (isla == null && !Sol.Actual.Visible && Consejero.Actual != null && Consejero.Actual.Id != antes) icono.ShowBalloonTip(8000, "Horizon PC", Consejero.Actual.Texto, Forms.ToolTipIcon.Info);
     });
     var repaso = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
     repaso.Tick += (s, e) => { Gaming.Repasar(); Intentar(() => Optimizador.Vigilar(this)); Intentar(() => { var fin = Partidas.Latir(); if (fin != null) Cerebro.Contestar(new Contestacion { Texto = fin }.Con("Ver mis partidas", "util:partidas")); }); };

@@ -16,7 +16,7 @@ jobs:
         run: |
           $env:HORIZONTE_PRUEBAS = '1'; $env:HORIZONTE_DATOS = "$env:RUNNER_TEMP\datos"
           New-Item -ItemType Directory -Force $env:HORIZONTE_DATOS | Out-Null
-          $p = Start-Process .\bin\Horizonte.exe "--probar `"$env:RUNNER_TEMP\r.txt`" 7.0" -PassThru
+          $p = Start-Process .\bin\Horizonte.exe "--probar `"$env:RUNNER_TEMP\r.txt`" 7.0,idioma" -PassThru
           if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'Las pruebas no terminan.' }
           $r = Get-Content "$env:RUNNER_TEMP\r.txt" -Encoding UTF8; $r
           if ($r -match '^\W?FALLO') { throw 'Hay pruebas que fallan.' }

@@ -195,7 +195,7 @@ static class Acciones {
       }),
     A("punto", "Tu equipo", "Crear un punto de restauración", 2, @"^(?:crea|haz)(?:me)?(?: un)? punto de restauracion.*", "guarda cómo está windows por si acaso",
       (x, v) => { if (Entorno.EsAdmin()) Instalador.PuntoRestauracion(); else Nucleo.Elevar("--elevado punto"); return "Punto de restauración creado."; }, true, x => "Windows pedirá permiso de administrador. ¿Creo un punto de restauración?"),
-    A("actualizar-horizonte", "Tu equipo", "Actualizar Horizonte", 1, @"^(?:actualizate|(?:actualiza|actualizar) horizonte|(?:busca|hay|mira si hay)(?: una| alguna)? (?:actualizacion(?:es)?|version(?:es)? nuevas?)(?: de)? horizonte|(?:pon|instala)(?:me)? la version nueva(?: de horizonte)?|hay(?: una| alguna)? version nueva)$", "", (x, v) => Version_.Poner(), true),
+    A("actualizar-horizonte", "Tu equipo", "Actualizar Horizon PC", 1, @"^(?:actualizate|(?:actualiza|actualizar) horizonte|(?:busca|hay|mira si hay)(?: una| alguna)? (?:actualizacion(?:es)?|version(?:es)? nuevas?)(?: de)? horizonte|(?:pon|instala)(?:me)? la version nueva(?: de horizonte)?|hay(?: una| alguna)? version nueva)$", "", (x, v) => Version_.Poner(), true),
     A("actualizar", "Tu equipo", "Abrir las actualizaciones", 0, @"^(?:actualiza|busca actualizaciones)(?: de)?(?: windows| el equipo| el pc)?$", "busca actualizaciones de windows|pon windows al día", Ir("ms-settings:windowsupdate", "Aquí se buscan y se ponen las actualizaciones de Windows.")),
 
     // ---------- seguridad ----------
@@ -218,10 +218,10 @@ static class Acciones {
     A("buscar-juegos", "Jugar", "Buscar mis juegos", 1, @"^busca(?:r)?(?: mis)? juegos.*", "añade mis juegos de steam", (x, v) => { int n = Bibliotecas_.Anadir(); return Texto(n == 0 ? "No he encontrado juegos nuevos de Steam ni de Epic." : "Añadidos " + n + " juegos.").Con("Ver mis juegos", "pagina:2"); }, true),
 
     // ---------- aspecto ----------
-    A("oscuro", "Aspecto", "Poner los colores oscuros", 1, "^(?:" + Poner + @"|cambia)(?:lo)?(?: el| en| a| al)?(?: todo)?(?: mas)?(?: modo| tema)? (?:oscuro|negro|noche)$|^modo (?:oscuro|noche)$|^(?:quita|desactiva|deshaz)(?: el)?(?: modo| tema)? (?:claro|blanco)$", "me molesta tanta luz en los ojos|pon todo oscuro|demasiado blanco|modo oscuro|la pantalla deslumbra", Personal("modo", 1, "Colores oscuros en Windows y en Horizonte.")),
-    A("claro", "Aspecto", "Poner los colores claros", 1, "^(?:" + Poner + @"|cambia)(?:lo)?(?: el| en| a| al)?(?: todo)?(?: mas)?(?: modo| tema)? (?:claro|blanco|dia)$|^modo claro$|^(?:quita|desactiva|deshaz)(?: el)?(?: modo| tema)? (?:oscuro|negro|noche)$", "pon todo claro|no veo bien con lo oscuro|modo claro", Personal("modo", 0, "Colores claros en Windows y en Horizonte.")),
+    A("oscuro", "Aspecto", "Poner los colores oscuros", 1, "^(?:" + Poner + @"|cambia)(?:lo)?(?: el| en| a| al)?(?: todo)?(?: mas)?(?: modo| tema)? (?:oscuro|negro|noche)$|^modo (?:oscuro|noche)$|^(?:quita|desactiva|deshaz)(?: el)?(?: modo| tema)? (?:claro|blanco)$", "me molesta tanta luz en los ojos|pon todo oscuro|demasiado blanco|modo oscuro|la pantalla deslumbra", Personal("modo", 1, "Colores oscuros en Windows y en Horizon PC.")),
+    A("claro", "Aspecto", "Poner los colores claros", 1, "^(?:" + Poner + @"|cambia)(?:lo)?(?: el| en| a| al)?(?: todo)?(?: mas)?(?: modo| tema)? (?:claro|blanco|dia)$|^modo claro$|^(?:quita|desactiva|deshaz)(?: el)?(?: modo| tema)? (?:oscuro|negro|noche)$", "pon todo claro|no veo bien con lo oscuro|modo claro", Personal("modo", 0, "Colores claros en Windows y en Horizon PC.")),
     A("color", "Aspecto", "Cambiar el color", 1, "^(?:" + Poner + @"|cambia)(?: el| a)?(?: color)?(?: en| a| de)?(?: color)? (?<x>azul|rojo|verde|naranja|violeta|morado)$", "",
-      (x, v) => { v.Pref.Acento = Estilo.NombresAcento.First(n => Ayuda.Llano(n) == (x == "morado" ? "violeta" : x)); v.Pref.Guardar(); Estilo.Aplicar(v.Pref); return "Color " + x + " puesto en Horizonte."; }),
+      (x, v) => { v.Pref.Acento = Estilo.NombresAcento.First(n => Ayuda.Llano(n) == (x == "morado" ? "violeta" : x)); v.Pref.Guardar(); Estilo.Aplicar(v.Pref); return "Color " + x + " puesto en Horizon PC."; }),
     A("fondo", "Aspecto", "Cambiar el fondo de pantalla", 1, @"^(?:cambia|pon|cambiar)(?:me)?(?: el| un| otro)? fondo.*", "quiero otra foto de fondo|cambia el fondo de pantalla",
       (x, v) => {
         var d = new Microsoft.Win32.OpenFileDialog { Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp", Title = "Elige la imagen" };
@@ -239,35 +239,35 @@ static class Acciones {
     A("letra", "Aspecto", "Agrandar la letra", 0, @"^(?:pon|haz|quiero)(?: la)? letra(?: mas)? grande$|^(?:pon|haz|hazlo|ponlo)(?: todo)? mas grande$", "la letra es muy pequeña|no veo bien las letras", Ir("ms-settings:easeofaccess-display", "Aquí puedes agrandar el texto.")),
 
     // ---------- Horizonte ----------
-    A("isla", "Horizonte", "Mostrar la islita", 1, "^" + Poner + @"(?: la)? (?:islita|isla)$", "", Pieza(p => p.Isla = true, "Islita puesta, arriba en el centro.")),
-    A("no-isla", "Horizonte", "Quitar la islita", 1, "^" + Quitar_ + @"(?: la)? (?:islita|isla)$", "", Pieza(p => p.Isla = false, "Islita quitada. Para volver a ponerla, dime «pon la islita».")),
-    A("lateral", "Horizonte", "Mostrar el panel lateral", 1, "^" + Poner + @"(?: el)? panel(?: lateral)?$", "", Pieza(p => p.Lateral = true, "Panel lateral puesto: es la pestaña del borde.")),
-    A("no-lateral", "Horizonte", "Quitar el panel lateral", 1, "^" + Quitar_ + @"(?: el)? panel(?: lateral)?$", "", Pieza(p => p.Lateral = false, "Panel lateral quitado.")),
-    A("barra", "Horizonte", "Usar la barra de Horizonte", 1, "^" + Poner + @"(?: la)? barra(?: de horizonte)?$", "", Pieza(p => p.PonerBarra(true), "Barra de Horizonte puesta.")),
-    A("no-barra", "Horizonte", "Volver a la barra de Windows", 1, "^(?:" + Poner + "|vuelve a|" + Quitar_ + @")(?: la)? barra de (?:windows|horizonte)$", "", Pieza(p => p.PonerBarra(false), "Vuelve la barra de Windows. Para recuperar la de Horizonte, dime «pon la barra de Horizonte».")),
-    A("no-animaciones", "Horizonte", "Quitar las animaciones", 1, "^" + Quitar_ + @"(?: las)? animaciones$", "", (x, v) => { v.Pref.Animaciones = false; v.Pref.Guardar(); Estilo.Aplicar(v.Pref); return "Sin animaciones."; }),
-    A("animaciones", "Horizonte", "Poner las animaciones", 1, "^" + Poner + @"(?: las)? animaciones$", "", (x, v) => { v.Pref.Animaciones = true; v.Pref.Guardar(); Estilo.Aplicar(v.Pref); return "Animaciones puestas."; }),
-    A("esconderse", "Horizonte", "Esconder al asistente", 1, @"^(?:escondete|vete|desaparece|ocultate)(?: un rato)?$", "no te quiero ver en la pantalla|quita la mascota", (x, v) => { Sol.Cambiar(a => a.Visible = false); v.Escritorio(); return "Me escondo. Me tienes en la islita, en el menú y con el atajo de teclado."; }),
-    A("aparecer", "Horizonte", "Poner la mascota en la pantalla", 1, @"^(?:aparece|muestrate|vuelve|ven|sal)(?: aqui)?$|^" + Poner + @"(?: la)? mascota$", "quiero ver la mascota", (x, v) => { v.PonerModo(2); return "Aquí estoy."; }),
-    A("grande", "Horizonte", "Asistente más grande", 1, @"^(?:hazte|ponte)(?: mas)? grande$", "", (x, v) => { Sol.Cambiar(a => a.Tamano = "Grande"); return "Así se me ve mejor."; }),
-    A("pequeno", "Horizonte", "Asistente más pequeño", 1, @"^(?:hazte|ponte)(?: mas)? pequen[oa]$", "", (x, v) => { Sol.Cambiar(a => a.Tamano = "Pequeño"); return "Ocupo menos."; }),
-    A("llamate", "Horizonte", "Cambiar el nombre del asistente", 1, @"^(?:llamate|tu nombre es|te llamas|te vas a llamar) (?<x>[\w ]{2,20})$", "", (x, v) => { Sol.Cambiar(a => a.Nombre = Sol.Mayuscula(x)); return "Desde ahora me llamo " + Sol.Mayuscula(x) + "."; }),
-    A("llamame", "Horizonte", "Decir cómo te llamas", 1, @"^(?:llamame|me llamo|mi nombre es) (?<x>[\w ]{2,20})$", "", (x, v) => { Sol.Cambiar(a => a.Persona = Sol.Mayuscula(x)); return "Encantado, " + Sol.Mayuscula(x) + "."; }),
-    A("voz", "Horizonte", "Contestar en voz alta", 1, @"^(?:habla|hablame|contesta en voz alta|lee en voz alta|activa la voz)$", "quiero oírte hablar", (x, v) => { Sol.Cambiar(a => a.Voz = true); return "Vale, desde ahora te contesto también en voz alta."; }),
-    A("no-voz", "Horizonte", "Dejar de hablar", 1, @"^(?:callate|calla|no hables|silencio|desactiva la voz)$", "", (x, v) => { Voz.Callar(); Sol.Cambiar(a => a.Voz = false); return "Me callo."; }),
-    A("no-avisos", "Horizonte", "No recibir consejos", 1, @"^(?:no me avises|deja de avisarme|no me molestes|sin avisos).*", "", (x, v) => { Sol.Cambiar(a => a.Avisos = "Solo lo importante"); Consejero.Actual = null; return "De acuerdo: solo te avisaré de algo importante de seguridad."; }),
-    A("personalizar", "Horizonte", "Personalizar el asistente", 0, @"^(?:personaliza|personalizar|personalizate|cambia de aspecto|cambiate).*", "quiero cambiar cómo eres|cambia tu aspecto|quiero cambiarte el nombre|quiero que te llames de otra manera", Ir("pagina:12", "Aquí puedes cambiar mi nombre, mi aspecto, de qué te aviso y tus rutinas.")),
-    A("olvida", "Horizonte", "Borrar la conversación", 0, @"^(?:olvida|borra)(?: todo| la conversacion| lo que hemos hablado| el chat)$", "", (x, v) => { Cerebro.Olvidar(); return "Conversación borrada."; }),
-    A("ayuda", "Horizonte", "Decir qué sé hacer", 0, @"^(?:que (?:puedes|sabes) hacer|ayuda|en que me ayudas|para que sirves|que haces|comandos|opciones)$", "qué cosas sabes hacer|para qué sirves", (x, v) => QuePuedo()),
-    A("quien", "Horizonte", "Presentarse", 0, @"^(?:quien eres|como te llamas|eres (?:una ia|un robot|chatgpt|copilot|cortana|alexa|siri|claude)|que eres|que es horizonte)$", "", (x, v) => Texto("Soy " + Sol.Actual.Nombre + ", el asistente de Horizonte. Cuido tu equipo, te ayudo con él y hago lo que me pidas. Pienso aquí dentro; fuera solo sale una pregunta cuando tengo que buscarla.").Con("¿Qué sabes hacer?", "hacer:ayuda")),
-    A("privacidad", "Horizonte", "Decir qué hago con tus datos", 0, @"^(?:me (?:espias|vigilas|escuchas|grabas)|(?:que haces con|guardas|envias|compartes)(?: mis)? datos.*|tienes (?:acceso a )?(?:internet|conexion)|usas internet)$", "qué sabes de mí|mandas mis datos a alguien|es privado lo que te escribo",
+    A("isla", "Horizon PC", "Mostrar la islita", 1, "^" + Poner + @"(?: la)? (?:islita|isla)$", "", Pieza(p => p.Isla = true, "Islita puesta, arriba en el centro.")),
+    A("no-isla", "Horizon PC", "Quitar la islita", 1, "^" + Quitar_ + @"(?: la)? (?:islita|isla)$", "", Pieza(p => p.Isla = false, "Islita quitada. Para volver a ponerla, dime «pon la islita».")),
+    A("lateral", "Horizon PC", "Mostrar el panel lateral", 1, "^" + Poner + @"(?: el)? panel(?: lateral)?$", "", Pieza(p => p.Lateral = true, "Panel lateral puesto: es la pestaña del borde.")),
+    A("no-lateral", "Horizon PC", "Quitar el panel lateral", 1, "^" + Quitar_ + @"(?: el)? panel(?: lateral)?$", "", Pieza(p => p.Lateral = false, "Panel lateral quitado.")),
+    A("barra", "Horizon PC", "Usar la barra de Horizon PC", 1, "^" + Poner + @"(?: la)? barra(?: de horizonte)?$", "", Pieza(p => p.PonerBarra(true), "Barra de Horizon PC puesta.")),
+    A("no-barra", "Horizon PC", "Volver a la barra de Windows", 1, "^(?:" + Poner + "|vuelve a|" + Quitar_ + @")(?: la)? barra de (?:windows|horizonte)$", "", Pieza(p => p.PonerBarra(false), "Vuelve la barra de Windows. Para recuperar la de Horizon PC, dime «pon la barra de Horizon PC».")),
+    A("no-animaciones", "Horizon PC", "Quitar las animaciones", 1, "^" + Quitar_ + @"(?: las)? animaciones$", "", (x, v) => { v.Pref.Animaciones = false; v.Pref.Guardar(); Estilo.Aplicar(v.Pref); return "Sin animaciones."; }),
+    A("animaciones", "Horizon PC", "Poner las animaciones", 1, "^" + Poner + @"(?: las)? animaciones$", "", (x, v) => { v.Pref.Animaciones = true; v.Pref.Guardar(); Estilo.Aplicar(v.Pref); return "Animaciones puestas."; }),
+    A("esconderse", "Horizon PC", "Esconder al asistente", 1, @"^(?:escondete|vete|desaparece|ocultate)(?: un rato)?$", "no te quiero ver en la pantalla|quita la mascota", (x, v) => { Sol.Cambiar(a => a.Visible = false); v.Escritorio(); return "Me escondo. Me tienes en la islita, en el menú y con el atajo de teclado."; }),
+    A("aparecer", "Horizon PC", "Poner la mascota en la pantalla", 1, @"^(?:aparece|muestrate|vuelve|ven|sal)(?: aqui)?$|^" + Poner + @"(?: la)? mascota$", "quiero ver la mascota", (x, v) => { v.PonerModo(2); return "Aquí estoy."; }),
+    A("grande", "Horizon PC", "Asistente más grande", 1, @"^(?:hazte|ponte)(?: mas)? grande$", "", (x, v) => { Sol.Cambiar(a => a.Tamano = "Grande"); return "Así se me ve mejor."; }),
+    A("pequeno", "Horizon PC", "Asistente más pequeño", 1, @"^(?:hazte|ponte)(?: mas)? pequen[oa]$", "", (x, v) => { Sol.Cambiar(a => a.Tamano = "Pequeño"); return "Ocupo menos."; }),
+    A("llamate", "Horizon PC", "Cambiar el nombre del asistente", 1, @"^(?:llamate|tu nombre es|te llamas|te vas a llamar) (?<x>[\w ]{2,20})$", "", (x, v) => { Sol.Cambiar(a => a.Nombre = Sol.Mayuscula(x)); return "Desde ahora me llamo " + Sol.Mayuscula(x) + "."; }),
+    A("llamame", "Horizon PC", "Decir cómo te llamas", 1, @"^(?:llamame|me llamo|mi nombre es) (?<x>[\w ]{2,20})$", "", (x, v) => { Sol.Cambiar(a => a.Persona = Sol.Mayuscula(x)); return "Encantado, " + Sol.Mayuscula(x) + "."; }),
+    A("voz", "Horizon PC", "Contestar en voz alta", 1, @"^(?:habla|hablame|contesta en voz alta|lee en voz alta|activa la voz)$", "quiero oírte hablar", (x, v) => { Sol.Cambiar(a => a.Voz = true); return "Vale, desde ahora te contesto también en voz alta."; }),
+    A("no-voz", "Horizon PC", "Dejar de hablar", 1, @"^(?:callate|calla|no hables|silencio|desactiva la voz)$", "", (x, v) => { Voz.Callar(); Sol.Cambiar(a => a.Voz = false); return "Me callo."; }),
+    A("no-avisos", "Horizon PC", "No recibir consejos", 1, @"^(?:no me avises|deja de avisarme|no me molestes|sin avisos).*", "", (x, v) => { Sol.Cambiar(a => a.Avisos = "Solo lo importante"); Consejero.Actual = null; return "De acuerdo: solo te avisaré de algo importante de seguridad."; }),
+    A("personalizar", "Horizon PC", "Personalizar el asistente", 0, @"^(?:personaliza|personalizar|personalizate|cambia de aspecto|cambiate).*", "quiero cambiar cómo eres|cambia tu aspecto|quiero cambiarte el nombre|quiero que te llames de otra manera", Ir("pagina:12", "Aquí puedes cambiar mi nombre, mi aspecto, de qué te aviso y tus rutinas.")),
+    A("olvida", "Horizon PC", "Borrar la conversación", 0, @"^(?:olvida|borra)(?: todo| la conversacion| lo que hemos hablado| el chat)$", "", (x, v) => { Cerebro.Olvidar(); return "Conversación borrada."; }),
+    A("ayuda", "Horizon PC", "Decir qué sé hacer", 0, @"^(?:que (?:puedes|sabes) hacer|ayuda|en que me ayudas|para que sirves|que haces|comandos|opciones)$", "qué cosas sabes hacer|para qué sirves", (x, v) => QuePuedo()),
+    A("quien", "Horizon PC", "Presentarse", 0, @"^(?:quien eres|como te llamas|eres (?:una ia|un robot|chatgpt|copilot|cortana|alexa|siri|claude)|que eres|que es horizonte)$", "", (x, v) => Texto("Soy " + Sol.Actual.Nombre + ", el asistente de Horizon PC. Cuido tu equipo, te ayudo con él y hago lo que me pidas. Pienso aquí dentro; fuera solo sale una pregunta cuando tengo que buscarla.").Con("¿Qué sabes hacer?", "hacer:ayuda")),
+    A("privacidad", "Horizon PC", "Decir qué hago con tus datos", 0, @"^(?:me (?:espias|vigilas|escuchas|grabas)|(?:que haces con|guardas|envias|compartes)(?: mis)? datos.*|tienes (?:acceso a )?(?:internet|conexion)|usas internet)$", "qué sabes de mí|mandas mis datos a alguien|es privado lo que te escribo",
       (x, v) => Texto("Pienso dentro de este equipo. Si me preguntas algo que no sé, busco tu pregunta en internet, sin tu nombre ni datos del equipo; se apaga en Configuración → IA. Guardo aquí mismo nuestra conversación, y puedes borrarla o pedirme que no la recuerde. El micrófono solo escucha cuando me tocas o pulsas su botón, salvo que actives que te oiga al decir «oye " + Sol.Actual.Nombre + "». Debajo de cada respuesta de la IA puedes ver qué datos ha usado.").Con("Borrar la conversación", "hacer:olvida").Con("Personalizar", "pagina:12")),
-    A("hola", "Horizonte", "Saludar", 0, @"^(?:hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|hola que tal)(?: \w+)?$", "", (x, v) => Texto("Hola" + (Sol.Actual.Persona.Length > 0 ? ", " + Sol.Actual.Persona : "") + ". ¿En qué te ayudo?").Con("Revisar mi equipo", "hacer:revisar").Con("¿Qué sabes hacer?", "hacer:ayuda")),
-    A("gracias", "Horizonte", "Despedirse", 0, @"^(?:muchas )?gracias.*|^(?:adios|hasta luego|chao)$", "", (x, v) => "A ti. Aquí estoy."),
+    A("hola", "Horizon PC", "Saludar", 0, @"^(?:hola|buenas|buenos dias|buenas tardes|buenas noches|hey|que tal|hola que tal)(?: \w+)?$", "", (x, v) => Texto("Hola" + (Sol.Actual.Persona.Length > 0 ? ", " + Sol.Actual.Persona : "") + ". ¿En qué te ayudo?").Con("Revisar mi equipo", "hacer:revisar").Con("¿Qué sabes hacer?", "hacer:ayuda")),
+    A("gracias", "Horizon PC", "Despedirse", 0, @"^(?:muchas )?gracias.*|^(?:adios|hasta luego|chao)$", "", (x, v) => "A ti. Aquí estoy."),
 
     // ---------- lo que hay en la caja ----------
     A("semana", "Tu equipo", "Contar cómo ha ido la semana", 0, @"^(?:como ha ido|resumen de|resumeme|que tal)(?: la| mi)? semana$|^(?:informe|resumen) semanal$", "cómo ha ido el equipo esta semana|hazme un resumen de la semana|está el pc peor que la semana pasada", (x, v) => Semana.Contar(), true),
-    A("hecho", "Horizonte", "Ver lo que he cambiado", 0, @"^(?:que|dime que|ensename lo que) (?:has|he|se ha) (?:hecho|cambiado|tocado).*", "qué cambios has hecho|enséñame lo que has tocado", (x, v) => Semana.Hechos()),
+    A("hecho", "Horizon PC", "Ver lo que he cambiado", 0, @"^(?:que|dime que|ensename lo que) (?:has|he|se ha) (?:hecho|cambiado|tocado).*", "qué cambios has hecho|enséñame lo que has tocado", (x, v) => Semana.Hechos()),
     A("error", "Tu equipo", "Explicar un error de Windows", 0, @"^(?:.*\b)?(?<x>(?:error|codigo)(?: de)?(?: windows)?(?: numero)? (?:0x)?[0-9a-f]{1,8}|0x[0-9a-f]{8})(?:\b.*)?$|^(?:que (?:es|significa)|explicame)(?: el)?(?: error)? (?<x>[a-z]+_[a-z_]+)$", "", (x, v) => Semana.Error(x)),
     A("crecer", "Tu equipo", "Ver qué ha crecido en el disco", 0, @"^(?:que|cuanto) (?:ha crecido|se ha llenado)(?: en)?(?: el| mi)?(?: disco)?.*", "por qué tengo menos espacio que antes|qué ha llenado el disco esta semana|cada vez tengo menos espacio", (x, v) => Crecimiento.Contar(), true),
     A("camara", "Seguridad", "Ver quién usa la cámara y el micrófono", 0, @"^(?:quien|que programa|alguien)(?: me)?(?: esta)? (?:usa|usando|usan|ve|viendo|escucha|escuchando)(?: por)?(?: la| el| mi)? ?(?:camara|webcam|microfono)?.*$|^(?:esta|tengo)(?: la)? (?:camara|webcam)(?: encendida| activada).*", "alguien me está viendo por la cámara|qué programa usa el micrófono", (x, v) => { var u = Vigia.EnUso(); return Texto(u.Length == 0 ? "Ahora mismo nadie usa la cámara ni el micrófono." : u + ".").Con("Ver quién los ha usado", "util:permisos"); }),
@@ -279,8 +279,8 @@ static class Acciones {
         Caja.Reabrir("traductor", v); return "Aquí tienes el traductor."; }),
     A("windows-viejo", "Tu equipo", "Quitar la versión anterior de Windows", 0, @"^(?:.*)(?:windows\.?old|windows viejo|version anterior de windows|instalacion anterior)(?:.*)$", "", (x, v) => Semana.WindowsViejo()),
     A("ventiladores", "Tu equipo", "Cambiar los ventiladores", 0, @"^(?:.*)ventilador(?:es)?(?:.*)$", "hace mucho ruido el ordenador|suena como un avión", (x, v) => Texto("Los ventiladores los manda la placa base. Con Fan Control, que es gratuito, decides cuándo giran y cuánto. Antes mira qué está haciendo trabajar al equipo: suele ser eso.").Con("Ver qué gasta", "hacer:gasta").Con("Programas recomendados", "util:recomendados")),
-    A("primeros", "Horizonte", "Volver a los primeros pasos", 0, @"^(?:ver |ensename |abre )?(?:los |las )?(?:primeros pasos|tutorial|bienvenida)$|^(?:como empiezo|por donde empiezo)$", "enséñame a usar esto|soy nuevo", (x, v) => { Caja.Abrir("primeros", v); return "Vamos paso a paso."; }),
-    A("atajos", "Horizonte", "Ver los atajos de teclado", 0, @"^(?:que |ver |ensename |lista de |cuales son )?(?:los |mis )?(?:atajos|combinaciones)(?: de teclado| hay| tengo)*$", "qué teclas puedo usar", (x, v) => { VentanaChuleta.Alternar(v); return "Aquí los tienes."; }),
+    A("primeros", "Horizon PC", "Volver a los primeros pasos", 0, @"^(?:ver |ensename |abre )?(?:los |las )?(?:primeros pasos|tutorial|bienvenida)$|^(?:como empiezo|por donde empiezo)$", "enséñame a usar esto|soy nuevo", (x, v) => { Caja.Abrir("primeros", v); return "Vamos paso a paso."; }),
+    A("atajos", "Horizon PC", "Ver los atajos de teclado", 0, @"^(?:que |ver |ensename |lista de |cuales son )?(?:los |mis )?(?:atajos|combinaciones)(?: de teclado| hay| tengo)*$", "qué teclas puedo usar", (x, v) => { VentanaChuleta.Alternar(v); return "Aquí los tienes."; }),
     A("luz-calida", "Aspecto", "Poner la luz cálida", 1, "^" + Poner + @"(?: la)? luz (?:calida|nocturna|de noche)$", "me molesta la luz azul|la pantalla brilla mucho de noche", (x, v) => { if (!Luz.Poner(v.Pref.LuzFuerza)) return Texto("Esta pantalla no deja cambiar el color desde aquí.").Con("Luz nocturna de Windows", "ms-settings:nightlight"); v.Pref.LuzCalida = true; v.Pref.Guardar(); Automatico.Noche(v.Pref, DateTime.Now); return Texto("Luz cálida puesta de " + v.Pref.LuzDe + " a " + v.Pref.LuzA + ".").Con("Cambiar las horas", "pagina:15"); }),
     A("no-luz-calida", "Aspecto", "Quitar la luz cálida", 1, "^" + Quitar_ + @"(?: la)? luz (?:calida|nocturna|de noche)$", "", (x, v) => { v.Pref.LuzCalida = false; v.Pref.Guardar(); Luz.Poner(0); return "Colores normales."; }),
     A("raton-donde", "Día a día", "Encontrar el ratón", 0, @"^(?:donde esta|no (?:veo|encuentro)|encuentra)(?: el)? (?:raton|puntero|cursor)$", "he perdido el puntero", (x, v) => { VentanaRaton.Ver(); return "Ahí está."; }),
@@ -308,7 +308,7 @@ static class Acciones {
         Cerebro.Llevar("panel:" + (x == "wifi" ? "red" : x == "volumen" ? "sonido" : x), v); return "Aquí lo tienes."; }),
     A("wifi", "Día a día", "Ver la conexión", 0, @"^(?:estoy conectado|hay internet|tengo internet|como va (?:internet|la red|el wifi)).*", "no tengo internet|se ha caído la wifi|no me conecta|elegir red wifi|conéctame a internet", (x, v) => Texto(Red.Estado()).Con("Elegir red", "panel:red")),
     A("menu", "Día a día", "Abrir el menú", 0, @"^(?:abre|abreme)(?: el)? (?:menu|lanzador|inicio)$", "", (x, v) => { v.AlternarLanzador(); return "Aquí lo tienes."; }),
-    A("pagina", "Horizonte", "Abrir una sección", 0, @"^(?:abre|abreme|ve a|llevame a|ensename|ver)(?: la| el| los| las| tu| tus)?(?: seccion| pagina| ajustes)?(?: de(?:l| la)?)? ?(?<x>configuracion|ajustes|rendimiento|juegos|limpieza|personalizacion|seguridad|ia|opciones|recuperacion|islitas|dispositivos|asistente)$", "", (x, v) => {
+    A("pagina", "Horizon PC", "Abrir una sección", 0, @"^(?:abre|abreme|ve a|llevame a|ensename|ver)(?: la| el| los| las| tu| tus)?(?: seccion| pagina| ajustes)?(?: de(?:l| la)?)? ?(?<x>configuracion|ajustes|rendimiento|juegos|limpieza|personalizacion|seguridad|ia|opciones|recuperacion|islitas|dispositivos|asistente)$", "", (x, v) => {
         var n = x == "ajustes" ? Ventana.PaginaDeConfiguracion : x == "asistente" ? Ventana.PaginaDeSol : Array.FindIndex(Ventana.Secciones, s => Ayuda.Llano(s).StartsWith(x));
         Cerebro.Llevar("pagina:" + n, v); return "Aquí lo tienes."; }),
     A("config-windows", "Día a día", "Abrir la Configuración de Windows", 0, @"^(?:abre|abrir|abreme|ensename|ver|ir a|llevame a)(?: la| los)? (?:configuracion|ajustes) (?:de|del) windows$", "", (x, v) => { Lanzador.Uri("ms-settings:"); return "Abriendo la Configuración de Windows."; }),
@@ -333,7 +333,8 @@ static class Acciones {
 
   // ---------- entender ----------
   // Fuera saludos y cortesías: «oye Sol, ¿puedes abrir Word, por favor?» es «abrir Word».
-  public static string Directo(string texto) {
+  public static string Directo(string texto) { return Idioma.Orden(Pelado(texto)); }
+  public static string Pelado(string texto) {
     var t = (texto ?? "").Trim().Trim('¿', '?', '.', '!', '¡', ',', ' ');
     var nombre = Regex.Escape(Sol.Actual.Nombre);
     t = Regex.Replace(t, @"^(?:(?:oye|hola|ey|hey|eh)[ ,]+)?" + nombre + @"[ ,:]+", "", RegexOptions.IgnoreCase);
@@ -353,7 +354,7 @@ static class Acciones {
     return !m.Success ? null : m.Groups[1].Value + (m.Groups[2].Value == "arme" ? "ame" : "a");
   }
   public static Entendido Exacta(string texto) {
-    var t = Regex.Replace(Ayuda.Llano(Directo(texto)), @"\s+", " ");
+    var t = Regex.Replace(Regex.Replace(Ayuda.Llano(Directo(texto)), @"\s+", " "), @"\bhorizon(?: pc)?\b", "horizonte");
     foreach (var a in Todas.Where(a => a.Regla != null)) {
       var m = Regex.Match(t, a.Regla);
       if (m.Success && m.Length == t.Length) return new Entendido { Accion = a, Dato = m.Groups["x"].Value.Trim(), Parecido = 1 };
@@ -448,7 +449,7 @@ static class Acciones {
   }
   static Contestacion Inicio() {
     var l = Arranque.Listar().Where(p => p.Activo && p.Nombre != "Horizonte").Select(p => new { p, mb = p.Memoria() >> 20 }).OrderByDescending(x => x.mb).ToList();
-    if (l.Count == 0) return "Aparte de Horizonte, no se abre nada solo al encender.";
+    if (l.Count == 0) return "Aparte de Horizon PC, no se abre nada solo al encender.";
     var r = Texto("Al encender se abren solos:\n" + String.Join("\n", l.Select(x => "· " + x.p.Visible + (x.mb == 0 ? "" : " (ahora ocupa " + x.mb + " MB)"))) + "\nQuitar los que no uses es lo que más aligera el arranque. Los programas siguen instalados.");
     foreach (var x in l.Where(x => x.p.Nombre != "SecurityHealth").Take(4)) r.Con("Quitar " + x.p.Visible, "hacer:inicio-no|" + x.p.Nombre);
     return r.Con("Ver todos", "pagina:3");
@@ -456,7 +457,7 @@ static class Acciones {
   static Contestacion CambiarInicio(string x, bool si) {
     var p = Arranque.Listar().OrderBy(i => i.Nombre == x ? 0 : 1).FirstOrDefault(i => i.Nombre == x || Lanzador.Coincide(i.Visible, x));
     if (p == null) return Texto("No encuentro «" + x + "» entre lo que arranca solo.").Con("Ver la lista", "pagina:3");
-    if (p.Nombre == "Horizonte") return Texto("Ese soy yo: sin eso Horizonte no aparece al encender. Si quieres quitarlo del todo, usa «Desinstalar Horizonte».").Con("Abrir Horizonte", "pagina:9");
+    if (p.Nombre == "Horizonte") return Texto("Ese soy yo: sin eso Horizon PC no aparece al encender. Si quieres quitarlo del todo, usa «Desinstalar Horizon PC».").Con("Abrir Horizon PC", "pagina:9");
     Arranque.Poner(p, si);
     Consejero.Conocer(p.Nombre);
     return p.Visible + (si ? " se abrirá solo al encender." : " ya no se abrirá solo al encender. Sigue instalado.");
@@ -483,7 +484,7 @@ static class Acciones {
     return r;
   }
   static Contestacion QuePuedo() {
-    var r = Texto("Puedo hacer casi todo lo de Horizonte. Pídemelo con tus palabras:\n" + String.Join("\n", Todas.Where(a => a.Regla != null && a.Frases.Length > 0).GroupBy(a => a.Grupo)
+    var r = Texto("Puedo hacer casi todo lo de Horizon PC. Pídemelo con tus palabras:\n" + String.Join("\n", Todas.Where(a => a.Regla != null && a.Frases.Length > 0).GroupBy(a => a.Grupo)
       .Select(g => "· " + g.Key + ": " + String.Join(", ", g.Take(6).Select(a => Char.ToLower(a.Nombre[0]) + a.Nombre.Substring(1))) + ".")) +
       "\nTambién pongo alarmas, apunto notas, cambio el volumen y compruebo archivos: arrástralos hasta mí.");
     return r.Con("Revisar mi equipo", "hacer:revisar").Con("Personalizarme", "pagina:12");

@@ -23,10 +23,10 @@ static class Atajos {
 
   // Ctrl+Alt es también AltGr: se evitan las teclas que en español escriben algo con AltGr (la E y los números).
   public static readonly Atajo_[] Todos = {
-    A("chuleta", "Horizonte", "Ver esta lista de atajos", "Ctrl+Alt+K", v => VentanaChuleta.Alternar(v)),
-    A("isla", "Horizonte", "Abrir o cerrar la islita de arriba", "Ctrl+Alt+I", v => v.AlternarIsla()),
-    A("lateral", "Horizonte", "Abrir o cerrar el panel lateral", "Ctrl+Alt+L", v => v.AlternarLateral()),
-    A("utilidades", "Horizonte", "Ver todas las utilidades", "Ctrl+Alt+U", v => { v.Mostrar(); v.Ir(Ventana.PaginaDeUtilidades); }),
+    A("chuleta", "Horizon PC", "Ver esta lista de atajos", "Ctrl+Alt+K", v => VentanaChuleta.Alternar(v)),
+    A("isla", "Horizon PC", "Abrir o cerrar la islita de arriba", "Ctrl+Alt+I", v => v.AlternarIsla()),
+    A("lateral", "Horizon PC", "Abrir o cerrar el panel lateral", "Ctrl+Alt+L", v => v.AlternarLateral()),
+    A("utilidades", "Horizon PC", "Ver todas las utilidades", "Ctrl+Alt+U", v => { v.Mostrar(); v.Ir(Ventana.PaginaDeUtilidades); }),
     A("panel-juego", "Jugar", "Panel de juego: datos, sonido y grabar", "Ctrl+Alt+G", v => VentanaJugar.Alternar(v)),
     A("modo-juego", "Jugar", "Poner o quitar el modo juego", "Ctrl+Alt+J", v => v.AlternarJuego()),
     A("grabar", "Jugar", "Guardar los últimos 30 segundos", "Ctrl+Alt+D", v => Grabacion.Ultimos()),
@@ -53,8 +53,8 @@ static class Atajos {
   // Lo que funciona sin estar en la lista de arriba.
   public static List<string[]> Fijos(Ventana v) {
     var l = new List<string[]>();
-    if (v != null && v.Pref.TeclaWindows) { l.Add(new[] { "Windows", "Abrir el menú de Horizonte y buscar" }); l.Add(new[] { "Windows+I", "Configuración de Horizonte" }); }
-    if (v != null && v.Atajo != null) l.Add(new[] { v.Atajo, "Abrir el menú de Horizonte" });
+    if (v != null && v.Pref.TeclaWindows) { l.Add(new[] { "Windows", "Abrir el menú de Horizon PC y buscar" }); l.Add(new[] { "Windows+I", "Configuración de Horizon PC" }); }
+    if (v != null && v.Atajo != null) l.Add(new[] { v.Atajo, "Abrir el menú de Horizon PC" });
     if (Sol.Actual.Atajo != "Ninguno") l.Add(new[] { Sol.Actual.Atajo, "Escribir a " + Sol.Actual.Nombre });
     l.Add(new[] { "Mayús al arrastrar", "Colocar la ventana en una zona" });
     l.Add(new[] { "Barra espaciadora", "Ver un archivo sin abrirlo, en el Explorador" });
@@ -132,7 +132,7 @@ class VentanaChuleta : Window {
     return f;
   }
   public VentanaChuleta(Ventana v) {
-    Title = "Atajos de Horizonte";
+    Title = "Atajos de Horizon PC";
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true;
     AllowsTransparency = true; Background = Brushes.Transparent;
     var area = SystemParameters.WorkArea;
@@ -148,7 +148,7 @@ class VentanaChuleta : Window {
       Ui.Rotulo(en, nombre);
       foreach (var f in filas) {
         var d = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-        var t = Tecla(f[0]);
+        var t = Tecla(Estilo.T(f[0]));
         DockPanel.SetDock(t, Dock.Left);
         t.MinWidth = 150;
         d.Children.Add(t);
@@ -196,7 +196,7 @@ partial class Ventana {
         var b = new Button { MinWidth = 190, Margin = new Thickness(0) };
         Action pintar = () => {
           var s = Atajos.De(Pref, a.Id);
-          b.Content = s.Length == 0 ? "Sin atajo" : s + (Atajos.Ocupados.Contains(a.Id) ? " (ocupado)" : "");
+          b.Content = s.Length == 0 ? "Sin atajo" : Estilo.T(s) + (Atajos.Ocupados.Contains(a.Id) ? " (ocupado)" : "");
           b.ToolTip = Atajos.Ocupados.Contains(a.Id) ? "Lo está usando otro programa. Elige otro." : null;
           AutomationProperties.SetName(b, a.Nombre + ": " + b.Content);
         };

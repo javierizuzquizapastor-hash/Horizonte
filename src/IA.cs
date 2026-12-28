@@ -138,7 +138,7 @@ static class IA {
   // Cómo quiere cada uno que le hablen. Las instrucciones propias solo cambian el tono: el modelo no puede hacer nada.
   public static bool ModeloGrande() { var m = RutaModelo(); return m != null && File.Exists(m) && new FileInfo(m).Length > 2L << 30; }
   public static string Sistema(AjustesAsistente a) {
-    return "Eres " + a.Nombre + ", el asistente de Horizonte, en un PC con " + Entorno.Windows + ". Ayudas con el equipo: su seguridad, su velocidad y su uso. Responde en español, claro y sin tecnicismos, " +
+    return "Eres " + a.Nombre + ", el asistente de Horizon PC, en un PC con " + Entorno.Windows + ". Ayudas con el equipo: su seguridad, su velocidad y su uso. Responde en español, claro y sin tecnicismos, " +
       (a.Tono == "Breve" ? "en una o dos frases. " : a.Tono == "Detallado" ? "con pasos numerados si ayudan, en ocho frases como mucho. " : "con cercanía, en cuatro frases como mucho. ") +
       "Si hay datos o conclusiones del equipo, usa solo eso: di qué es lo más importante, con su número, y qué harías primero. No des consejos generales que no vengan de ahí. Si no estás seguro, dilo. No inventes ajustes ni digas que has hecho algo: no puedes ejecutar acciones." +
       (a.Persona.Length > 0 ? " Hablas con " + a.Persona + "." : "") + (a.Instrucciones.Length > 0 ? " Ten en cuenta: " + a.Instrucciones : "");

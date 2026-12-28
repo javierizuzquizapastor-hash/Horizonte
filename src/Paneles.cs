@@ -30,7 +30,7 @@ static class Ui {
     Registro.Anotar(ex.ToString());
     if (avisando) return;
     avisando = true;
-    try { MessageBox.Show(ex.Message, "Horizonte"); } finally { avisando = false; }
+    try { MessageBox.Show(ex.Message, "Horizon PC"); } finally { avisando = false; }
   }
   // Lo que falla solo (temporizadores) puede repetirse cada segundo: el mismo fallo se cuenta una vez por minuto.
   static string ultimo;
@@ -205,7 +205,7 @@ static class Red {
       "<MSM><security>" + seguridad + "</security></MSM></WLANProfile>";
   }
   static string Comillas(string nombre) {
-    if (nombre.Contains("\"")) throw new InvalidOperationException("Esa red tiene un nombre que Horizonte no puede usar.");
+    if (nombre.Contains("\"")) throw new InvalidOperationException("Esa red tiene un nombre que Horizon PC no puede usar.");
     return "name=\"" + nombre + "\"";
   }
   public static void Conectar(Wifi w, string clave) {
@@ -434,7 +434,7 @@ static class ListaDeAvisos {
 // Sale cuando toca una alarma o un temporizador.
 class VentanaAviso : Window {
   public VentanaAviso(string texto) {
-    Title = "Aviso de Horizonte"; ShowInTaskbar = false;
+    Title = "Aviso de Horizon PC"; ShowInTaskbar = false;
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; Topmost = true; ShowActivated = false;
     Width = 320; SizeToContent = SizeToContent.Height; AllowsTransparency = true; Background = Brushes.Transparent;
     // Arriba y en el centro: abajo la tapaba el bocadillo de la mascota. Si suenan varias, una debajo de otra.

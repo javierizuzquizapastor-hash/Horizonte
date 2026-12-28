@@ -283,7 +283,7 @@ static class Personalizacion {
     File.WriteAllText(fichero, new JavaScriptSerializer().Serialize(d));
   }
   public static int Importar(string fichero) {
-    if (new FileInfo(fichero).Length > 65536) throw new InvalidDataException("No es un perfil de Horizonte.");
+    if (new FileInfo(fichero).Length > 65536) throw new InvalidDataException("No es un perfil de Horizon PC.");
     var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(fichero));
     var elegidos = new List<Tuple<Opcion, int>>();
     foreach (var o in Opciones) {
@@ -292,7 +292,7 @@ static class Personalizacion {
       if (!(v is int) || (int)v < 0 || (int)v >= o.Valores.Length) throw new InvalidDataException("Valor no válido en " + o.Id);
       elegidos.Add(Tuple.Create(o, (int)v));
     }
-    if (elegidos.Count == 0) throw new InvalidDataException("No es un perfil de Horizonte.");
+    if (elegidos.Count == 0) throw new InvalidDataException("No es un perfil de Horizon PC.");
     foreach (var e in elegidos) Elegir(e.Item1, e.Item2);
     object fondo;
     if (d.TryGetValue("fondo", out fondo) && Entorno.EsLocal(Convert.ToString(fondo)) && File.Exists(Convert.ToString(fondo))) PonerFondo(Convert.ToString(fondo));

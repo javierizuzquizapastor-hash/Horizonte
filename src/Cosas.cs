@@ -286,7 +286,7 @@ static class Medidas {
   }
   public static string Numero(double d) { return (Math.Abs(d) >= 1e12 || d != 0 && Math.Abs(d) < 1e-4 ? d.ToString("0.###e+0", CultureInfo.GetCultureInfo("es-ES")) : Math.Round(d, Math.Abs(d) >= 100 ? 2 : 4).ToString("#,0.####", CultureInfo.GetCultureInfo("es-ES"))); }
   // «1.500» es mil quinientos: un punto cada tres cifras separa los miles. «0.500» no.
-  public static string SinMiles(string s) { return Regex.Replace(s, @"(?<![\d.,])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])", m => m.Value.Replace(".", "")); }
+  public static string SinMiles(string s) { return Idioma.Ingles ? Regex.Replace(s, @"(?<=\d),(?=\d{3}(?!\d))", "") : Regex.Replace(s, @"(?<![\d.,])[1-9]\d{0,2}(?:\.\d{3})+(?![\d.])", m => m.Value.Replace(".", "")); }
   public static bool Leer(string s, out double v) { return double.TryParse(SinMiles(s.Trim()).Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out v); }
   // «5 millas a km», «cuánto son 30 grados en fahrenheit». null si no es una conversión.
   public static string Entender(string texto) {

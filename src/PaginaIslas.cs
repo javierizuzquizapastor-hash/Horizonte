@@ -25,7 +25,7 @@ partial class Ventana {
 
   void PaginaIslas() {
     Titulo("Barra de abajo");
-    if (Pref.Instalado) Marca(pagina, "Barra de Horizonte en lugar de la barra de Windows", Pref.BarraPropia, si => { Pref.PonerBarra(si); Pref.Guardar(); Escritorio(); });
+    if (Pref.Instalado) Marca(pagina, "Barra de Horizon PC en lugar de la barra de Windows", Pref.BarraPropia, si => { Pref.PonerBarra(si); Pref.Guardar(); Escritorio(); });
     var alineacion = Personalizacion.Opciones.First(o => o.Id == "barra");
     Texto("Dónde van los iconos:");
     Elegir("alineacion", alineacion.Valores, alineacion.Actual(), n => { Personalizacion.Elegir(alineacion, n); Refrescar(); });

@@ -213,7 +213,7 @@ static class Diagnostico {
 
   // De qué va una pregunta sobre este equipo: la acción que la contesta midiendo. null si no va de él.
   public static string Tema(string pregunta) {
-    var t = Ayuda.Llano(pregunta);
+    var t = Ayuda.Llano(Idioma.DeQue(pregunta));
     Func<string, bool> va = r => Regex.IsMatch(t, r);
     if (va(@"\b(?:consum\w*|gasta\w*)\b.*\b(?:memoria|ram|cpu|procesador|recursos)\b") && !va(@"^\W*(?:que es|que son|que significa|como funciona)\b")) return "gasta";
     if (!va(@"\b(mi|mis|me|tengo|aqui|equipo|pc|ordenador|portatil|el disco)\b") || va(@"^\W*(?:que es|que son|que significa|como funciona)\b")) return null;
@@ -227,7 +227,7 @@ static class Diagnostico {
 
   // ---------- los datos para la IA: solo los del tema de la pregunta ----------
   public static string ParaIA(string pregunta) {
-    var t = Ayuda.Llano(pregunta);
+    var t = Ayuda.Llano(Idioma.DeQue(pregunta));
     Func<string, bool> va = r => Regex.IsMatch(t, r);
     bool grande = IA.ModeloGrande();
     // «¿Qué es Windows?» no va de este equipo, y a un modelo pequeño los datos de más lo despistan.

@@ -80,7 +80,7 @@ static class Partidas {
   public static void Vista(Panel en, Ventana v) {
     Ui.Rotulo(en, "Horas jugadas");
     var l = Todas();
-    if (l.Count == 0) { Ui.Texto(en, "Aún no hay partidas. Horizonte cuenta las de los juegos que estén en tu lista."); return; }
+    if (l.Count == 0) { Ui.Texto(en, "Aún no hay partidas. Horizon PC cuenta las de los juegos que estén en tu lista."); return; }
     var semana = l.Where(u => u.Inicio > DateTime.UtcNow.AddDays(-7)).Sum(u => u.Minutos);
     Ui.Texto(en, "Esta semana: " + Tiempo(semana) + ". En total: " + Tiempo(l.Sum(u => u.Minutos)) + ".");
     double tope = l.GroupBy(u => u.Juego).Max(g => g.Sum(u => u.Minutos));
@@ -250,7 +250,7 @@ class VentanaSofa : Window {
   }
   public static void Abrir(Ventana v) { var w = new VentanaSofa(v); w.Show(); w.Activate(); }
   public VentanaSofa(Ventana v) {
-    Title = "Horizonte en grande";
+    Title = "Horizon PC en grande";
     WindowStyle = WindowStyle.None; WindowState = WindowState.Maximized; ShowInTaskbar = true;
     SetResourceReference(BackgroundProperty, "Fondo"); SetResourceReference(ForegroundProperty, "Tinta");
     FontFamily = new FontFamily(Estilo.Letra); FontSize = 18;

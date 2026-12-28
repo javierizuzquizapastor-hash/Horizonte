@@ -21,6 +21,7 @@ static class Ordenes {
 
   // ¿Es de las que se cumplen aquí? Sin hacer nada: para partir frases y comprobar rutinas.
   public static bool Rapida(string texto) {
+    texto = Idioma.Orden(texto);
     var t = Limpio(texto);
     return Regex.IsMatch(t, @"^(?:sube|subir|baja|bajar|pon|más|mas|menos)?(?: el| la)? ?(?:volumen|brillo)(?: (?:al?|en) \d{1,3} ?(?:%|por ciento)?| a tope| al m[aá]ximo| al m[ií]nimo)?$|^(?:silencia|mute|quita el sonido|(?:activa|pon|devuelve) el sonido)$") ||
       Regex.IsMatch(t, @"^(?:apunta|anota) .+|^(?:siguiente|anterior|pausa)(?: canci[oó]n)?$|^(?:pausa|para|reanuda|reproduce)(?: la)? (?:m[uú]sica|canci[oó]n|v[ií]deo)$") || Utiles.Entender(t, DateTime.Now) != null || Medidas.Entender(texto) != null;
@@ -28,7 +29,7 @@ static class Ordenes {
 
   static DateTime espera;   // cuándo se ha preguntado «¿para cuándo?»
   // Hace lo pedido y dice qué ha hecho; null si no es una orden conocida.
-  public static string Cumplir(string texto, Ventana v) {
+  public static string Cumplir(string texto, Ventana v, string dicho = null) {
     var t = Limpio(texto);
     if (t.Length == 0) return null;
     var nota = Regex.Match(texto.Trim(), @"^(?:apunta|anota|nota:?)\s+(.+)$", RegexOptions.IgnoreCase);
@@ -40,7 +41,7 @@ static class Ordenes {
       return "¿Para cuándo? Dime por ejemplo «10 minutos» o «a las 7:30».";
     }
     if (cuando != null) {
-      Utiles.Poner(cuando.Value, texto.Trim());
+      Utiles.Poner(cuando.Value, (dicho ?? texto).Trim());
       return "Hecho: sonará " + (cuando.Value - DateTime.Now < TimeSpan.FromHours(1) ?
         "en " + Math.Max(1, (int)Math.Round((cuando.Value - DateTime.Now).TotalMinutes)) + " min." : "a las " + cuando.Value.ToString("HH:mm") + ".");
     }

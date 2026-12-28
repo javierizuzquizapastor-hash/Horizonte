@@ -32,8 +32,7 @@ partial class Ventana : Window {
 
   public Ventana(Preferencias pref) {
     Pref = pref;
-    Estilo.Ingles = pref.Idioma == "en";
-    Title = "Horizonte";
+    Title = "Horizon PC";
     Width = 940; Height = 660; MinWidth = 660; MinHeight = 440;
     WindowStartupLocation = WindowStartupLocation.CenterScreen;
     FontFamily = new System.Windows.Media.FontFamily(Estilo.Letra);
@@ -119,7 +118,7 @@ partial class Ventana : Window {
     botonesMenu.Clear();
     var marca = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 0, 0, 16) };
     marca.Children.Add(Estilo.Logo(26));
-    marca.Children.Add(new TextBlock { Text = "Horizonte", FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+    marca.Children.Add(new TextBlock { Text = "Horizon PC", FontSize = 17, FontWeight = FontWeights.SemiBold, Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
     lateral.Children.Add(marca);
     PonerBuscador();
 
@@ -143,7 +142,7 @@ partial class Ventana : Window {
     if (!Pref.Basica) foreach (var n in new[] { PaginaDeSistema, PaginaDeIslas, 0, 1, 2, 3, 4, 5, 6, 7, 8 }) seccion(avanzado, n);
     lateral.Children.Add(avanzado);
     if (Pref.Sencillo || Pref.Basica) { mas.Visibility = Visibility.Collapsed; avanzado.Visibility = Visibility.Collapsed; }
-    var quitar = Entrada(lateral, "\uE74D", Pref.Sencillo ? "Desinstalar" : "Desinstalar Horizonte", -1);
+    var quitar = Entrada(lateral, "\uE74D", Pref.Sencillo ? "Desinstalar" : "Desinstalar Horizon PC", -1);
     quitar.Margin = new Thickness(0, 18, 8, 0);
     quitar.Click += (s, e) => Intentar(Quitar);
   }
@@ -274,7 +273,7 @@ partial class Ventana : Window {
     }
   }
   static bool Confirmar(string texto) {
-    return MessageBox.Show(texto, "Horizonte", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+    return MessageBox.Show(texto, "Horizon PC", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
   }
 
   // ---------- temporizador: monitor y detección de juegos ----------

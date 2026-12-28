@@ -157,7 +157,7 @@ class Notita : Window {
     ultima.Show();
   }
   Notita(string texto) {
-    Title = "Aviso corto de Horizonte";
+    Title = "Aviso corto de Horizon PC";
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; ShowActivated = false;
     AllowsTransparency = true; Background = Brushes.Transparent; SizeToContent = SizeToContent.WidthAndHeight; MaxWidth = 460;
     FontFamily = new FontFamily(Estilo.Letra); FontSize = 14; IsHitTestVisible = false;

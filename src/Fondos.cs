@@ -141,7 +141,7 @@ partial class Ventana {
       FondoDoble.Elegir(Pref, true, cual(true)); FondoDoble.Elegir(Pref, false, cual(false));
       Ir(Actual); Decir(T("Listo."));
     });
-    juego("Los de Horizonte", FondoDoble.DeHorizonte);
+    juego("Los de Horizon PC", FondoDoble.DeHorizonte);
     if (File.Exists(FondoDoble.DeWindows(true)) && File.Exists(FondoDoble.DeWindows(false))) juego("Los de Windows", FondoDoble.DeWindows);
     Marca(pagina, "Cambiar el fondo al pasar de claro a oscuro", Pref.FondoConModo, si => { Pref.FondoConModo = si; Pref.FondoPuesto = ""; Pref.Guardar(); if (si) FondoDoble.Mirar(Pref); });
   }

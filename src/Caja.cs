@@ -224,7 +224,7 @@ static partial class Piezas {
   }
   public static ComboBox Lista(Panel en, string nombre, IEnumerable<string> cosas, int elegida, Action<int> alElegir) {
     var c = new ComboBox { HorizontalAlignment = HorizontalAlignment.Stretch };
-    foreach (var x in cosas) c.Items.Add(x);
+    foreach (var x in cosas) c.Items.Add(Estilo.T(x));
     c.SelectedIndex = elegida;
     c.SelectionChanged += (s, e) => Ui.Intentar(() => alElegir(c.SelectedIndex));
     AutomationProperties.SetName(c, nombre);
@@ -254,7 +254,7 @@ static partial class Piezas {
     return d;
   }
   public static Tuple<string, string, Action> Acc(string glifo, string nombre, Action a) { return Tuple.Create(glifo, nombre, a); }
-  public static bool Seguro(string pregunta) { return MessageBox.Show(pregunta, "Horizonte", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes; }
+  public static bool Seguro(string pregunta) { return MessageBox.Show(pregunta, "Horizon PC", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes; }
   public static string Carpeta(string de = null) {
     using (var d = new System.Windows.Forms.FolderBrowserDialog { SelectedPath = de ?? "" }) return d.ShowDialog() == System.Windows.Forms.DialogResult.OK ? d.SelectedPath : null;
   }

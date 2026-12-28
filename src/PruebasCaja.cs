@@ -140,11 +140,11 @@ static partial class Pruebas {
     var docx = Textos.DeArchivo(Path.Combine(d, "b.docx"));
     Comprobar(docx.Contains("Primera línea") && docx.Contains("Segunda"), "Lee un documento de Word");
     using (var mapa = new System.Drawing.Bitmap(700, 120)) {
-      using (var g = System.Drawing.Graphics.FromImage(mapa)) { g.Clear(System.Drawing.Color.White); g.DrawString("Horizonte lee imágenes 2026", new System.Drawing.Font("Segoe UI", 30), System.Drawing.Brushes.Black, 10, 25); }
+      using (var g = System.Drawing.Graphics.FromImage(mapa)) { g.Clear(System.Drawing.Color.White); g.DrawString("Horizon PC lee imágenes 2026", new System.Drawing.Font("Segoe UI", 30), System.Drawing.Brushes.Black, 10, 25); }
       mapa.Save(Path.Combine(d, "c.png"), System.Drawing.Imaging.ImageFormat.Png);
     }
     var leido = Textos.DeArchivo(Path.Combine(d, "c.png"));
-    Comprobar(leido.Contains("Horizonte") && leido.Contains("2026"), "Lee el texto de una imagen: " + leido);
+    Comprobar(leido.Contains("Horizon") && leido.Contains("2026"), "Lee el texto de una imagen: " + leido);
 
     // ---------- archivos ----------
     d = Falsa("caja-archivos");

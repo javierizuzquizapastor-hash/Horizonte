@@ -7,11 +7,11 @@ using System.Reflection;
 using System.Threading;
 using System.Windows;
 
-[assembly: AssemblyTitle("Horizonte")]
-[assembly: AssemblyProduct("Horizonte")]
+[assembly: AssemblyTitle("Horizon PC")]
+[assembly: AssemblyProduct("Horizon PC")]
 [assembly: AssemblyDescription("Windows, más limpio y más fácil")]
-[assembly: AssemblyVersion("1.0.12.0")]
-[assembly: AssemblyFileVersion("1.0.12.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 static class Programa {
   public static double ArranqueMs;
@@ -49,6 +49,12 @@ static class Programa {
     if (!File.Exists(exe) || String.Equals(yo.MainModule.FileName, exe, StringComparison.OrdinalIgnoreCase)) return;
     Environment.SetEnvironmentVariable("HORIZONTE_PAQUETE", null);   // lo descomprimido se borra ahora
     Process.Start(exe, "--relevo " + yo.Id);
+    Application.Current.Shutdown();
+  }
+
+  // Con otro idioma hay que volver a crear todo: se abre otra copia, que espera a que termine esta.
+  public static void Reiniciar(string modo = "") {
+    Process.Start(Process.GetCurrentProcess().MainModule.FileName, "--relevo " + Process.GetCurrentProcess().Id + " " + modo);
     Application.Current.Shutdown();
   }
 
@@ -94,11 +100,11 @@ static class Programa {
         e.Handled = true;
       };
       if (modo == "--desinstalar") {
-        if (MessageBox.Show("Se restaurarán los valores originales y se quitará Horizonte.", "Horizonte", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
+        if (MessageBox.Show("Se restaurarán los valores originales y se quitará Horizon PC.", "Horizon PC", MessageBoxButton.OKCancel) == MessageBoxResult.OK)
         {
           Cerrar();
           Instalador.Desinstalar();
-          MessageBox.Show("Horizonte se ha quitado. Windows queda como estaba antes.", "Horizonte");
+          MessageBox.Show("Horizon PC se ha quitado. Windows queda como estaba antes.", "Horizon PC");
         }
         return 0;
       }
@@ -116,7 +122,9 @@ static class Programa {
         if (Gaming.Activo)
           try { Gaming.Desactivar(); } catch (Exception ex) { Registro.Anotar(ex.Message); }
         // Doble clic sin instalar: directo al instalador.
-        if (modo == "--instalar" || (modo == "" && !pref.Instalado)) { new Asistente(pref).ShowDialog(); return 0; }
+        if (modo == "--instalar" || modo == "--asistente" || (modo == "" && !pref.Instalado)) new Asistente(pref, true).ShowDialog();
+        else {
+        Instalador.Renombrar();
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var v = new Ventana(pref);
         v.ContentRendered += (s, e) => {
@@ -127,13 +135,16 @@ static class Programa {
         v.Residir();
         if (!fondo) v.Show();
         else v.Dispatcher.BeginInvoke((Action)(() => Registro.Anotar("Arranque sin ventana en " + reloj.ElapsedMilliseconds + " ms")), System.Windows.Threading.DispatcherPriority.Loaded);   // ya pintado
-        if (fondo && args[0] == "--relevo") v.Dispatcher.BeginInvoke((Action)(() => Notita.Decir("Horizonte está actualizado: versión " + Entorno.Version + ".")), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        if (fondo && args[0] == "--relevo") v.Dispatcher.BeginInvoke((Action)(() => Notita.Decir("Horizon PC está actualizado: versión " + Entorno.Version + ".")), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         app.Run();
+        }
       }
+      // En el otro idioma. Se espera a que acabe: el instalador borra lo descomprimido cuando termina esta copia.
+      if (Asistente.OtroIdioma) using (var p = Process.Start(Process.GetCurrentProcess().MainModule.FileName, "--asistente")) p.WaitForExit();
       return 0;
     } catch (Exception ex) {
       Registro.Anotar(ex.ToString());
-      if (modo == "" || modo == "--instalar" || modo == "--desinstalar") MessageBox.Show(ex.Message, "Horizonte");
+      if (modo == "" || modo == "--instalar" || modo == "--asistente" || modo == "--desinstalar") MessageBox.Show(ex.Message, "Horizon PC");
       return 1;
     }
   }

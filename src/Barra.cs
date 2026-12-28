@@ -345,7 +345,7 @@ class VentanaBarra : Window {
     v = ventana;
     Sitio = sitio;
     bool principal = sitio == null || sitio.Principal;
-    Title = principal ? "Barra de Horizonte" : "Barra de Horizonte en otra pantalla";
+    Title = principal ? "Barra de Horizon PC" : "Barra de Horizon PC en otra pantalla";
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true; ShowActivated = false;
     Colocar();
     FontFamily = new FontFamily(Estilo.Letra); UseLayoutRounding = true;
@@ -365,7 +365,7 @@ class VentanaBarra : Window {
     entrada("Administrador de tareas", () => Lanzador.Uri(Entorno.Sistema("taskmgr.exe")));
     entrada("Personalizar la barra", () => { v.Mostrar(); v.Ir(Ventana.PaginaDeIslas); });
     entrada("Usar la barra de Windows", () => { v.Pref.PonerBarra(false); v.Pref.Guardar(); v.Escritorio(); });
-    entrada("Cerrar Horizonte por ahora", Application.Current.Shutdown);
+    entrada("Cerrar Horizon PC por ahora", Application.Current.Shutdown);
     ContextMenu = menu;
 
     centro = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };

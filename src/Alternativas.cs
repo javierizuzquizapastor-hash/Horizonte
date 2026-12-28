@@ -32,7 +32,7 @@ static class Alternativas {
     L("icue|razer.*|armourycrate.*|armoury crate|lghub.*|luces", "OpenRGB", "OpenRGB.OpenRGB", "Maneja las luces de casi todas las marcas con un solo programa.", "Comprueba antes que tu modelo esté en su lista."),
     L("searchhost|buscador", "Everything", "voidtools.Everything", "Encuentra archivos por su nombre al instante."),
     L("avast.*|avg.*|mcafee.*|norton.*", "El antivirus de Windows", null, "Ya viene puesto y se activa solo al quitar el otro."),
-    L("ccleaner.*", "Horizonte", null, "La limpieza ya la hago yo. Dime «libera espacio»."),
+    L("ccleaner.*", "Horizon PC", null, "La limpieza ya la hago yo. Dime «libera espacio»."),
     L("epicgameslauncher|epic.*", "Cerrarlo al jugar", null, "Muchos juegos siguen funcionando con la tienda cerrada. Dime «cierra Epic al jugar»."),
     L("steam.*", "El modo de bajo rendimiento de Steam", null, "Está en sus parámetros, en Biblioteca. Quita animaciones y gasta menos."),
   };

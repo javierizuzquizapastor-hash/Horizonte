@@ -1,6 +1,6 @@
 # Estar en winget
 
-`Horizonte.yaml` es la plantilla para que cualquiera pueda instalar Horizonte con `winget install`. Antes hace falta:
+`Horizonte.yaml` es la plantilla para que cualquiera pueda instalar Horizon PC con `winget install`. Antes hace falta:
 
 1. Haber publicado la versión en GitHub.
 2. Cambiar `USUARIO` y la huella (está en `publicar\descargas\SHA256.txt`, en mayúsculas).

@@ -186,7 +186,7 @@ class VentanaCharla : Window {
   public readonly Charla Charla;
   readonly Border fondo;
   public VentanaCharla(Ventana v) {
-    Title = Sol.Actual.Nombre + ", asistente de Horizonte";
+    Title = Sol.Actual.Nombre + ", asistente de Horizon PC";
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; ShowInTaskbar = false; Topmost = true;
     AllowsTransparency = true; Background = Brushes.Transparent;
     Width = 400; Height = Math.Min(560, SystemParameters.WorkArea.Height - 40);

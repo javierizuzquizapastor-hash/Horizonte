@@ -108,7 +108,7 @@ static class Zona {
 
 // Si la pantalla se queda en negro, no hay que hacer nada: vuelve sola.
 class VentanaConfirmarPantalla : Dialogo {
-  public VentanaConfirmarPantalla() : base("Horizonte", 420, 190) {
+  public VentanaConfirmarPantalla() : base("Horizon PC", 420, 190) {
     int quedan = 15;
     var aviso = new TextBlock { TextWrapping = TextWrapping.Wrap };
     Action pintar = () => aviso.Text = "¿Se ve bien la pantalla? Si no contestas, se vuelve a la de antes en " + quedan + " s.";

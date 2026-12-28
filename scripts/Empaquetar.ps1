@@ -37,7 +37,7 @@ function New-Instalador($nombre, $lista) {
   "$nombre  $([math]::Round($tam / 1MB)) MB"
 }
 if (-not (Test-Path "$IA\$Modelo")) { throw "No encuentro el modelo $Modelo en $IA." }
-$hechos = @("Horizonte-$version.exe")
+$hechos = @("Horizon-PC-$version.exe")
 New-Instalador $hechos[0] ($archivos + , @("$IA\$Modelo", $Modelo))
 $hechos | ForEach-Object { "$((Get-FileHash "$sal\$_" -Algorithm SHA256).Hash.ToLower())  $_" } | Set-Content "$sal\SHA256.txt" -Encoding ascii
 Get-Content "$sal\SHA256.txt"
@@ -60,9 +60,9 @@ $cod = "$raiz\publicar\codigo"
 if (Test-Path $cod) { Remove-Item $cod -Recurse -Force }
 New-Item -ItemType Directory -Force "$cod\docs", "$cod\scripts" | Out-Null
 foreach ($d in 'src', 'lib', 'instalador') { Copy-Item "$raiz\$d" $cod -Recurse }
-foreach ($f in 'LICENSE', 'README.md', 'TERCEROS.md') { Copy-Item "$raiz\$f" $cod }
+foreach ($f in 'LICENSE', 'README.md', 'README.es.md', 'TERCEROS.md') { Copy-Item "$raiz\$f" $cod }
 foreach ($f in 'Compilar', 'Empaquetar', 'Test-Beta', 'Crear-Icono', 'Medir') { Copy-Item "$raiz\scripts\$f.ps1" "$cod\scripts" }
-Copy-Item "$raiz\docs\img", "$raiz\docs\index.html" "$cod\docs" -Recurse
+Copy-Item "$raiz\docs\img", "$raiz\docs\index.html", "$raiz\docs\index.es.html" "$cod\docs" -Recurse
 Copy-Item "$raiz\.github" $cod -Recurse
 Copy-Item "$raiz\docs\NOTAS-$version.md" "$raiz\publicar\NOTAS.md" -Force
 Set-Content "$cod\.gitignore" "bin/`r`npublicar/`r`nlogs/`r`ninformes/" -Encoding ascii

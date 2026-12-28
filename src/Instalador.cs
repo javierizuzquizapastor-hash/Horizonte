@@ -8,7 +8,7 @@ using System.Net;
 using Microsoft.Win32;
 
 sealed class Opciones {
-  public string Idioma = "es", Tema = "Sistema", Modelo;   // Modelo null = sin IA
+  public string Idioma = global::Idioma.Codigo, Tema = "Sistema", Modelo;   // Modelo null = sin IA
   public int Nivel, Plan;
   public int ModoIA = 2;
   public bool Punto, ProgramasJuego, Basica;
@@ -19,7 +19,16 @@ static class Instalador {
   public static string Destino {
     get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Horizonte"); }
   }
-  static string Acceso { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Horizonte.lnk"); } }
+  static string Acceso { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Horizon PC.lnk"); } }
+  static string AccesoAntes { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Horizonte.lnk"); } }
+  // Hasta la 1.0.12 se llamaba Horizonte. Lo de dentro (carpetas, registro, el .exe) sigue igual: así no se pierde ningún ajuste.
+  public static void Renombrar() {
+    if (!File.Exists(AccesoAntes)) return;
+    try {
+      if (File.Exists(Acceso)) File.Delete(AccesoAntes); else File.Move(AccesoAntes, Acceso);
+      using (var k = Registry.CurrentUser.OpenSubKey(Clave, true)) if (k != null) k.SetValue("DisplayName", "Horizon PC");
+    } catch (IOException ex) { Registro.Anotar(ex.Message); } catch (UnauthorizedAccessException ex) { Registro.Anotar(ex.Message); }
+  }
 
   public static string Requisitos() {
     if (Entorno.Compilacion < 19041) return "Hace falta Windows 11, o Windows 10 al día (versión 2004 o posterior).";
@@ -93,10 +102,10 @@ static class Instalador {
     var aqui = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName);
     foreach (var f in Bibliotecas.Where(f => File.Exists(Path.Combine(aqui, f)))) Copiar(Path.Combine(aqui, f), Path.Combine(Destino, f));
     Atajo(exe);
-    Nucleo.Aplicar("sistema", "Arrancar Horizonte al iniciar sesión", new[] {
+    Nucleo.Aplicar("sistema", "Arrancar Horizon PC al iniciar sesión", new[] {
       Cambio.Texto(@"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "Horizonte", "\"" + exe + "\" --fondo") }.Concat(Arranque.SinEspera()));
     using (var k = Registry.CurrentUser.CreateSubKey(Clave)) {
-      k.SetValue("DisplayName", "Horizonte");
+      k.SetValue("DisplayName", "Horizon PC");
       k.SetValue("DisplayVersion", Entorno.Version);
       k.SetValue("DisplayIcon", exe);
       k.SetValue("InstallLocation", Destino);
@@ -133,7 +142,7 @@ static class Instalador {
     if (o.ProgramasJuego)
       try { Herramientas.InstalarFaltan(); }
       catch (Exception ex) { avisos.Add("No se pudo instalar los programas de juego: " + ex.Message); }
-    avisos.Insert(0, "Horizonte instalado en " + Destino + ".");
+    avisos.Insert(0, "Horizon PC instalado en " + Destino + ".");
     Registro.Anotar(String.Join(" ", avisos));
     return String.Join("\n", avisos);
   }
@@ -143,6 +152,7 @@ static class Instalador {
     a.TargetPath = exe;
     a.WorkingDirectory = Path.GetDirectoryName(exe);
     a.Save();
+    File.Delete(AccesoAntes);
   }
   public static void PuntoRestauracion() {
     Proc.PowerShell("Checkpoint-Computer -Description 'Horizonte' -RestorePointType MODIFY_SETTINGS -WarningAction Stop");
@@ -157,6 +167,7 @@ static class Instalador {
       if (k != null && Convert.ToString(k.GetValue("Horizonte")).Contains(Destino)) k.DeleteValue("Horizonte");
     IA.Cancelar();
     File.Delete(Acceso);
+    File.Delete(AccesoAntes);
     Registry.CurrentUser.DeleteSubKeyTree(Clave, false);
     foreach (var c in new[] { IA.Carpeta, Entorno.Ruta("paquete"), Entorno.Ruta("actualizar"), Path.Combine(Destino, "anterior") }) if (Directory.Exists(c)) Directory.Delete(c, true);
     // Las sesiones de la islita lateral (TikTok, Spotify…) también se van.

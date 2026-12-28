@@ -100,7 +100,7 @@ static class Historial {
     DateTime hasta = DateTime.Now, desde = hasta.AddHours(-horas);
     var todo = Todo();
     var l = todo.Where(p => p.Cuando >= desde).ToList();
-    if (l.Count < 3) { Ui.Texto(en, "Todavía hay pocas medidas. Horizonte toma una por minuto; vuelve dentro de un rato."); return; }
+    if (l.Count < 3) { Ui.Texto(en, "Todavía hay pocas medidas. Horizon PC toma una por minuto; vuelve dentro de un rato."); return; }
     Grafica(en, "Procesador", l, p => p.Cpu, 100, " %", desde, hasta);
     Grafica(en, "Memoria", l, p => p.Ram, 100, " %", desde, hasta);
     if (l.Any(p => p.Grados > 0)) Grafica(en, "Temperatura", l.Where(p => p.Grados > 0).ToList(), p => p.Grados, 110, " °C", desde, hasta);
@@ -218,7 +218,7 @@ static class Encendido {
   public static void Vista(Panel en, Ventana v) {
     Ui.Rotulo(en, "Al encender");
     var l = Todas();
-    if (l.Count == 0) Ui.Texto(en, "Horizonte mide cuánto tarda tu equipo en quedarse listo cada vez que entras. La primera medida saldrá la próxima vez que lo enciendas.");
+    if (l.Count == 0) Ui.Texto(en, "Horizon PC mide cuánto tarda tu equipo en quedarse listo cada vez que entras. La primera medida saldrá la próxima vez que lo enciendas.");
     else {
       var ult = l[l.Count - 1];
       var otras = l.Take(l.Count - 1).ToList();
