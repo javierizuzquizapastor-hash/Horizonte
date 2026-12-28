@@ -315,10 +315,13 @@ static class Conexion {
     double baile = ok.Count < 2 ? 0 : ok.Zip(ok.Skip(1), (a, b) => Math.Abs(a - b)).Average();
     return Tuple.Create(ok.Count == 0 ? 0 : ok.Average(), baile, l.Count - ok.Count);
   }
-  static List<long?> Llamar(string a, int n) {
+  public static List<long?> Llamar(string a, int n) {
     var l = new List<long?>();
     using (var p = new Ping()) for (int i = 0; i < n; i++) { try { var r = p.Send(a, 1000); l.Add(r.Status == IPStatus.Success ? r.RoundtripTime : (long?)null); } catch (PingException) { l.Add(null); } System.Threading.Thread.Sleep(80); }
     return l;
+  }
+  public static string Router() {
+    return NetworkInterface.GetAllNetworkInterfaces().Where(x => x.OperationalStatus == OperationalStatus.Up).SelectMany(x => x.GetIPProperties().GatewayAddresses).Select(x => x.Address.ToString()).FirstOrDefault(x => x.Contains(".") && x != "0.0.0.0");
   }
   public static string Dictamen(Tuple<double, double, int> router, Tuple<double, double, int> fuera, int n) {
     if (fuera.Item3 == n) return router == null || router.Item3 == n ? "No hay respuesta de tu router ni de internet. Puede que la red no deje hacer esta prueba o que estés sin conexión." : "Tu router contesta pero internet no.";
@@ -330,7 +333,7 @@ static class Conexion {
     Ui.Rotulo(en, "Probar la conexión");
     var estado = Ui.Texto(en, "Manda 25 mensajes cortos a tu router y a un servidor público (1.1.1.1) y mide cuánto tardan en volver. No envía datos tuyos.");
     Piezas.Tarea(en, "Probar", estado, d => {
-      var puerta = NetworkInterface.GetAllNetworkInterfaces().Where(x => x.OperationalStatus == OperationalStatus.Up).SelectMany(x => x.GetIPProperties().GatewayAddresses).Select(x => x.Address.ToString()).FirstOrDefault(x => x.Contains(".") && x != "0.0.0.0");
+      var puerta = Router();
       d("Probando…");
       return Dictamen(puerta == null ? null : Cuentas(Llamar(puerta, 25)), Cuentas(Llamar("1.1.1.1", 25)), 25);
     }, r => estado.Text = r).Style = Estilo.De("Principal");

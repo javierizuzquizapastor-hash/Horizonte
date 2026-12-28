@@ -285,6 +285,7 @@ class VentanaPanel : Window {
     cuerpo.Children.Add(lista);
     var fila = new WrapPanel();
     Ui.Boton(fila, "Buscar otra vez", Llenar);
+    Ui.Boton(fila, "Mejorar el Wi-Fi", () => Caja.Abrir("wifi", v));
     Ui.Boton(fila, "Desconectar Wi-Fi", () => { Red.Desconectar(); Llenar(); });
     cuerpo.Children.Add(fila);
     Listar(lista, estado);

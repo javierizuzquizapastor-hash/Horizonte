@@ -266,6 +266,8 @@ static partial class Pruebas {
       var plan = Energia.Actual().ToString();
       Func<string> pantallaApagada = () => Espera.Leer(plan + "|" + Espera.Pantalla, "AC"), suspension = () => Espera.Leer(plan + "|" + Espera.Suspension, "AC");
       probar("Apagado de pantalla", pantallaApagada, Espera.Cambios(Espera.Pantalla, pantallaApagada() == "1800" ? 3600 : 1800));
+      Func<string> radio = () => Espera.Leer(plan + "|" + Inalambrica.Ahorro, "DC");
+      probar("Ahorro de energía del Wi-Fi", radio, Espera.Cambios(Inalambrica.Ahorro, radio() == "0" ? 2 : 0));
       probar("Suspensión", suspension, Espera.Cambios(Espera.Suspension, suspension() == "1800" ? 3600 : 1800));
       var otra = Pantalla.Disponibles().FirstOrDefault(r => r != Pantalla.Actual());
       if (otra == null) Manual("Resolución: la pantalla solo ofrece una");
@@ -685,7 +687,7 @@ static partial class Pruebas {
       "quita la islita|no-isla", "muestra la islita|isla", "quita el panel lateral|no-lateral", "vuelve a la barra de Windows|no-barra", "quita las animaciones|no-animaciones",
       "escóndete|esconderse", "llámate Luna|llamate|luna", "me llamo Ana|llamame|ana", "háblame|voz", "cállate|no-voz", "deja de avisarme|no-avisos", "¿qué sabes hacer?|ayuda", "hola|hola", "gracias|gracias",
       "¿qué alarmas tengo?|alarmas", "léeme la nota|ver-nota", "haz una captura de pantalla|captura", "¿qué hora es?|fecha", "¿cuánto es 12 x 4?|cuenta|12 x 4", "¿cuánto es el 21% de 350?|cuenta", "vacía la papelera|papelera", "busca en internet recetas de pan|web|recetas de pan", "busca pingüinos en Google|web|pinguinos",
-      "busca la factura de la luz|buscar|factura de la luz", "abre descargas|carpeta|descargas", "abre la carpeta de fotos|carpeta|fotos", "abre los ajustes|pagina|ajustes", "abre seguridad|pagina|seguridad", "abre el wifi|panel|wifi", "abre Bloc de notas|abrir|bloc de notas" };
+      "busca la factura de la luz|buscar|factura de la luz", "abre descargas|carpeta|descargas", "abre la carpeta de fotos|carpeta|fotos", "abre los ajustes|pagina|ajustes", "abre seguridad|pagina|seguridad", "abre el wifi|panel|wifi", "optimiza el wifi|wifi-mejorar", "mejora mi conexión|wifi-mejorar", "el wifi va muy lento|wifi-mejorar", "¿por qué va tan lento internet?|wifi-mejorar", "¿cómo va el wifi?|wifi", "abre Bloc de notas|abrir|bloc de notas" };
     var mal = new List<string>();
     foreach (var c in claras) {
       var x = c.Split('|');

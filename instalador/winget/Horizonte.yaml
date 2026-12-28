@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
 PackageIdentifier: javierizuzquizapastor-hash.Horizonte
-PackageVersion: 1.1.0
+PackageVersion: 1.1.1
 PackageLocale: en-US
 Publisher: javierizuzquizapastor-hash
 PackageName: Horizon PC
@@ -14,7 +14,7 @@ Installers:
     Scope: user
     InstallModes:
       - interactive
-    InstallerUrl: https://github.com/javierizuzquizapastor-hash/Horizonte/releases/download/v1.1.0/Horizon-PC-1.1.0.exe
+    InstallerUrl: https://github.com/javierizuzquizapastor-hash/Horizonte/releases/download/v1.1.1/Horizon-PC-1.1.1.exe
     InstallerSha256: PON_AQUI_LA_HUELLA
 ManifestType: singleton
 ManifestVersion: 1.6.0

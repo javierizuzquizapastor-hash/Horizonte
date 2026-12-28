@@ -108,6 +108,7 @@ static class Gaming {
     var vigila = j == null ? null : Tramposos.De(j.Ruta);
     if (o.Rtss && vigila != null) avisos.Add("Este juego usa " + vigila + ": no abro RivaTuner para que no te expulse.");
     else if (o.Rtss) paso("RivaTuner", Herramientas.AbrirRtss);
+    paso("Wi-Fi", () => Inalambrica.SinBuscar(true));
     if (o.MaxHz) paso("Hercios", () => { int max = Pantalla.HerciosMax(); if (max > Pantalla.Hercios()) Nucleo.Aplicar("gaming", "Pantalla al máximo al jugar", new[] { new Cambio { Tipo = "pantalla", Valor = Pantalla.Actual() + "@" + max } }); });
     return avisos;
   }
@@ -142,6 +143,7 @@ static class Gaming {
     var marca = Entorno.Ruta("partida");
     if (File.Exists(marca)) try { Herramientas.Perfil(OpcionesJuego.Leer().PerfilAlSalir); } catch (Exception ex) { Registro.Anotar(ex.Message); }
     lock (Freno.Candado) { Freno.Soltar(); File.Delete(marca); }   // juntos: un repaso en medio volvería a frenar lo recién soltado
+    Inalambrica.SinBuscar(false);
     Nucleo.Revertir(e => e.Grupo == "gaming");
   }
 

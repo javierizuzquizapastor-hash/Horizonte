@@ -3064,3 +3064,39 @@ Cosas:semanas	weeks
 =polaco	Polish
 =español	Spanish
 Caja:,	.
+Mejorar el Wi-Fi	Improve the Wi-Fi
+Que responda antes y vaya por la mejor banda y canal.	Make it respond sooner and use the best band and channel.
+wifi lento optimizar inalambrica senal router tirones	wifi slow optimize wireless signal router lag improve
+2,4 GHz	2.4 GHz
+Estás en «	You're on “
+»: señal del 	”: signal 
+Inalambrica: %, 	%, 
+, canal 	, channel 
+, hasta 	, up to 
+La señal es floja: acerca el equipo al router, quita obstáculos o usa cable.	The signal is weak: move the PC closer to the router, clear obstacles or use a cable.
+Tu router también da 5 GHz con el mismo nombre, que es más rápido. Si el equipo no salta solo, desconecta y vuelve a conectar, o pon en el router un nombre distinto a cada banda.	Your router also offers 5 GHz under the same name, which is faster. If the PC doesn't switch by itself, disconnect and connect again, or give each band a different name in the router.
+Tu canal está lleno: 	Your channel is crowded: 
+ redes vecinas lo pisan. En los ajustes del router, elige el canal 	 neighbouring networks overlap it. In the router's settings, choose channel 
+Por este lado no hay nada que mejorar.	There's nothing to improve here.
+ ms (varía 	 ms (varies by 
+Este equipo no tiene Wi-Fi, así que no hay nada que mejorar ahí.	This PC doesn't have Wi-Fi, so there's nothing to improve there.
+Wi-Fi sin ahorro de energía	Wi-Fi without power saving
+He quitado el ahorro de energía del Wi-Fi: contesta antes, aunque con batería gasta un poco más.	I've turned off Wi-Fi power saving: it responds sooner, though it uses a bit more battery.
+El ahorro de energía del Wi-Fi ya estaba quitado.	Wi-Fi power saving was already off.
+\nRespuesta del router: antes 	\nRouter response: before 
+, ahora 	, now 
+\nAhora no estás conectado por Wi-Fi.	\nYou're not connected over Wi-Fi right now.
+» te iría mejor, y ya tienes su contraseña guardada.	” would work better for you, and its password is already saved.
+\nWindows no deja ver las redes. Comprueba que la ubicación esté permitida para aplicaciones de escritorio.	\nWindows won't show the networks. Check that location is allowed for desktop apps.
+Esa red no está guardada en este equipo. Elígela en la lista de redes.	That network isn't saved on this PC. Choose it from the list of networks.
+Cambiando a «	Switching to “
+Cambiar a «	Switch to “
+Quita el ahorro de energía del Wi-Fi y mira la señal, la banda y el canal. Al jugar con el modo juego, además, Windows deja de buscar redes, que puede dar tirones.	Turns off Wi-Fi power saving and checks the signal, band and channel. While you play in game mode, Windows also stops scanning for networks, which can cause lag spikes.
+Mejorar ahora	Improve now
+Hecho: el Wi-Fi vuelve a ahorrar energía como antes.	Done: the Wi-Fi saves power again, as before.
+Cambiar a una red guardada	Switch to a saved network
+Cambiar de red	Switch network
+el wifi va lento|optimiza la conexión|internet va a tirones|mejora la señal del wifi	the wifi is slow|optimize the connection|the internet is laggy|improve the wifi signal
+Inalambrica:»	”
+Inalambrica:».	”.
+Inalambrica:\n«	\n“

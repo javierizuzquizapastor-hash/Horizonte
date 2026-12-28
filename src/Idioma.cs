@@ -76,6 +76,7 @@ static class Idioma {
     @"how (?:much|long|many hours) have i (?:played|been playing).*", @"cuanto he jugado",
     @"(?:can|could|will)(?: (?:my|this|the) (?:pc|computer|laptop))? (?:run|play|handle) (.+?)(?: on (?:my|this) (?:pc|computer|laptop))?|can i (?:run|play) (.+?)(?: on (?:my|this) (?:pc|computer|laptop))?", @"puedo jugar a $1$2",
     // el equipo
+    @"(?:optimi[sz]e|improve|boost|speed up|fix)(?: the| my)? (?:wi-?fi|internet|network|connection)(?: .*)?|(?:why is )?(?:my |the )?(?:wi-?fi|internet|network|connection)(?: is)? (?:so |very |too |really )?(?:slow|laggy|bad|sluggish)", @"mejora el wifi",
     @"(?:analy[sz]e|measure)(?: the)?(?: performance|" + PC + @") (?:while|when) (?:i(?:'m)? )?(?:play|playing|work|working|use it|using it|gaming)", @"mide mientras lo uso",
     @"(?:run |do |start )?(?:an? |the )?(?:in[ -]depth|deep|full performance|complete performance)(?: performance)? (?:analysis|scan|check)(?: of" + PC + @")?|(?:analy[sz]e|check)(?: the| my)?(?: performance|" + PC + @") (?:in depth|deeply|thoroughly)|(?:find|look for|what is|what's|where is)(?: the| my)? bottlenecks?.*", @"analisis a fondo",
     @"(?:check|review|inspect|examine|diagnose|look over)(?:" + PC + @"| everything)|(?:do |run )?(?:a |the )?(?:full )?(?:check[ -]?up|health check)|is my (?:pc|computer|laptop) (?:ok|okay|fine|all right)", @"revisa el equipo",

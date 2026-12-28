@@ -28,6 +28,8 @@ static partial class Pruebas {
   // Lo dicho en inglés|la acción|su dato. «!» es de las que se cumplen al momento.
   const string Dichos = @"what's using my memory|gasta
 why is my pc so slow?|gasta
+optimize my wifi|wifi-mejorar
+why is my wifi so slow?|wifi-mejorar
 can you please optimize my computer|optimizar
 free up some space|temporales
 check my pc|revisar

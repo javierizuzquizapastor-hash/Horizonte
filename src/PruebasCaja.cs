@@ -1,4 +1,4 @@
-﻿// Pruebas de la caja de utilidades. Todo con carpetas y datos inventados: no toca nada de la persona ni de Windows.
+// Pruebas de la caja de utilidades. Todo con carpetas y datos inventados: no toca nada de la persona ni de Windows.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -258,6 +258,14 @@ static partial class Pruebas {
     Comprobar(Mando.Pulsado(0x1001) == "Arriba, A", "Traduce los botones del mando");
     var bueno = Conexion.Cuentas(new List<long?> { 20, 22, 21, null });
     Comprobar(bueno.Item3 == 1 && Math.Abs(bueno.Item1 - 21) < 0.01 && Conexion.Dictamen(Tuple.Create(1.0, 0.5, 0), Tuple.Create(20.0, 2.0, 0), 25).Contains("Muy buena") && Conexion.Dictamen(Tuple.Create(80.0, 40.0, 3), Tuple.Create(120.0, 50.0, 3), 25).Contains("en casa"), "La prueba de conexión distingue casa de internet");
+    var aqui = Inalambrica.Entender("    Nombre : Wi-Fi\r\n    Estado : conectado\r\n    SSID                   : Casa\r\n    BSSID                  : aa:bb\r\n    Tipo de radio          : 802.11n\r\n    Autenticación : WPA2-Personal\r\n    Canal                  : 3\r\n    Velocidad de recepción (Mbps) : 72.2\r\n    Señal                  : 48%\r\n");
+    Func<string, string, int, int, string> red_ = (n, seg, senal, canal) => "SSID 1 : " + n + "\r\n    Authentication : " + seg + "\r\n    BSSID 1 : aa\r\n         Signal : " + senal + "%\r\n         Channel : " + canal + "\r\n         Connected Stations: 7\r\n         Channel Utilization: 51 (20 %)\r\n";
+    var cerca = Inalambrica.Entender(red_("Casa", "WPA2-Personal", 70, 36) + red_("Casa_5G", "WPA2-Personal", 80, 44) + red_("Gratis", "Open", 99, 40) + red_("V1", "WPA2", 50, 1) + red_("V2", "WPA2", 50, 2) + red_("V3", "WPA2", 50, 4));
+    Comprobar(aqui.Count == 1 && aqui[0].Nombre == "Casa" && aqui[0].Senal == 48 && aqui[0].Canal == 3 && aqui[0].GHz == 2.4 && aqui[0].Mbps == 72.2 && cerca.Count == 6 && cerca[1].Senal == 80 && cerca[1].Canal == 44 && cerca[1].GHz == 5, "Lee la señal, la banda y el canal del Wi-Fi");
+    var consejo = Inalambrica.Consejo(aqui[0], cerca);
+    Comprobar(consejo.Contains("floja") && consejo.Contains("también da 5 GHz") && consejo.Contains("canal 11") && Inalambrica.Consejo(cerca[1], cerca).Contains("nada que mejorar"), "Aconseja sobre el Wi-Fi, y nada si va bien: " + consejo.Replace("\n", " "));
+    Comprobar(Inalambrica.Mejor(aqui[0], cerca, new[] { "Casa", "Casa_5G", "Gratis" }) == "Casa_5G" && Inalambrica.Mejor(aqui[0], cerca, new[] { "Casa", "Gratis" }) == null && Inalambrica.Mejor(cerca[1], cerca, new[] { "Casa" }) == null, "Solo propone cambiar a una red guardada, con contraseña y mejor");
+    Inalambrica.SinBuscar(true); Inalambrica.SinBuscar(false);
     d = Falsa("caja-juego");
     Crear(d, @"common\MiJuego\EasyAntiCheat\x.dll", 5); var exe = Crear(d, @"common\MiJuego\juego.exe", 5); var limpio = Crear(d, @"common\Otro\otro.exe", 5);
     Comprobar(Tramposos.De(exe) == "Easy Anti-Cheat" && Tramposos.De(limpio) == null, "Reconoce un juego con antitrampas y no culpa al de al lado");

@@ -83,6 +83,9 @@ static class Acciones {
       (x, v) => Diagnostico.Opinion(), true),
     A("aguanta", "Jugar", "Decir si mi equipo vale para jugar", 0, @"^(?:puedo|podre|podria|puede|aguanta|sirve)(?: (?:mi|este|el) (?:pc|equipo|ordenador|portatil))?(?: para)? (?:jugar|mover|correr)(?: a| al| con)?(?: el| la)?(?: (?<x>.+?))??(?: (?:en|con) (?:mi|este) (?:pc|equipo|ordenador|portatil))?$", "mi pc sirve para jugar|qué juegos puede mover mi ordenador",
       (x, v) => { var r = Texto(Diagnostico.Potencia(Diagnostico.Leer())); if (x.Length > 0) { r.Texto += "\nNo me sé los requisitos de cada juego: compáralos con esto."; r.Con("Buscar los de ese juego", "hacer:web|requisitos " + x + " pc"); } return r.Con("Ajustar el modo juego a mi PC", "hacer:juego-ajustar"); }, true),
+    A("wifi-mejorar", "Tu equipo", "Mejorar el Wi-Fi", 1, @"^(?:optimiza|optimizame|mejora|mejorame|acelera|arregla|arreglame)(?: el| la| mi)? (?:wifi|wi-fi|internet|red|conexion)(?: .*)?$|^(?:por que )?(?:(?:me |el |la |mi )*)?(?:va|esta)(?: tan| muy)? (?:lento|lenta|mal|fatal) (?:el |la |mi )?(?:wifi|wi-fi|internet|red|conexion)$|^(?:el |la |mi )?(?:wifi|wi-fi|internet|red|conexion)(?: me)? (?:va|esta)(?: tan| muy)? (?:lento|lenta|mal|fatal|a tirones)$", "el wifi va lento|optimiza la conexión|internet va a tirones|mejora la señal del wifi", (x, v) => {
+        var r = Inalambrica.Mejorar();
+        return r.Item2 == null ? Texto(r.Item1) : Texto(r.Item1).Con("Cambiar de red", "hacer:wifi-cambiar|" + r.Item2); }, true),
     A("gasta", "Tu equipo", "Ver qué gasta más", 0, @"^(?:que|cual|quien)(?: programa| proceso| aplicacion)?.*(?:gasta|consume|come|comiendo|usa|usando|ocupa|chupa)\b.*(?:memoria|ram|cpu|procesador|recursos|equipo|pc|ordenador)|^(?:por que|porque) (?:me )?(?:va|esta)(?: tan| muy)? (?:lento|lenta|mal).*",
       "qué consume memoria|quién se está comiendo la ram|qué programa gasta más|por qué se calienta el ordenador|por qué suena tanto el ventilador|qué está usando el procesador|va lento qué pasa|está al cien por cien|el ventilador no para",
       (x, v) => Diagnostico.Rendimiento(), true),
@@ -306,6 +309,7 @@ static class Acciones {
         Lanzador.Uri(sitios[x]); return "Abriendo " + x + "."; }),
     A("panel", "Día a día", "Abrir un panel rápido", 0, @"^(?:abre|abreme|ensename|ver)(?: el| la| los)?(?: panel(?: de(?:l)?)?)? (?<x>red|wifi|sonido|volumen|calendario)$", "", (x, v) => {
         Cerebro.Llevar("panel:" + (x == "wifi" ? "red" : x == "volumen" ? "sonido" : x), v); return "Aquí lo tienes."; }),
+    A("wifi-cambiar", "Tu equipo", "Cambiar a una red guardada", 1, null, "", (x, v) => Inalambrica.Cambiar(x), true),
     A("wifi", "Día a día", "Ver la conexión", 0, @"^(?:estoy conectado|hay internet|tengo internet|como va (?:internet|la red|el wifi)).*", "no tengo internet|se ha caído la wifi|no me conecta|elegir red wifi|conéctame a internet", (x, v) => Texto(Red.Estado()).Con("Elegir red", "panel:red")),
     A("menu", "Día a día", "Abrir el menú", 0, @"^(?:abre|abreme)(?: el)? (?:menu|lanzador|inicio)$", "", (x, v) => { v.AlternarLanzador(); return "Aquí lo tienes."; }),
     A("pagina", "Horizon PC", "Abrir una sección", 0, @"^(?:abre|abreme|ve a|llevame a|ensename|ver)(?: la| el| los| las| tu| tus)?(?: seccion| pagina| ajustes)?(?: de(?:l| la)?)? ?(?<x>configuracion|ajustes|rendimiento|juegos|limpieza|personalizacion|seguridad|ia|opciones|recuperacion|islitas|dispositivos|asistente)$", "", (x, v) => {

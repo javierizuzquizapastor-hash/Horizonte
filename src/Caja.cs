@@ -76,6 +76,7 @@ static partial class Caja {
       U("bateria", "Salud de la batería", "\uE83F", "Tu equipo", "Cuánto conserva de lo que cargaba nueva.", "desgaste carga portatil", Equipo_.VistaBateria),
       U("guia", "Guía de tu equipo", "\uE82D", "Tu equipo", "Teclas de encendido y programas de tu marca.", "bios uefi usb arrancar fabricante", Equipo_.Guia),
       U("conexion", "Probar la conexión", "\uEC05", "Tu equipo", "Si internet va bien para jugar o hacer llamadas.", "ping lag internet red wifi lento", Conexion.Vista),
+      U("wifi", "Mejorar el Wi-Fi", "\uE701", "Tu equipo", "Que responda antes y vaya por la mejor banda y canal.", "wifi lento optimizar inalambrica senal router tirones", Inalambrica.Vista),
       U("mando", "Mando", "\uE7FC", "Tu equipo", "Comprueba botones, palancas y batería.", "xbox joystick palanca deriva", Mando.Vista),
       U("partidas", "Horas jugadas", "\uE916", "Tu equipo", "Cuánto has jugado y cómo fue cada juego.", "tiempo juego estadisticas", Partidas.Vista),
 
