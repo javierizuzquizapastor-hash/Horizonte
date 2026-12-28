@@ -142,6 +142,7 @@ static class Estilo {
       var e = !Movimiento || b.Template == null ? null : b.Template.FindName("e", b) as FrameworkElement;
       if (e != null) e.BeginAnimation(UIElement.OpacityProperty, Paso(de, a, 110));
     };
+    EventManager.RegisterClassHandler(typeof(Button), Button.ClickEvent, new RoutedEventHandler((s, x) => BarraWindows.Pulsado = DateTime.Now));
     EventManager.RegisterClassHandler(typeof(Button), UIElement.MouseEnterEvent, new System.Windows.Input.MouseEventHandler((s, x) => luz(s, 0, 0.08)));
     EventManager.RegisterClassHandler(typeof(Button), UIElement.MouseLeaveEvent, new System.Windows.Input.MouseEventHandler((s, x) => luz(s, 0.08, 0)));
   }

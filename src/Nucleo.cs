@@ -353,6 +353,7 @@ static class Nucleo {
 
   // Lanza una copia elevada para lo que exige administrador (muestra UAC).
   public static void Elevar(string argumentos) {
+    BarraWindows.Pulsado = DateTime.Now;
     var p = Process.Start(new ProcessStartInfo(Process.GetCurrentProcess().MainModule.FileName, argumentos) {
       UseShellExecute = true, Verb = "runas" });
     using (p) {

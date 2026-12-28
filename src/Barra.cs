@@ -38,16 +38,14 @@ static class BarraWindows {
   // El icono que la ventana declara; si no, el de su programa.
   public static ImageSource Icono(IntPtr w) {
     try {
+      if (EsPermiso(w)) return Imaging.CreateBitmapSourceFromHIcon(System.Drawing.SystemIcons.Shield.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
       IntPtr h;
       SendMessageTimeout(w, 0x7F, (IntPtr)1, IntPtr.Zero, 2, 100, out h);
       if (h == IntPtr.Zero) h = GetClassLongPtr(w, -14);
       if (h != IntPtr.Zero) return Imaging.CreateBitmapSourceFromHIcon(h, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-      uint id;
-      GetWindowThreadProcessId(w, out id);
-      using (var p = Process.GetProcessById((int)id))
-      using (var i = System.Drawing.Icon.ExtractAssociatedIcon(p.MainModule.FileName))
+      using (var i = System.Drawing.Icon.ExtractAssociatedIcon(Programa(w)))
         return Imaging.CreateBitmapSourceFromHIcon(i.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-    } catch (Exception) { return null; }   // programas de administrador: sin icono
+    } catch (Exception) { return null; }
   }
   [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr w, int atributo, out int valor, int tamano);
 
@@ -164,7 +162,15 @@ static class BarraWindows {
   }
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr w, int msg, IntPtr a, IntPtr b);
   // Lo mismo que pulsar la X: el programa puede preguntar si guardar antes.
-  public static void Cerrar(IntPtr w) { PostMessage(w, 0x10, IntPtr.Zero, IntPtr.Zero); }
+  public static void Cerrar(IntPtr w) { if (!PostMessage(w, 0x10, IntPtr.Zero, IntPtr.Zero)) PostMessage(w, 0x112, (IntPtr)0xF060, IntPtr.Zero); }
+  // Minimizar o volver a abrir. A las ventanas de administrador y a los permisos Windows solo les deja llegar la orden de su propio menú.
+  public static void Minimizar(IntPtr w, bool si) {
+    ShowWindow(w, si ? 6 : 9);
+    if (IsIconic(w) != si) PostMessage(w, 0x112, (IntPtr)(si ? 0xF020 : 0xF120), IntPtr.Zero);
+  }
+  // El «¿Quieres permitir…?» que Windows deja minimizado en la barra cuando quien lo pide no está delante.
+  public static bool EsPermiso(IntPtr w) { return Clase(w).StartsWith("$$$Secure UAP", StringComparison.Ordinal); }
+  public static DateTime Pulsado;   // última vez que se abrió o pulsó algo en Horizonte
   delegate void Aviso(IntPtr gancho, uint suceso, IntPtr w, int objeto, int hijo, uint hilo, uint hora);
   [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint desde, uint hasta, IntPtr modulo, Aviso f, uint proceso, uint hilo, uint banderas);
   static Aviso alCambiar;   // referencia viva mientras Windows pueda llamar
@@ -221,7 +227,7 @@ static class BarraWindows {
   static uint De(IntPtr w) { uint id; GetWindowThreadProcessId(w, out id); return id; }
   // Windows no deja que un programa se ponga delante de otro que se está usando; unido a su entrada, sí.
   public static void PonerDelante(IntPtr w) {
-    if (IsIconic(w)) ShowWindow(w, 9);
+    if (IsIconic(w)) Minimizar(w, false);
     if (SetForegroundWindow(w) && GetForegroundWindow() == w) return;
     uint nada, suyo = GetWindowThreadProcessId(GetForegroundWindow(), out nada), mio = GetCurrentThreadId();
     bool unido = suyo != 0 && suyo != mio && AttachThreadInput(mio, suyo, true);
@@ -575,10 +581,16 @@ class VentanaBarra : Window {
       if (!botones.TryGetValue(w, out b)) {
         var h = w;
         var dentro = new Grid { Width = 32, Height = 40 };
-        var app = Lanzador.DeVentana(h);
+        bool permiso = BarraWindows.EsPermiso(h);
+        var app = permiso ? null : Lanzador.DeVentana(h);
         var conocida = app != null;
         // El icono de Inicio es mejor que el de la ventana (las de la Store solo traen uno genérico).
         dentro.Children.Add(new Image { Source = (conocida ? Lanzador.Imagen(app) : null) ?? BarraWindows.Icono(h), Width = 24, Height = 24 });
+        // Si lo provoca algo abierto desde aquí, sale solo; si no, espera en naranja a que se pulse, como en Windows.
+        if (permiso) {
+          dentro.Background = new SolidColorBrush(Color.FromRgb(0xF7, 0x9A, 0x2E));
+          if ((DateTime.Now - BarraWindows.Pulsado).TotalSeconds < 15) BarraWindows.Traer(h);
+        }
         var marca = new Border { Height = 3, CornerRadius = new CornerRadius(1.5), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 1) };
         dentro.Children.Add(marca);
         var numero = new Border { MinWidth = 15, Height = 15, CornerRadius = new CornerRadius(7.5), Padding = new Thickness(3, 0, 3, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 0, 0),
@@ -586,7 +598,7 @@ class VentanaBarra : Window {
         numero.Background = new SolidColorBrush(Color.FromRgb(0xC4, 0x2B, 0x1C));
         dentro.Children.Add(numero);
         b = Boton(dentro, BarraWindows.Titulo(h), () => {
-          if (BarraWindows.GetForegroundWindow() == h && !BarraWindows.IsIconic(h)) BarraWindows.ShowWindow(h, 6);
+          if (BarraWindows.GetForegroundWindow() == h && !BarraWindows.IsIconic(h)) BarraWindows.Minimizar(h, true);
           else {
             BarraWindows.Traer(h);
           }

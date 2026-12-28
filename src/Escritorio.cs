@@ -105,6 +105,7 @@ static class Lanzador {
   }
   public static void Abrir(string id) { BarraWindows.AbrirDelante(id, () => Abrir_(id)); }
   public static void Abrir_(string id) {
+    BarraWindows.Pulsado = DateTime.Now;
     if (EsRuta(id) && !Apps().Any(a => a.Id == id)) { Process.Start(new ProcessStartInfo(id) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(id) }); return; }
     Process.Start(new ProcessStartInfo(Entorno.Sistema("explorer.exe"), "\"shell:AppsFolder\\" + id + "\"") { UseShellExecute = false }).Dispose();
   }

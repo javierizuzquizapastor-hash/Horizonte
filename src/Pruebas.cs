@@ -1174,6 +1174,21 @@ static partial class Pruebas {
           }
           await Task.Delay(500);
         }
+        // El Administrador de tareas va como administrador: Windows no deja tocar su ventana como las demás.
+        if (Process.GetProcessesByName("Taskmgr").Length == 0) {
+          Lanzador.Uri(Entorno.Sistema("taskmgr.exe"));
+          IntPtr w = IntPtr.Zero;
+          for (int i = 0; i < 40 && w == IntPtr.Zero; i++) { await Task.Delay(250); w = BarraWindows.Ventanas().FirstOrDefault(x => "taskmgr.exe".Equals(Path.GetFileName(BarraWindows.Programa(x) ?? ""), StringComparison.OrdinalIgnoreCase)); }
+          await Task.Delay(1000);
+          bool icono = BarraWindows.Icono(w) != null;
+          BarraWindows.Minimizar(w, true); await Task.Delay(700);
+          bool baja = BarraWindows.IsIconic(w);
+          BarraWindows.Traer(w); await Task.Delay(700);
+          bool sube = !BarraWindows.IsIconic(w);
+          BarraWindows.Cerrar(w); await Task.Delay(1500);
+          bool cierra = !BarraWindows.Ventanas().Contains(w);
+          Comprobar(w != IntPtr.Zero && icono && baja && sube && cierra, "La barra enseña, minimiza, abre y cierra los programas de administrador" + (cierra && sube && baja && icono ? "" : ": " + icono + " " + baja + " " + sube + " " + cierra));
+        }
         sol.Close();
         Cerebro.Olvidar();
 
