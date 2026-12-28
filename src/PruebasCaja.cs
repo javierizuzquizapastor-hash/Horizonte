@@ -437,6 +437,15 @@ static partial class Pruebas {
     var gr = new byte[64]; BitConverter.GetBytes(1450u).CopyTo(gr, 48); BitConverter.GetBytes(505u).CopyTo(gr, 52); BitConverter.GetBytes(615u).CopyTo(gr, 56);
     var di = new byte[40]; BitConverter.GetBytes((short)80).CopyTo(di, 10); BitConverter.GetBytes((ushort)1).CopyTo(di, 12); BitConverter.GetBytes((short)83).CopyTo(di, 26);
     Comprobar(Calor.DeGrafica(gr).Dice == "62 °C · 1450 rpm · consumo al 50 %" && Calor.DeGrafica(new byte[64]) == null && Calor.DeGrafica(null) == null && Calor.DeDisco(di, "X").Dice == "83 °C, demasiado" && Calor.DeDisco(new byte[40], "") == null, "Lee la temperatura de la gráfica y del disco, y no enseña un cero");
+    foreach (var x in new[] { new[] { "en madrid", "el tiempo en madrid hoy" }, new[] { "Alcalá de Henares", "el tiempo en alcala de henares hoy" }, new[] { "mañana en Vigo", "el tiempo en vigo manana" }, new[] { "cuéntame un chiste", "-" }, new[] { "no", "-" }, new[] { "¿quién es Messi?", "-" } })
+      Comprobar((Clima.Respuesta(x[0], "que tiempo hace hoy") ?? "-") == x[1], "«¿En qué sitio?» → «" + x[0] + "»: " + (Clima.Respuesta(x[0], "que tiempo hace hoy") ?? "otra cosa"));
+    var charlado = new[] { "Me llamo Ana", "Hola, Ana.", "¿capital de Francia?", "París.", "¿y cuántos habitantes tiene?" }.Select((t, n) => new Turno { Mio = n % 2 == 0, Texto = t }).ToList();
+    var recuerda = Cerebro.Memoria(charlado, TimeSpan.FromMinutes(1));
+    var largos = Enumerable.Range(0, 40).Select(n => new Turno { Mio = n % 2 == 0, Texto = new string('x', 900) }).ToList();
+    Comprobar(recuerda.Count == 4 && recuerda[0].Item2 == "Me llamo Ana" && Cerebro.Memoria(charlado, TimeSpan.FromHours(2)).Count == 0 && Cerebro.Memoria(largos, TimeSpan.Zero).Sum(x => x.Item2.Length) <= 1604, "«Chat» recuerda lo que se está hablando, con un tope");
+    Comprobar(IA.Consulta("¿y cuántos habitantes tiene?", recuerda, true) == "¿capital de Francia? ¿y cuántos habitantes tiene?" && IA.Consulta("explícalo mejor", recuerda, true) == null && IA.Consulta("quién es Messi", recuerda, true) == "quién es Messi" && IA.Consulta("quién es Messi", recuerda, false) == null, "Busca en internet con lo que se estaba hablando");
+    Comprobar(!Internet.Toca("me llamo Ana y vivo en León") && !Internet.Toca("¿cómo me llamo?") && Internet.Toca("quién es Messi"), "Lo que cuentas de ti no se busca en internet");
+    Comprobar(IA.Hilos(4) == 2 && IA.Hilos(8) == 3 && IA.Hilos(12) == 5 && IA.Hilos(32) == 8 && IA.Hilos(1) == 2, "La IA deja núcleos libres");
     // Dos chats que no se mezclan
     bool eraGeneral = Cerebro.General;
     Cerebro.Cambiar(false); Cerebro.Olvidar(); Cerebro.Contestar("del pc"); Cerebro.Cambiar(true); Cerebro.Contestar("de la calle");

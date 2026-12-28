@@ -21,7 +21,7 @@ class Charla : DockPanel {
   FrameworkElement principio;  // donde empieza lo último: una respuesta larga se lee desde ahí
   Button micro;
   TextBlock pensando;
-  readonly RadioButton delPc = new RadioButton { Content = "Mi PC" }, general = new RadioButton { Content = "Preguntas" };
+  readonly RadioButton delPc = new RadioButton { Content = "Mi PC" }, general = new RadioButton { Content = "Chat" };
   Turno creciendo;
   TextBlock textoCreciendo;
   public readonly TextBox Caja = new TextBox { MaxLength = 600 };

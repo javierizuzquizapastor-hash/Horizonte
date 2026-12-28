@@ -46,7 +46,19 @@ static class Clima {
 
   // «¿y el domingo?», «¿y en Peñalara?»: se completa con lo último que se preguntó.
   static DateTime ultima; static string sitio = "", momento = "", plan = "";
+  static DateTime espera; static string esperaT = "";   // se ha preguntado dónde, y para qué pregunta
+  static void Falta(string t) { espera = DateTime.Now; esperaT = t; }
+  // «En Madrid», contestando a «¿dónde?». Null si parece otra cosa.
+  public static string Respuesta(string texto, string pregunta) {
+    var t = Regex.Replace(Ayuda.Llano(texto), @"[^\w\s]", " ").Trim();
+    var m = Regex.Match(t, @"^(?:(?:pues|vale|es|vivo|estoy|estamos|aqui|hoy|manana) )*(?:en |a |al |de |por )?(?<x>\w+(?: \w+){0,5})$");
+    if (!m.Success || Regex.IsMatch(m.Groups["x"].Value, @"^(?:que|quien|como|cuando|cual|cuanto|donde|cuenta\w*|dime|abre|pon|busca|quita|recom\w*|explica\w*|escrib\w*|nada|no|si|da igual|dejalo|gracias|hola|ni idea)\b")) return null;
+    var plan_ = Subir.IsMatch(pregunta) ? " para subir" : Fuera(pregunta) ? " para andar" : "";
+    var dia = Regex.Match(t, @"\b" + Cuando + @"\b").Value;
+    return "el tiempo en " + Regex.Replace(m.Groups["x"].Value, @"\b" + Cuando + @"\b", "").Trim() + " " + (dia.Length > 0 ? dia : Regex.Match(pregunta, @"\b" + Cuando + @"\b").Value) + plan_;
+  }
   public static string Sigue(string texto) {
+    if ((DateTime.Now - espera).TotalMinutes < 5) { espera = DateTime.MinValue; var r = Acciones.Exacta(texto) == null ? Respuesta(texto, esperaT) : null; if (r != null) return r; }
     if ((DateTime.Now - ultima).TotalMinutes > 10) return null;
     var t = Regex.Replace(Ayuda.Llano(texto), @"[^\w\s]", " ").Trim();
     if (Regex.IsMatch(t, @"^y (?:para )?" + Cuando + "$")) return "el tiempo en " + sitio + " " + t.Substring(2) + plan;
@@ -127,9 +139,10 @@ static class Clima {
     var nombre = Lugar(t);
     bool fuera = Fuera(t);
     if (nombre.Length == 0) nombre = Sol.Actual.Ciudad;
-    if (nombre.Length == 0) return "¿Dónde? Dímelo así: «qué tiempo hace en Madrid». Recordaré tu ciudad para la próxima.";
+    if (nombre.Length == 0) { Falta(t); return "¿En qué sitio? Dime solo el nombre. Recordaré tu ciudad para la próxima."; }
     try {
       var l = Buscar(nombre, Subir.IsMatch(t));
+      if (l == null) Falta(t);
       if (l == null) return new Contestacion { Texto = "No encuentro «" + nombre + "». Prueba con el nombre completo o con el pueblo de al lado." }.Con("Buscarlo en internet", "hacer:web|el tiempo en " + nombre);
       Func<double, string> g = x => x.ToString("0.###", Inv);
       var json = Internet.Json(Internet.Bajar("https://api.open-meteo.com/v1/forecast?latitude=" + g(l.Lat) + "&longitude=" + g(l.Lon) + (l.Alto != null ? "&elevation=" + g(l.Alto.Value) : "") +

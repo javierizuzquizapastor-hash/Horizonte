@@ -322,6 +322,19 @@ static class Cerebro {
     if (!Sigue(texto) || hace.TotalMinutes > 10) return new List<Tuple<bool, string>>();
     return l.Where(t => t.Texto.Length > 0).Reverse().Skip(1).Take(2).Reverse().Select(t => Tuple.Create(t.Mio, t.Texto.Length > 400 ? t.Texto.Substring(0, 400) : t.Texto)).ToList();
   }
+  // En «Chat» se recuerda siempre lo último que se ha hablado, con un tope para que no tarde más en contestar.
+  public static List<Tuple<bool, string>> Memoria(List<Turno> l, TimeSpan hace) {
+    var r = new List<Tuple<bool, string>>();
+    if (hace.TotalMinutes > 60) return r;
+    int queda = 1600;
+    foreach (var t in l.Where(t => t.Texto.Length > 0).Reverse().Skip(1).Take(8)) {
+      var x = t.Texto.Length > 400 ? t.Texto.Substring(0, 400) + "…" : t.Texto;
+      if ((queda -= x.Length) < 0) break;
+      r.Insert(0, Tuple.Create(t.Mio, x));
+    }
+    while (r.Count > 0 && !r[0].Item1) r.RemoveAt(0);   // que empiece por una pregunta
+    return r;
+  }
   static readonly Regex DelEquipo = new Regex(@"\b(?:mi|este|el) (?:pc|ordenador|equipo|portatil|grafica|procesador|disco)\b");
   static async Task Conversar(string texto, Ventana v, List<Accion> quizas) {
     // Un modelo pequeño se equivoca con los datos del equipo: eso lo contesta quien lo ha medido.
@@ -335,7 +348,7 @@ static class Cerebro {
       Contestar(c);
       return;
     }
-    var previos = Previos(Turnos, texto, DateTime.Now - anterior);
+    var previos = General ? Memoria(Turnos, DateTime.Now - anterior) : Previos(Turnos, texto, DateTime.Now - anterior);
     bool general = General;
     var consejo = previos.Count > 0 && !general ? Consejero.Actual : null;
     int mia = vez, tanda = IA.Tanda;

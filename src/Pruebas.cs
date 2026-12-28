@@ -62,7 +62,7 @@ static partial class Pruebas {
       bool aparte = s.Key == "5.7" || s.Key == "5.8" || s.Key == "6.0" || s.Key == "7.0";
       var antes = aparte ? null : Foto();
       Caso(s.Key, s.Value);
-      if (!aparte) Comprobar(antes == Foto(), "Al terminar, los ajustes de Windows quedan como estaban");
+      if (!aparte) { var luego = Foto(); Comprobar(antes == luego, "Al terminar, los ajustes de Windows quedan como estaban" + String.Concat(luego.Split('\n').Except(antes.Split('\n')).Select(l => " · cambió " + l.Trim()))); }
       File.WriteAllText(fichero, salida.ToString(), Encoding.UTF8);
     }
     return 0;
@@ -642,7 +642,7 @@ static partial class Pruebas {
     int trozos = 0;
     var r = IA.Preguntar("¿Qué consume memoria?", s => trozos++);
     Comprobar(trozos > 1, "La respuesta se va enseñando según se escribe (" + trozos + " trozos)");
-    Comprobar(System.Text.RegularExpressions.Regex.Match(r.Datos, @"usan son (.+?) \((.+?)\)").Groups.Cast<System.Text.RegularExpressions.Group>().Skip(1).All(g => g.Success && r.Texto.Contains(g.Value)), "Responde con datos reales del equipo, que se pueden ver: " + r.Texto);
+    Comprobar(System.Text.RegularExpressions.Regex.Match(r.Datos, @"usan son (.+?) \((.+?)\)").Groups.Cast<System.Text.RegularExpressions.Group>().Skip(1).All(g => g.Success && r.Texto.IndexOf(g.Value, StringComparison.OrdinalIgnoreCase) >= 0), "Responde con datos reales del equipo, que se pueden ver: " + r.Texto);
     var previa = IA.Preguntar("¿De qué color te he dicho que es mi coche? Contesta solo con el color.", null, null, new List<Tuple<bool, string>> { Tuple.Create(true, "Mi coche es verde."), Tuple.Create(false, "Vale, tu coche es verde.") });
     Comprobar(previa.Texto.ToLowerInvariant().Contains("verde"), "La IA recuerda los últimos mensajes: " + previa.Texto);
     Comprobar(Process.GetProcessesByName("llama-completion").Length == 0 && !IA.EnMemoria, "Tras responder no queda el modelo en memoria");
@@ -899,6 +899,11 @@ static partial class Pruebas {
         Thread.Sleep(1000);
         p.Kill();
         Comprobar(Esperar(() => IsWindowVisible(BarraWindows.DeWindows_())), "Si Horizonte muere de golpe, vuelve la barra de Windows");
+        p = Process.Start(exe, "--fondo");
+        Esperar(() => !IsWindowVisible(BarraWindows.DeWindows_()));
+        Thread.Sleep(2000);
+        Process.Start(new ProcessStartInfo("taskkill.exe", "/F /T /PID " + p.Id) { UseShellExecute = false, CreateNoWindow = true }).WaitForExit(10000);
+        Comprobar(Esperar(() => IsWindowVisible(BarraWindows.DeWindows_())), "Si se cierra desde el Administrador de tareas con todo lo suyo, también vuelve");
       } finally {
         if (!p.HasExited) p.Kill();
         Instalador.Desinstalar();
@@ -1101,10 +1106,10 @@ static partial class Pruebas {
         await pedir("cuéntame algo del sol");
         Comprobar(Cerebro.Turnos.Last().Texto.Length > 10, "Conversa con la IA local o dice que no la hay: " + Cerebro.Turnos.Last().Texto);
         Foto(charla, Path.Combine(carpeta, "charla-ia.png"), 400, charla.ActualHeight, 1);
-        var pestana = Arbol(charla).OfType<RadioButton>().First(b => "Preguntas".Equals(b.Content));
+        var pestana = Arbol(charla).OfType<RadioButton>().First(b => "Chat".Equals(b.Content));
         pestana.IsChecked = true;
         await Task.Delay(300);
-        Comprobar(Cerebro.General && Cerebro.Turnos.Count == 0, "«Preguntas» abre el otro chat, vacío");
+        Comprobar(Cerebro.General && Cerebro.Turnos.Count == 0, "«Chat» abre el otro chat, vacío");
         Foto(charla, Path.Combine(carpeta, "charla-general.png"), 400, charla.ActualHeight, 1);
         await pedir("qué tal día hace mañana para subir la maliciosa");
         Foto(charla, Path.Combine(carpeta, "charla-tiempo.png"), 400, charla.ActualHeight, 1);

@@ -115,7 +115,7 @@ partial class Ventana {
     menu.Items.Add("Configuración", null, (s, e) => AbrirConfiguracion());
     menu.Items.Add("Hablar con el asistente", null, (s, e) => AbrirAsistente());
     menu.Items.Add("Buscar aplicaciones", null, (s, e) => AbrirLanzador());
-    menu.Items.Add("Salir hasta el próximo inicio", null, (s, e) => Application.Current.Shutdown());
+    menu.Items.Add("Cerrar Horizonte por ahora", null, (s, e) => Application.Current.Shutdown());
     icono.ContextMenuStrip = menu;
     icono.MouseClick += (s, e) => { if (e.Button == Forms.MouseButtons.Left) Mostrar(); };
     Application.Current.Exit += (s, e) => icono.Dispose();
@@ -132,7 +132,7 @@ partial class Ventana {
     if (!Pref.BarraPropia) Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => Intentar(() => Lanzador.Apps())));   // la barra ya la lee
     vigia.Tick += (s, e) => Refrescar();
     var atenta = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
-    atenta.Tick += (s, e) => Automatico.Latir(this);
+    atenta.Tick += (s, e) => { if (barras.Count > 0) Intentar(BarraWindows.Vigilar); Automatico.Latir(this); };
     atenta.Tick += (s, e) => Intentar(() => {
       var antes = Consejero.Actual == null ? null : Consejero.Actual.Id;
       if (IA.Modo() != 2 || Gaming.Activo || Automatico.Silencio(DateTime.Now, Sol.Actual)) Consejero.Actual = null; else Consejero.Mirar();

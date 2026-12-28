@@ -10,8 +10,8 @@ using System.Windows;
 [assembly: AssemblyTitle("Horizonte")]
 [assembly: AssemblyProduct("Horizonte")]
 [assembly: AssemblyDescription("Windows, más limpio y más fácil")]
-[assembly: AssemblyVersion("1.0.9.0")]
-[assembly: AssemblyFileVersion("1.0.9.0")]
+[assembly: AssemblyVersion("1.0.10.0")]
+[assembly: AssemblyFileVersion("1.0.10.0")]
 
 static class Programa {
   public static double ArranqueMs;
@@ -76,8 +76,7 @@ static class Programa {
     } catch (Exception) { }   // solo es una mejora: sin ella arranca igual
     try {
       if (modo == "--barra") {   // si Horizonte muere, la barra de Windows vuelve
-        try { Process.GetProcessById(int.Parse(args[1])).WaitForExit(); } catch (ArgumentException) { }
-        BarraWindows.Mostrar(true);
+        BarraWindows.Esperar(int.Parse(args[1]), args.Length > 2);
         return 0;
       }
       if (modo == "--vigilar") { Gaming.EsperarYRestaurar(int.Parse(args[1])); return 0; }

@@ -83,7 +83,7 @@ static class Internet {
     return r;
   }
   // Charlar, escribir o traducir no necesita buscar: la pregunta se queda en casa.
-  static readonly Regex DeCasa = new Regex(@"^\W*(?:(?:me |puedes |podrias |quiero que |por favor )*(?:escrib|redact|cuenta(?:me)? un|inventa|traduc|resum|corrig|haz(?:me)? un|dame ideas|imagina)|gracias|hola|como estas|que tal|te (?:quiero|gusta)|estoy (?:triste|aburrid|cansad))|\bchiste\b|\bpoema\b|\bcontrasena\b");
+  static readonly Regex DeCasa = new Regex(@"^\W*(?:(?:me |puedes |podrias |quiero que |por favor )*(?:escrib|redact|cuenta(?:me)? un|inventa|traduc|resum|corrig|haz(?:me)? un|dame ideas|imagina)|gracias|hola|me llamo|mi nombre|soy|tengo|vivo|recuerda|como estas|que tal|te (?:quiero|gusta)|estoy (?:triste|aburrid|cansad))|\b(?:como me llamo|donde vivo|te he dicho|te dije|me has dicho|hemos hablado)\b|\bchiste\b|\bpoema\b|\bcontrasena\b");
   public static bool Toca(string pregunta) { var t = Ayuda.Llano(pregunta); return !DeCasa.IsMatch(t) && Regex.Matches(t, @"\w+").Count >= 2; }
   // Lo que verá el modelo, o "" si no hay red: entonces contesta con lo que sabe.
   public static string ParaIA(string pregunta) {

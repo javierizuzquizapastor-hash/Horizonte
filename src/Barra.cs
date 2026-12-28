@@ -62,11 +62,28 @@ static class BarraWindows {
     poner(DeWindows_());
     for (var w = IntPtr.Zero; (w = FindWindowEx(IntPtr.Zero, w, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero; ) poner(w);
   }
-  static Process vigilante;   // con uno basta: espera a que Horizonte termine
+  static string Guardia(int id) { return "Local\\HorizonteBarra" + id; }
+  // Un proceso aparte que espera a que Horizonte termine. Con uno basta; si alguien lo cierra, se pone otro.
   public static void Vigilar() {
-    if (vigilante != null && !vigilante.HasExited) return;
-    var yo = Process.GetCurrentProcess();
-    vigilante = Process.Start(new ProcessStartInfo(yo.MainModule.FileName, "--barra " + yo.Id) { UseShellExecute = false });
+    using (var yo = Process.GetCurrentProcess()) {
+      System.Threading.Mutex hay;
+      if (System.Threading.Mutex.TryOpenExisting(Guardia(yo.Id), out hay)) { hay.Dispose(); return; }
+      Process.Start(new ProcessStartInfo(yo.MainModule.FileName, "--barra " + yo.Id) { UseShellExecute = false }).Dispose();
+    }
+  }
+  // El Administrador de tareas cierra un programa con todos los que ha abierto. Por eso el que abre Horizonte abre a
+  // otro y termina: el que queda ya no cuelga de nadie y puede devolver la barra.
+  public static void Esperar(int id, bool suelto) {
+    if (!suelto) {
+      using (var yo = Process.GetCurrentProcess()) Process.Start(new ProcessStartInfo(yo.MainModule.FileName, "--barra " + id + " suelto") { UseShellExecute = false }).Dispose();
+      return;
+    }
+    bool primero;
+    using (new System.Threading.Mutex(true, Guardia(id), out primero)) {
+      if (!primero) return;
+      try { using (var p = Process.GetProcessById(id)) p.WaitForExit(); } catch (ArgumentException) { }
+      Mostrar(true);
+    }
   }
   // Qué aplicación es una ventana, con el mismo identificador que usa Inicio, para juntarla con su anclada.
   [StructLayout(LayoutKind.Sequential)] struct Clave { public Guid Formato; public int Numero; }
@@ -342,6 +359,7 @@ class VentanaBarra : Window {
     entrada("Administrador de tareas", () => Lanzador.Uri(Entorno.Sistema("taskmgr.exe")));
     entrada("Personalizar la barra", () => { v.Mostrar(); v.Ir(Ventana.PaginaDeIslas); });
     entrada("Usar la barra de Windows", () => { v.Pref.PonerBarra(false); v.Pref.Guardar(); v.Escritorio(); });
+    entrada("Cerrar Horizonte por ahora", Application.Current.Shutdown);
     ContextMenu = menu;
 
     centro = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };

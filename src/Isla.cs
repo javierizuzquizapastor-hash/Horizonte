@@ -132,6 +132,7 @@ class VentanaIsla : Window {
     for (int i = 0; i < IA.Modos.Length; i++) { int n = i; entrada((IA.Modo() == n ? "✓  " : "     ") + "Asistente: " + Char.ToLower(IA.Modos[n][0]) + IA.Modos[n].Substring(1), () => { v.PonerModo(n); Llenar(); }); }
     entrada("     Elegir qué sale aquí", () => { Plegar(); v.Mostrar(); v.Ir(Ventana.PaginaDeIslas); });
     entrada("     Configuración", () => { Plegar(); v.AbrirConfiguracion(); });
+    entrada("     Cerrar Horizonte por ahora", Application.Current.Shutdown);
     m.IsOpen = true;
   }
 
