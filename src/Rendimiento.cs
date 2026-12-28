@@ -11,6 +11,7 @@ sealed class Muestra {
   public double? Cpu, Disco, Red, Gpu;   // null = "no disponible"
   public long RamTotal, RamLibre, Propio;
   public List<Tuple<string, double, long>> Procesos;   // nombre, % CPU, bytes
+  public List<Sonda> Sondas = new List<Sonda>();
 }
 
 sealed class Monitor : IDisposable {
@@ -89,7 +90,7 @@ sealed class Monitor : IDisposable {
       m.Gpu = Gpu();
     }
     using (var yo = Process.GetCurrentProcess()) m.Propio = yo.WorkingSet64;
-    if (conProcesos) m.Procesos = Procesos(delta);
+    if (conProcesos) { m.Procesos = Procesos(delta); m.Sondas = Calor.Sondas(); }
     return m;
   }
   List<Tuple<string, double, long>> Procesos(double delta) {
@@ -141,45 +142,5 @@ static class Medicion {
     var csv = Path.Combine(Carpeta, "mediciones.csv");
     var l = (File.Exists(csv) ? File.ReadAllLines(csv) : new string[0]).Skip(1).Select(x => x.Split(';')).Where(x => x.Length == 5).Reverse().Take(6).ToList();
     return l.Count == 0 ? "Todavía no hay mediciones." : String.Join("\n", l.Select(x => x[0].Substring(0, Math.Min(16, x[0].Length)) + " · " + x[1] + " · " + x[2] + " procesos, " + x[3] + " MB de memoria en uso"));
-  }
-}
-
-// La temperatura: la que Windows deja leer sin permisos y, si está abierto, la de MSI Afterburner. Muchos equipos no dan ninguna.
-static class Calor {
-  // Qué es, grados y a partir de cuántos es demasiado.
-  public static List<Tuple<string, double, double>> Leer() {
-    var l = new List<Tuple<string, double, double>>();
-    try {
-      using (var f = System.IO.MemoryMappedFiles.MemoryMappedFile.OpenExisting("MAHMSharedMemory", System.IO.MemoryMappedFiles.MemoryMappedFileRights.Read))
-      using (var s = f.CreateViewStream(0, 0, System.IO.MemoryMappedFiles.MemoryMappedFileAccess.Read)) {
-        var b = new byte[Math.Min(s.Length, 4 << 20)];
-        s.Read(b, 0, b.Length);
-        l.AddRange(DeAfterburner(b));
-      }
-    } catch (FileNotFoundException) { } catch (UnauthorizedAccessException) { } catch (IOException) { }
-    if (l.Count > 0) return l;
-    try {
-      using (var q = new System.Management.ManagementObjectSearcher("SELECT Temperature FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation"))
-      using (var r = q.Get()) {
-        double mas = 0;
-        foreach (System.Management.ManagementObject o in r) using (o) mas = Math.Max(mas, Convert.ToDouble(o["Temperature"]) - 273.15);
-        if (mas > 0 && mas < 125) l.Add(Tuple.Create("Tu equipo", mas, 92.0));
-      }
-    } catch (System.Management.ManagementException) { }
-    return l;
-  }
-  public static List<Tuple<string, double, double>> DeAfterburner(byte[] b) {
-    var l = new List<Tuple<string, double, double>>();
-    if (b.Length < 32 || BitConverter.ToUInt32(b, 0) != 0x4D41484D) return l;
-    long inicio = BitConverter.ToUInt32(b, 8), n = BitConverter.ToUInt32(b, 12), tam = BitConverter.ToUInt32(b, 16);
-    if (tam < 1324) return l;
-    for (long i = 0; i < n && inicio + (i + 1) * tam <= b.Length; i++) {
-      int en = (int)(inicio + i * tam);
-      var id = BitConverter.ToUInt32(b, en + 1320);
-      var grados = BitConverter.ToSingle(b, en + 1300);
-      if ((id != 0x80 && id != 0) || !(grados > 0 && grados < 125)) continue;   // sin dato pone un número enorme
-      l.Add(id == 0 ? Tuple.Create("Tu tarjeta gráfica", (double)grados, 90.0) : Tuple.Create("Tu procesador", (double)grados, 93.0));
-    }
-    return l;
   }
 }

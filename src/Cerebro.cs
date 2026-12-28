@@ -18,7 +18,7 @@ sealed class Rutina {
 sealed class AjustesAsistente {
   public string Nombre = "Sol", Persona = "", Tono = "Cercano", Tamano = "Mediano", Forma = "Sol", Color = "Miel", Reposo = "Se queda asomada", Atajo = "Ctrl+Alt+S", Avisos = "Todo", Instrucciones = "", Ciudad = "";
   public string SilencioDe = "22:00", SilencioA = "08:00";
-  public bool Visible = true, Silencio, Oir, Voz, Confirmar, Recordar = true, Presentado;
+  public bool Visible = true, Silencio, Oir, Voz, Confirmar, Recordar = true, Presentado, General;   // General: el chat a la vista es el de preguntas, no el del equipo
   public int Opacidad = 100;
   public double X = -1;   // -1 = en su sitio de siempre
   public List<string> Temas = new List<string> { "seguridad", "rendimiento", "disco", "bateria", "inicio", "descargas" };
@@ -71,9 +71,22 @@ sealed class Idea {
 }
 
 static class Cerebro {
-  static string Fichero { get { return Entorno.Ruta("charla.json"); } }
-  static List<Turno> turnos;
-  public static List<Turno> Turnos { get { return turnos ?? (turnos = Sol.Actual.Recordar ? Guardado.Leer<List<Turno>>(Fichero) : new List<Turno>()); } }
+  // Dos chats, cada uno con su memoria: el del equipo y el de preguntas de todo tipo.
+  static readonly string[] Ficheros = { "charla.json", "charla-general.json" };
+  static readonly List<Turno>[] turnos = new List<Turno>[2];
+  public static bool General { get { return Sol.Actual.General; } }
+  static int Cual { get { return General ? 1 : 0; } }
+  static string Fichero { get { return Entorno.Ruta(Ficheros[Cual]); } }
+  public static List<Turno> Turnos { get { return turnos[Cual] ?? (turnos[Cual] = Sol.Actual.Recordar ? Guardado.Leer<List<Turno>>(Fichero) : new List<Turno>()); } }
+  // Lo que estuviera a medias se queda en su chat: no puede acabar escrito en el otro.
+  public static void Cambiar(bool general) {
+    if (general == General) return;
+    Voz.Callar(); IA.Cancelar(); vez++;
+    Pensando = false; pendiente = null; cola.Clear();
+    Turnos.RemoveAll(t => !t.Mio && t.Texto.Length == 0);
+    Sol.Actual.General = general; Sol.Guardar();
+    Avisar();
+  }
   public static event Action Cambio;            // hay algo nuevo que pintar
   public static event Action<Turno> Creciendo;  // la IA va escribiendo ese turno
   public static bool Pensando;
@@ -95,9 +108,13 @@ static class Cerebro {
     // Los botones no se guardan: fuera de su momento no deben poder pulsarse.
     if (Sol.Actual.Recordar) Guardado.Escribir(Fichero, Turnos.Where(t => t.Texto.Length > 0).Select(t => new Turno { Mio = t.Mio, Texto = t.Texto, Datos = t.Datos }).ToList());
   }
-  public static void Olvidar() {
-    Turnos.Clear(); pendiente = null; cola.Clear();
-    foreach (var f in new[] { Fichero, Fichero + ".bak" }) File.Delete(f);
+  // Los dos chats; con uno, solo ese.
+  public static void Olvidar(bool soloEste = false) {
+    pendiente = null; cola.Clear();
+    for (int i = 0; i < 2; i++) if (!soloEste || i == Cual) {
+      turnos[i] = new List<Turno>();
+      foreach (var f in new[] { Entorno.Ruta(Ficheros[i]), Entorno.Ruta(Ficheros[i] + ".bak") }) File.Delete(f);
+    }
     Avisar();
   }
   public static Turno Contestar(Contestacion c) {
@@ -113,8 +130,9 @@ static class Cerebro {
   static readonly Regex Abierta = new Regex(@"^(por que|porque|que me (recomiendas|aconsejas)|que (harias|opinas|crees)|deberia|me conviene|merece la pena|puedo (jugar|editar|usar|poner)|como (puedo|hago para) (mejorar|que)|es (bueno|suficiente|normal))\b");
   public static Idea Entender(string texto) {
     var exacta = Acciones.Exacta(texto);
-    if (exacta != null) return new Idea { Accion = exacta.Accion, Dato = exacta.Dato, Segura = true };
+    if (exacta != null && (!General || exacta.Accion.Riesgo > 0 || exacta.Accion.Grupo == "Día a día" || exacta.Accion.Grupo == "Horizonte")) return new Idea { Accion = exacta.Accion, Dato = exacta.Dato, Segura = true };
     var idea = new Idea();
+    if (General) return idea;   // aquí una orden clara se cumple, pero lo que solo se parece a algo del equipo es para la IA
     var guia = Ayuda.Buscar(texto);
     var parecidas = Acciones.Parecidas(texto);
     idea.Quizas = parecidas.Where(p => p.Parecido >= 0.4).Select(p => p.Accion).Take(2).ToList();
@@ -157,7 +175,7 @@ static class Cerebro {
     foreach (var t in Turnos) t.Botones.Clear();
     Anadir(new Turno { Mio = true, Texto = texto });
     try {
-      if (ArreglaEso.IsMatch(Llana(texto)) && !(pendiente != null && Generica.IsMatch(Llana(texto)))) {
+      if (!General && ArreglaEso.IsMatch(Llana(texto)) && !(pendiente != null && Generica.IsMatch(Llana(texto)))) {
         var consejo = Consejero.Actual;
         if (consejo != null && consejo.Orden != null) ofrecido.Add(consejo.Orden);
         var orden = Arreglo(ofrecido, texto);
@@ -184,7 +202,7 @@ static class Cerebro {
   static async Task Atender(string texto, Ventana v) {
     var corto = Ayuda.Llano(texto).Trim('.', '!', '¡', ' ');
     bool si = Regex.IsMatch(corto, "^(si|vale|ok|claro|hazlo|adelante|dale|venga|por favor)$") || pendiente != null && Generica.IsMatch(Llana(texto)), no = Regex.IsMatch(corto, "^(no|ahora no|mejor no|dejalo|cancela)$");
-    var consejo = Consejero.Actual;
+    var consejo = General ? null : Consejero.Actual;
     if (si && pendiente != null) { var hacer = pendiente; pendiente = null; hacer(); return; }
     if (no && pendiente != null) { pendiente = null; Contestar("Vale, no hago nada."); return; }
     pendiente = null;
@@ -204,6 +222,7 @@ static class Cerebro {
     int mia = vez;
     while (mia == vez && cola.Count > 0) {
       var texto = cola.Dequeue();
+      texto = Clima.Sigue(texto) ?? texto;
       var hecho = Ordenes.Cumplir(Acciones.Directo(texto), v);
       if (hecho != null) { Contestar(hecho); continue; }
       var idea = Entender(texto);
@@ -270,6 +289,7 @@ static class Cerebro {
         var p = partes[1].Split(new[] { '|' }, 2);
         var a = Acciones.De(p[0]);
         if (a == null) throw new InvalidOperationException("No conozco esa acción.");
+        if (a.Grupo != "Día a día") Cambiar(false);   // lo del equipo se contesta en su chat
         // Pulsar el botón ya es pedirlo; lo que no tiene vuelta atrás se pregunta igual.
         if (a.Riesgo == 2) await Pedir(a, p.Length > 1 ? p[1] : "", v); else await Hacer(a, p.Length > 1 ? p[1] : "", v);
       } else if (partes[0] == "varias") {
@@ -279,7 +299,8 @@ static class Cerebro {
         await Task.Run(() => Programa.Revertir(e => ids.Contains(e.Id)));
         if (v != null) { v.Pref.Tema = Preferencias.Leer().Tema; Estilo.Aplicar(v.Pref); }
         Contestar("Deshecho. Está como antes.");
-      } else if (partes[0] == "ia") { IA.Cancelar(); vez++; await Conversar(partes[1], v, new List<Accion>()); }
+      } else if (partes[0] == "pc") { Cambiar(false); Decir(partes[1], v); return; }
+      else if (partes[0] == "ia") { IA.Cancelar(); vez++; await Conversar(partes[1], v, new List<Accion>()); }
       else Llevar(orden, v);
     } catch (Exception ex) { Registro.Anotar(ex.ToString()); Contestar("No he podido: " + ex.Message); }
     Avisar();
@@ -301,9 +322,10 @@ static class Cerebro {
     if (!Sigue(texto) || hace.TotalMinutes > 10) return new List<Tuple<bool, string>>();
     return l.Where(t => t.Texto.Length > 0).Reverse().Skip(1).Take(2).Reverse().Select(t => Tuple.Create(t.Mio, t.Texto.Length > 400 ? t.Texto.Substring(0, 400) : t.Texto)).ToList();
   }
+  static readonly Regex DelEquipo = new Regex(@"\b(?:mi|este|el) (?:pc|ordenador|equipo|portatil|grafica|procesador|disco)\b");
   static async Task Conversar(string texto, Ventana v, List<Accion> quizas) {
     // Un modelo pequeño se equivoca con los datos del equipo: eso lo contesta quien lo ha medido.
-    var tema = HayIA && IA.ModeloGrande() ? null : Diagnostico.Tema(texto);
+    var tema = General || HayIA && IA.ModeloGrande() ? null : Diagnostico.Tema(texto);
     if (tema != null) { await Hacer(Acciones.De(tema), "", v); return; }
     if (!HayIA) {
       var c = new Contestacion { Texto = "Para eso no tengo una respuesta preparada." };
@@ -314,18 +336,20 @@ static class Cerebro {
       return;
     }
     var previos = Previos(Turnos, texto, DateTime.Now - anterior);
-    var consejo = previos.Count > 0 ? Consejero.Actual : null;
+    bool general = General;
+    var consejo = previos.Count > 0 && !general ? Consejero.Actual : null;
     int mia = vez, tanda = IA.Tanda;
     Pensando = true;
     var turno = Anadir(new Turno());
     try {
       Action<string> parcial = s => App(() => { if (mia != vez) return; turno.Texto = s; if (Creciendo != null) Creciendo(turno); });
-      var r = await Task.Run(() => IA.Preguntar(texto, parcial, consejo == null ? null : "Aviso que Horizonte acaba de mostrar: " + consejo.Texto, previos, tanda));
+      var r = await Task.Run(() => IA.Preguntar(texto, parcial, consejo == null ? null : "Aviso que Horizonte acaba de mostrar: " + consejo.Texto, previos, tanda, general));
       // Detrás de los trozos que aún estén en cola, para que ninguno pise el final.
       App(() => {
         if (mia != vez) { Quitar(turno); return; }
         turno.Datos = r.Datos.Length > 0 ? r.Datos : previos.Count > 0 ? "Solo tu pregunta y lo último que hemos hablado." : "Solo tu pregunta.";
         foreach (var q in quizas) turno.Botones.Add(new[] { q.Nombre, "hacer:" + q.Id });
+        if (general && DelEquipo.IsMatch(Ayuda.Llano(texto))) turno.Botones.Add(new[] { "Mirarlo en mi PC", "pc:" + texto });
         if (r.Datos.StartsWith(Internet.Marca)) turno.Botones.Add(new[] { "Ver la búsqueda", "hacer:web|" + texto });
         turno.Texto = r.Texto; Pensando = false; Guardar(); Avisar(); if (Sol.Actual.Voz) Voz.Hablar(r.Texto);
       });

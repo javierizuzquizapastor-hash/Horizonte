@@ -77,6 +77,12 @@ partial class Ventana {
     Texto(Environment.MachineName + " · " + Entorno.Windows);
     Medidor cpu = new Medidor(pagina), ram = new Medidor(pagina), disco = new Medidor(pagina);
     var estado = Texto("");
+    Titulo("Temperaturas");
+    var calores = Enumerable.Range(0, 6).Select(i => new Medidor(pagina)).ToList();
+    foreach (var c in calores) c.Poner("", null, "");
+    var sinCalor = Texto("Midiendo…");
+    var medidor = Boton(Fila(), "Ver también la del procesador", () => { AbrirAsistente(); Cerebro.Cumplir("hacer:temperatura", this); });
+    medidor.Visibility = Visibility.Collapsed;
     var total = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)).TotalSize / 1073741824.0;
     Action<Muestra> pintar = m => {
       var libre = IA.DiscoGB();
@@ -87,7 +93,13 @@ partial class Ventana {
     var inicial = new Muestra();
     Monitor.Memoria(out inicial.RamTotal, out inicial.RamLibre);
     pintar(inicial);
-    alMedir = pintar;
+    alMedir = m => {
+      pintar(m);
+      for (int i = 0; i < calores.Count; i++) if (i < m.Sondas.Count) calores[i].Poner(m.Sondas[i].Corto, m.Sondas[i].Grados / 100, m.Sondas[i].Dice); else calores[i].Poner("", null, "");
+      sinCalor.Text = T(m.Sondas.Count == 0 ? "Este equipo no deja leer ninguna temperatura." : "");
+      sinCalor.Visibility = m.Sondas.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+      medidor.Visibility = Calor.FaltaProcesador(m.Sondas) ? Visibility.Visible : Visibility.Collapsed;
+    };
 
     Titulo("Accesos");
     var f = Fila();
@@ -528,7 +540,7 @@ partial class Ventana {
     Texto(a.Activa ? "La IA está encendida. Solo ocupa memoria mientras responde." : "La IA está apagada y no ocupa memoria.");
     Texto("Se le pregunta en el asistente. Piensa en tu equipo, y debajo de cada respuesta se puede ver qué datos ha usado.");
     Marca(pagina, "Buscar en internet lo que no sepa", a.Internet, si => { a.Internet = si; IA.Guardar(a); });
-    Texto("Solo sale tu pregunta, sin nombre ni datos del equipo: va al buscador DuckDuckGo (o a Wikipedia y Bing si no contesta). El tiempo lo mira en Open-Meteo.");
+    Texto("Solo sale tu pregunta, sin nombre ni datos del equipo: va al buscador DuckDuckGo (o a Wikipedia y Bing si no contesta). El tiempo lo mira en Open-Meteo y los sitios que no conoce, en Photon (OpenStreetMap).");
     var p = Fila();
     Boton(p, "Preguntar al asistente", () => AbrirAsistente()).Style = Estilo.De("Principal");
     Boton(p, "Personalizar el asistente", () => Ir(PaginaDeSol));

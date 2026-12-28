@@ -46,7 +46,7 @@ partial class Ventana {
     Texto("Dónde va:");
     var sitios = new[] { "Izquierda", "Centro", "Derecha" };
     Elegir("sitio", sitios, Array.IndexOf(sitios, Pref.IslaSitio), n => { Pref.IslaSitio = sitios[n]; Pref.Guardar(); if (isla != null) isla.Colocar(); });
-    Marca(pagina, "Ver procesador y memoria junto a la hora", Pref.IslaDatos, si => { Pref.IslaDatos = si; Pref.Guardar(); });
+    Marca(pagina, "Ver procesador, temperatura y memoria junto a la hora", Pref.IslaDatos, si => { Pref.IslaDatos = si; Pref.Guardar(); });
     Texto("Qué aparece al abrirla:");
     Casillas(VentanaIsla.Modulos, Pref.IslaModulos.ToList(), l => { Pref.IslaModulos = l; Pref.Guardar(); });
 

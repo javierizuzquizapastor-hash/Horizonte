@@ -448,7 +448,7 @@ static partial class Pruebas {
     dato(32 + 1324 + 1320, 0x00); BitConverter.GetBytes(60f).CopyTo(mahm, 32 + 1324 + 1300);
     dato(32 + 2648 + 1320, 0x80); BitConverter.GetBytes(Single.MaxValue).CopyTo(mahm, 32 + 2648 + 1300);
     var grados = Calor.DeAfterburner(mahm);
-    Comprobar(grados.Count == 2 && grados[0].Item1 == "Tu procesador" && grados[0].Item2 == 95 && grados[1].Item2 == 60 && Calor.DeAfterburner(new byte[40]).Count == 0, "Lee las temperaturas de MSI Afterburner y descarta lo que no lo sea");
+    Comprobar(grados.Count == 2 && grados[0].Nombre == "Tu procesador" && grados[0].Grados == 95 && grados[1].Grados == 60 && grados[1].Dice == "60 °C" && Calor.DeAfterburner(new byte[40]).Count == 0, "Lee las temperaturas de MSI Afterburner y descarta lo que no lo sea");
     Anotar("INFO", "Temperaturas de este equipo: " + (Calor.Leer().Count == 0 ? "no las da" : String.Join(", ", Calor.Leer().Select(x => x.Item1 + " " + x.Item2))));
     var antes = IA.Ajustes();
     IA.PonerModo(2);
@@ -987,6 +987,7 @@ static partial class Pruebas {
     salida = new StringBuilder();
     apartado = "5.1";
     var pref = new Preferencias { Animaciones = false, GamingAutomatico = false };
+    Calor.DeMuestra = new List<Sonda> { new Sonda { Nombre = "Tu tarjeta gráfica", Grados = 61, Limite = 90, Mas = " · 1450 rpm · consumo al 50 %" }, new Sonda { Nombre = "Tu disco de muestra SSD 980 1TB", Grados = 44, Limite = 70 } };
     Estilo.Aplicar(pref);
     var v = new Ventana(pref) { ShowInTaskbar = false };
     v.Loaded += async (s, e) => {
@@ -1006,7 +1007,7 @@ static partial class Pruebas {
           for (int i = 0; i < Ventana.Secciones.Length; i++) {
             v.Ir(i);
             v.UpdateLayout();
-            await Task.Delay(i == 5 ? 3500 : 500);
+            await Task.Delay(i == 5 ? 3500 : i == 0 ? 2800 : 500);
             foreach (var x in escalas) {
               v.Width = x.Item2; v.Height = x.Item3;
               await Task.Delay(150);
@@ -1100,6 +1101,18 @@ static partial class Pruebas {
         await pedir("cuéntame algo del sol");
         Comprobar(Cerebro.Turnos.Last().Texto.Length > 10, "Conversa con la IA local o dice que no la hay: " + Cerebro.Turnos.Last().Texto);
         Foto(charla, Path.Combine(carpeta, "charla-ia.png"), 400, charla.ActualHeight, 1);
+        var pestana = Arbol(charla).OfType<RadioButton>().First(b => "Preguntas".Equals(b.Content));
+        pestana.IsChecked = true;
+        await Task.Delay(300);
+        Comprobar(Cerebro.General && Cerebro.Turnos.Count == 0, "«Preguntas» abre el otro chat, vacío");
+        Foto(charla, Path.Combine(carpeta, "charla-general.png"), 400, charla.ActualHeight, 1);
+        await pedir("qué tal día hace mañana para subir la maliciosa");
+        Foto(charla, Path.Combine(carpeta, "charla-tiempo.png"), 400, charla.ActualHeight, 1);
+        Cerebro.Cumplir("hacer:temperatura", v);
+        for (int i = 0; i < 100 && (Cerebro.Pensando || Cerebro.General); i++) await Task.Delay(100);
+        await Task.Delay(300);
+        Comprobar(!Cerebro.General && Cerebro.Turnos.Last().Texto.Contains("61 °C") && pestana.IsChecked == false, "La temperatura se contesta en el chat del PC: " + Cerebro.Turnos.Last().Texto);
+        Foto(charla, Path.Combine(carpeta, "charla-calor.png"), 400, charla.ActualHeight, 1);
         charla.Close();
         {
           int cruces = 0;

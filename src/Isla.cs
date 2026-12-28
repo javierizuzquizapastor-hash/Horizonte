@@ -14,7 +14,7 @@ using System.Windows.Threading;
 
 class VentanaIsla : Window {
   public static readonly string[][] Modulos = {
-    new[] { "ia", "Asistente (IA)" }, new[] { "equipo", "Datos del equipo" }, new[] { "sonido", "Volumen" },
+    new[] { "ia", "Asistente (IA)" }, new[] { "equipo", "Datos y temperaturas del equipo" }, new[] { "sonido", "Volumen" },
     new[] { "musica", "Música y vídeo" }, new[] { "energia", "Brillo y energía" }, new[] { "juego", "Modo juego" },
     new[] { "avisos", "Alarmas y temporizadores" }, new[] { "nota", "Nota rápida" } };
   // Una cosa a la vez: cada pestaña enseña lo suyo, y solo si se ha elegido tenerlo.
@@ -193,7 +193,8 @@ class VentanaIsla : Window {
         var mayor = m.Procesos.OrderByDescending(p => p.Item3).FirstOrDefault();
         texto.Text = "Procesador al " + Monitor.Pct(m.Cpu) + (m.Gpu == null ? "" : ", gráfica al " + Monitor.Pct(m.Gpu)) +
           "\nMemoria al " + (m.RamTotal == 0 ? "?" : (100 - 100 * m.RamLibre / m.RamTotal).ToString()) + " %, quedan " + Espacio.Tam(m.RamLibre) +
-          "\nDisco con " + IA.DiscoGB().ToString("0") + " GB libres" + (mayor == null ? "" : "\nLo que más usa: " + Diagnostico.Quien(mayor.Item1) + " (" + Espacio.Tam(mayor.Item3) + ")");
+          "\nDisco con " + IA.DiscoGB().ToString("0") + " GB libres" + (mayor == null ? "" : "\nLo que más usa: " + Diagnostico.Quien(mayor.Item1) + " (" + Espacio.Tam(mayor.Item3) + ")") +
+          "\n" + (m.Sondas.Count == 0 ? "Temperatura: sin dato" : String.Join("\n", m.Sondas.Take(5).Select(s => s.Corto + ": " + s.Dice)));
       } catch (Exception ex) { if (!Ui.Repetido(ex.Message, DateTime.Now)) Registro.Anotar(ex.ToString()); texto.Text = ex.Message; }
       midiendo = false;
     };
@@ -201,7 +202,10 @@ class VentanaIsla : Window {
     medidor.Tick += (s, e) => medir();
     medidor.Start();
     Dispatcher.BeginInvoke(DispatcherPriority.Background, medir);
-    Ui.Boton(en, "¿Por qué va así?", () => { Hablar(null); Cerebro.Cumplir("hacer:gasta", v); }).HorizontalAlignment = HorizontalAlignment.Left;
+    var fila = new WrapPanel();
+    en.Children.Add(fila);
+    Ui.Boton(fila, "¿Por qué va así?", () => { Hablar(null); Cerebro.Cumplir("hacer:gasta", v); });
+    Ui.Boton(fila, "Temperaturas", () => { Hablar(null); Cerebro.Cumplir("hacer:temperatura", v); });
   }
 
   public void Actualizar(bool pantallaCompleta) {
@@ -217,7 +221,8 @@ class VentanaIsla : Window {
         if (monitor == null) monitor = new Monitor();
         Muestra m;
         lock (monitor) m = monitor.Leer(false);
-        datosPastilla = "  ·  CPU " + Monitor.Pct(m.Cpu) + "  ·  RAM " + (m.RamTotal == 0 ? "?" : (100 - 100 * m.RamLibre / m.RamTotal).ToString()) + " %";
+        var calor = Calor.Sondas().OrderByDescending(s => s.Nombre == "Tu procesador").FirstOrDefault();   // la del procesador o, si no la hay, la gráfica
+        datosPastilla = "  ·  CPU " + Monitor.Pct(m.Cpu) + (calor == null ? "" : "  ·  " + (calor.Nombre == "Tu procesador" ? "" : calor.Nombre == "Tu tarjeta gráfica" ? "Gráfica " : "") + calor.Grados.ToString("0") + " °C") + "  ·  RAM " + (m.RamTotal == 0 ? "?" : (100 - 100 * m.RamLibre / m.RamTotal).ToString()) + " %";
       }
       texto += datosPastilla;
     }

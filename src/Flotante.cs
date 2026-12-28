@@ -17,10 +17,11 @@ class Charla : DockPanel {
   readonly StackPanel aviso = new StackPanel();
   readonly WrapPanel chips = new WrapPanel { Margin = new Thickness(0, 6, 0, 2) };
   readonly bool pequena;
-  readonly Turno antes;       // en la islita, una conversación de hace rato no ocupa sitio al abrirla
+  Turno antes;       // en la islita, una conversación de hace rato no ocupa sitio al abrirla
   FrameworkElement principio;  // donde empieza lo último: una respuesta larga se lee desde ahí
   Button micro;
   TextBlock pensando;
+  readonly RadioButton delPc = new RadioButton { Content = "Mi PC" }, general = new RadioButton { Content = "Preguntas" };
   Turno creciendo;
   TextBlock textoCreciendo;
   public readonly TextBox Caja = new TextBox { MaxLength = 600 };
@@ -31,6 +32,17 @@ class Charla : DockPanel {
     pequena = !double.IsInfinity(alto);
     if (pequena && (DateTime.Now - Cerebro.Ultima).TotalMinutes > 5) antes = Cerebro.Turnos.LastOrDefault();
     LastChildFill = true;
+    var cuales = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+    SetDock(cuales, Dock.Top);
+    Children.Add(cuales);
+    foreach (var x in new[] { delPc, general }) {
+      x.GroupName = "chat" + GetHashCode(); x.FontSize = 12.5; x.MinHeight = 30; x.Padding = new Thickness(12, 4, 12, 5); x.Margin = new Thickness(0, 0, 6, 0);
+      cuales.Children.Add(x);
+    }
+    delPc.ToolTip = "Preguntas y órdenes sobre este equipo";
+    general.ToolTip = "Dudas de cualquier tema, el tiempo y lo que haya en internet";
+    delPc.Checked += (s, e) => { if (Cerebro.General) { antes = null; Cerebro.Cambiar(false); } };
+    general.Checked += (s, e) => { if (!Cerebro.General) { antes = null; Cerebro.Cambiar(true); } };
     SetDock(aviso, Dock.Top);
     Children.Add(aviso);
 
@@ -86,19 +98,21 @@ class Charla : DockPanel {
   }
   public void Pintar() {
     aviso.Children.Clear();
-    var consejo = Consejero.Actual;
+    (Cerebro.General ? general : delPc).IsChecked = true;
+    var consejo = Cerebro.General ? null : Consejero.Actual;
     if (consejo != null) aviso.Children.Add(Tarjeta(consejo, v, () => { if (EsSitio(consejo.Orden)) AlIrse(); }));
     lista.Children.Clear();
     creciendo = null;
     var turnos = Cerebro.Turnos.Skip(antes == null ? 0 : Cerebro.Turnos.IndexOf(antes) + 1).ToList();
     principio = null;
-    if (turnos.Count == 0) Ui.Texto(lista, "Hola" + (Sol.Actual.Persona.Length > 0 ? ", " + Sol.Actual.Persona : "") + ". Pídeme algo con tus palabras o arrastra aquí un archivo para comprobarlo.");
+    if (turnos.Count == 0) Ui.Texto(lista, "Hola" + (Sol.Actual.Persona.Length > 0 ? ", " + Sol.Actual.Persona : "") + (Cerebro.General ? ". Pregúntame lo que quieras: el tiempo, una duda o algo que haya en internet." : ". Pídeme algo con tus palabras o arrastra aquí un archivo para comprobarlo."));
     foreach (var t in turnos.Skip(Math.Max(0, turnos.Count - (pequena ? 8 : 40)))) Uno(t);
     if (Cerebro.Pensando) { pensando = Ui.Texto(lista, turnos.Count > 0 && Consumiendo(turnos.Last()) ? "Pensando…" : "Trabajando…"); }
     chips.Children.Clear();
     if (!Cerebro.Pensando && (turnos.Count == 0 || turnos.Last().Botones.Count == 0)) {
-      foreach (var id in Sol.Actual.Chips.Take(pequena ? 2 : 6)) { var a = Acciones.De(id); if (a != null) Chip(a.Nombre, () => Cerebro.Cumplir("hacer:" + a.Id, v)); }
-      if (!pequena) foreach (var r in Sol.Actual.Rutinas) { var f = r.Frase; Chip(Sol.Mayuscula(f), () => Cerebro.Decir(f, v)); }
+      if (Cerebro.General) foreach (var f in new[] { "Qué tiempo hace hoy", "Cuéntame una curiosidad", "Recomiéndame una película" }.Take(pequena ? 2 : 3)) { var x = f; Chip(x, () => Cerebro.Decir(x, v)); }
+      else foreach (var id in Sol.Actual.Chips.Take(pequena ? 2 : 6)) { var a = Acciones.De(id); if (a != null) Chip(a.Nombre, () => Cerebro.Cumplir("hacer:" + a.Id, v)); }
+      if (!pequena && !Cerebro.General) foreach (var r in Sol.Actual.Rutinas) { var f = r.Frase; Chip(Sol.Mayuscula(f), () => Cerebro.Decir(f, v)); }
     }
     Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => {
       if (principio == null || Cerebro.Pensando || !principio.IsDescendantOf(lista)) visor.ScrollToEnd();
@@ -135,7 +149,7 @@ class Charla : DockPanel {
   }
 
   // Solo lo que abre otra cosa quita la conversación de en medio; lo demás se hace y se cuenta aquí mismo.
-  static bool EsSitio(string orden) { return orden != null && !orden.StartsWith("hacer:") && !orden.StartsWith("varias:") && !orden.StartsWith("deshacer:") && !orden.StartsWith("ia:") && orden != "si" && orden != "no"; }
+  static bool EsSitio(string orden) { return orden != null && !orden.StartsWith("hacer:") && !orden.StartsWith("varias:") && !orden.StartsWith("deshacer:") && !orden.StartsWith("ia:") && !orden.StartsWith("pc:") && orden != "si" && orden != "no"; }
   public static WrapPanel Botones(Turno t, Ventana v, Action<string> alPulsar, int max = int.MaxValue) {
     var fila = new WrapPanel();
     int van = 0;
@@ -187,7 +201,7 @@ class VentanaCharla : Window {
     };
     icono("\uE711", "Cerrar", Close);
     icono("\uE713", "Personalizar el asistente", () => { v.Mostrar(); v.Ir(Ventana.PaginaDeSol); });
-    icono("\uE74D", "Borrar la conversación", Cerebro.Olvidar);
+    icono("\uE74D", "Borrar esta conversación", () => Cerebro.Olvidar(true));
     cabeza.Children.Add(new TextBlock { Text = Sol.Actual.Nombre, FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
     cabeza.MouseLeftButtonDown += (s, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
     DockPanel.SetDock(cabeza, Dock.Top);

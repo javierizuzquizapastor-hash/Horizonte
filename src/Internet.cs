@@ -13,7 +13,7 @@ sealed class Encontrado { public string Titulo, Sitio, Texto; }
 
 static class Internet {
   public const string Marca = "Buscado en internet: ";
-  static string Bajar(string url) {
+  public static string Bajar(string url) {
     ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
     var p = (HttpWebRequest)WebRequest.Create(url);
     p.Timeout = p.ReadWriteTimeout = 6000;
@@ -97,32 +97,8 @@ static class Internet {
     }
   }
 
-  // ---------- el tiempo (open-meteo.com) ----------
   public static string Cielo(int codigo) {
     return codigo == 0 ? "despejado" : codigo <= 2 ? "algo de nubes" : codigo == 3 ? "nublado" : codigo <= 48 ? "niebla" : codigo <= 57 ? "llovizna" : codigo <= 67 ? "lluvia" : codigo <= 77 ? "nieve" : codigo <= 82 ? "chubascos" : codigo <= 86 ? "nevadas" : "tormenta";
   }
-  static Dictionary<string, object> Json(string s) { return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(s); }
-  static string N(object x) { return Math.Round(Convert.ToDouble(x, CultureInfo.InvariantCulture)).ToString("0"); }
-  public static string Contar(string lugar, string json) {
-    var j = Json(json);
-    var ahora = (Dictionary<string, object>)j["current"];
-    var dias = (Dictionary<string, object>)j["daily"];
-    Func<string, int, object> dia = (que, i) => ((System.Collections.ArrayList)dias[que])[i];
-    Func<int, string> uno = i => Cielo(Convert.ToInt32(dia("weather_code", i))) + ", entre " + N(dia("temperature_2m_min", i)) + " y " + N(dia("temperature_2m_max", i)) + " °C, " + N(dia("precipitation_probability_max", i) ?? 0) + " % de lluvia";
-    return "En " + lugar + " hay " + N(ahora["temperature_2m"]) + " °C, " + Cielo(Convert.ToInt32(ahora["weather_code"])) + ".\nHoy: " + uno(0) + ".\nMañana: " + uno(1) + ".";
-  }
-  public static Contestacion Tiempo(string ciudad) {
-    if (ciudad.Length == 0) ciudad = Sol.Actual.Ciudad;
-    if (ciudad.Length == 0) return "¿De qué ciudad? Dímelo así: «qué tiempo hace en Madrid». La recordaré para la próxima.";
-    try {
-      object sitios;
-      if (!Json(Bajar("https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=" + Uri.EscapeDataString(ciudad))).TryGetValue("results", out sitios)) return "No encuentro «" + ciudad + "».";
-      var s = (Dictionary<string, object>)((System.Collections.ArrayList)sitios)[0];
-      Func<string, string> grado = k => Convert.ToDouble(s[k], CultureInfo.InvariantCulture).ToString("0.##", CultureInfo.InvariantCulture);
-      var texto = Contar((string)s["name"], Bajar("https://api.open-meteo.com/v1/forecast?latitude=" + grado("latitude") + "&longitude=" + grado("longitude") +
-        "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=2"));
-      Sol.Actual.Ciudad = (string)s["name"]; Sol.Guardar();
-      return texto;
-    } catch (WebException) { return "Ahora no puedo mirar el tiempo: no hay conexión o el servicio no contesta."; }
-  }
+  public static Dictionary<string, object> Json(string s) { return new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(s); }
 }

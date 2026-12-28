@@ -162,7 +162,7 @@ static class Instalador {
     // Las sesiones de la islita lateral (TikTok, Spotify…) también se van.
     try { if (Directory.Exists(Entorno.Ruta("web"))) Directory.Delete(Entorno.Ruta("web"), true); }
     catch (Exception ex) { Registro.Anotar("No se pudo borrar la carpeta web: " + ex.Message); }
-    foreach (var f in new[] { "preferencias.json", "ia.json", "juegos.json", "anclados.json", "barra.json", "optimizado.json", "analisis.json", "juego-opciones.json", "avisos.json", "frenados.json", "asistente.json", "charla.json",
+    foreach (var f in new[] { "preferencias.json", "ia.json", "juegos.json", "anclados.json", "barra.json", "optimizado.json", "analisis.json", "juego-opciones.json", "avisos.json", "frenados.json", "asistente.json", "charla.json", "charla-general.json",
         "conjuntos.json", "copias.json", "crecimiento.json", "encendidos.json", "estante.json", "fijados.json", "partidas.json" })
       foreach (var x in new[] { f, f + ".bak" }) File.Delete(Entorno.Ruta(x));
     // Las notas, las tareas y lo que se movió de sitio son de la persona: se quedan.

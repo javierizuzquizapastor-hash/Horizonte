@@ -178,7 +178,7 @@ static class Herramientas {
     var o = OpcionesJuego.Leer(); o.Rtss = true; o.Ajustado = true; o.Guardar();   // si no se da el permiso, no llega aquí
   }
 
-  static void Abrir(string exe, string argumentos) {
+  public static void Abrir(string exe, string argumentos) {
     Process.Start(new ProcessStartInfo(exe, argumentos) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(exe) }).Dispose();
   }
   public static void Perfil(int n) {

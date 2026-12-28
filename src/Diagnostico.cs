@@ -219,6 +219,7 @@ static class Diagnostico {
     if (!va(@"\b(mi|mis|me|tengo|aqui|equipo|pc|ordenador|portatil|el disco)\b") || va(@"^\W*(?:que es|que son|que significa|como funciona)\b")) return null;
     if (va(@"\b(disco|espacio|sitio|almacenamiento)\b")) return "temporales";
     if (va(@"\b(lent[oa]s?|tirones|trabad[oa]|rendimiento|consum\w*|gasta\w*|memoria|ram|cpu|ventilador|calienta)\b")) return "gasta";
+    if (va(@"\b(temperaturas?|sobrecalient\w*)\b")) return "temperatura";
     if (va(@"\b(programas|aplicaciones|apps)\b")) return "programas-analizar";
     if (va(@"\b(componentes?|grafica|procesador|pantalla|hercios|piezas?)\b")) return "equipo";
     return va(@"\b(equipo|pc|ordenador|portatil)\b") && va("mejor|recomiend|aconsej|harias|cambi|ampli|optimiz|merece|compr|renov") ? "opinion" : null;
@@ -247,7 +248,9 @@ static class Diagnostico {
       return "Medido ahora. Repite esta conclusión con tus palabras, sin cambiar nombres ni números:\nLos programas que más memoria usan son " + String.Join(", ", top.Select(p => Quien(p.Item1) + " (" + Espacio.Tam(p.Item3) + ")")) + ". Quedan libres " + Monitor.GB(m.RamLibre) + ". Cerrar " + (top.Count == 0 ? "lo que no uses" : Quien(top[0].Item1)) + " si no lo usas es lo que más ayuda.";
     }
     if (propio && (general || va("componente|grafica|procesador|cpu|ram|memoria|pantalla|hercios|juego|jugar|fps|ampliar|comprar|potente"))) { var f = Leer(); l.Add(Texto(f)); l.AddRange(Puntos(f).Where(x => x.Estado > 0).Select(x => "Detectado: " + x.Texto)); }
-    if (general || va("lent|rendimiento|consum|gasta|memoria|ram|cpu|procesador|calient|ventilador|tiron|fps")) {
+    if (general || va("lent|rendimiento|consum|gasta|memoria|ram|cpu|procesador|calient|temperatura|ventilador|tiron|fps")) {
+      var calor = Calor.Sondas();
+      if (calor.Count > 0) l.Add("Temperaturas: " + String.Join("; ", calor.Select(s => s.Corto + " " + s.Dice)));
       var m = Medir(1000);
       l.Add("Ahora: procesador " + Monitor.Pct(m.Cpu) + ", gráfica " + Monitor.Pct(m.Gpu) + ", memoria libre " + Monitor.GB(m.RamLibre) + " de " + Monitor.GB(m.RamTotal) + "\nMás memoria: " + String.Join(", ", m.Procesos.OrderByDescending(p => p.Item3).Take(5).Select(p => p.Item1 + " " + (p.Item3 >> 20) + " MB")) +
         "\nMás procesador: " + String.Join(", ", m.Procesos.OrderByDescending(p => p.Item2).Take(3).Select(p => p.Item1 + " " + p.Item2.ToString("0") + " %")));

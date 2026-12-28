@@ -105,7 +105,8 @@ static class Acciones {
       "borra los archivos temporales|libera espacio|me quedo sin sitio|no me queda espacio en el disco|el disco está lleno|no me cabe nada más|limpia la basura|necesito hueco para guardar fotos|no puedo guardar más archivos",
       (x, v) => Espacio.Contar(Espacio.Mirar()), true),
     A("tirar", "Tu equipo", "Tirar un archivo a la papelera", 2, null, "", (x, v) => Espacio.APapelera(x), true, x => "¿Mando «" + Path.GetFileName(x) + "» a la papelera? Se puede recuperar hasta que la vacíes."),
-    A("temperatura", "Tu equipo", "Ver la temperatura", 0, @"^(?:que|cual|como|a que|mira|dime).*temperatura(?! (?:hace|hara)).*$|^(?:se )?(?:esta|estas)(?: muy| demasiado)? (?:caliente|calentando|sobrecalentando).*", "", (x, v) => Temperatura(), true),
+    A("temperatura", "Tu equipo", "Ver la temperatura", 0, @"^(?:que|cual|como|a que|mira|dime).*temperatura(?! (?:hace|hara|hay en (?!(?:mi|el|este)\b))).*$|^(?:se )?(?:esta|estas)(?: muy| demasiado)? (?:caliente|calentando|sobrecalentando).*", "", (x, v) => Temperatura(), true),
+    A("afterburner", "Tu equipo", "Abrir MSI Afterburner", 0, null, "", (x, v) => { var h = Herramientas.De("afterburner"); var exe = h.Encontrada(); if (exe == null) h.Instalar(); else Herramientas.Abrir(exe, ""); return exe == null ? "Sigue los pasos de la ventana negra. Al terminar, abre MSI Afterburner y vuelve a pedirme la temperatura." : "Abriéndolo. En unos segundos verás la temperatura del procesador en Estado y en la islita. Si no sale, actívala en Afterburner: Configuración → Monitorización → CPU temperature."; }),
     A("aligerar", "Tu equipo", "Hacer que un programa gaste menos", 0, @"^(?!cuanta|cuanto|que |quien)(?<x>[\w.+-]{2,30}) (?:me )?(?:consume|gasta|ocupa|usa|come)(?: mucha| demasiada| mucho)(?: memoria| ram)?$", "", (x, v) => Aligerar(x)),
     A("app-bien", "Tu equipo", "No avisar más de un programa", 1, null, "", (x, v) => { Consejero.Conocer("app " + x); return "Vale, no te vuelvo a avisar por " + x + "."; }),
     A("borrar-temporales", "Tu equipo", "Borrar los temporales", 2, null, "", (x, v) => Temporales.Borrar(Temporales.Carpeta), true, x => "Se borrarán los archivos temporales de más de un día. No se puede deshacer. ¿Los borro?"),
@@ -294,7 +295,7 @@ static class Acciones {
     A("fecha", "Día a día", "Decir la fecha y la hora", 0, @"^(?:que|dime la|dime que) (?:hora|dia|fecha)(?: es| es hoy| tenemos| hoy)?$|^a que (?:dia|hora) estamos$", "", (x, v) => DateTime.Now.ToString("'Son las' H:mm 'del' dddd, d 'de' MMMM 'de' yyyy.", new System.Globalization.CultureInfo("es-ES"))),
     A("cuenta", "Día a día", "Hacer una cuenta", 0, @"^(?:cuanto (?:es|son)|calcula|calculame)? ?(?<x>[\d\s.,+\-*/x×÷()]*\d\s*[+\-*/x×÷]\s*[\d(][\d\s.,+\-*/x×÷()]*|(?:el )?[\d.,]+ ?% de [\d.,]+)$", "", (x, v) => { var r = VentanaLanzador.Calcular(Regex.Replace(x.Trim(), @"^(?:el )?([\d.,]+) ?% de ([\d.,]+)$", "$2*$1/100")); return r == null ? "Esa cuenta no la entiendo." : x.Trim() + " = " + r; }),
     A("web", "Día a día", "Buscar en internet", 0, @"^(?:busca|buscar|buscame|mira)(?: en)? (?:internet|google|la web)(?: sobre)? (?<x>.+)$|^(?:busca|buscame) (?<x>.+) en (?:internet|google|la web)$", "", (x, v) => { Lanzador.Uri("https://www.google.com/search?q=" + Uri.EscapeDataString(x)); return "Abro el navegador con «" + x + "»."; }),
-    A("tiempo", "Día a día", "Mirar el tiempo", 0, @"^(?:(?:dime |mira )?(?:que |como |el |cual es el )?(?:tiempo|clima|temperatura)(?: (?:hace|hara|hay|va a hacer))?|va a llover|llueve|hace (?:frio|calor))(?: (?:hoy|manana|ahora))?(?: en (?<x>.+?))?(?: (?:hoy|manana|ahora))?$", "", (x, v) => Internet.Tiempo(x), true),
+    A("tiempo", "Día a día", "Mirar el tiempo", 0, Clima.Regla, "", (x, v) => Clima.Decir(x), true),
     A("instalar", "Día a día", "Instalar un programa", 0, @"^(?:instala|instalame|descarga|descargame|bajame|baja) (?:el |la )?(?:programa |aplicacion |app |juego )?(?<x>.+)$", "", (x, v) => {
         Lanzador.Uri("ms-windows-store://search/?query=" + Uri.EscapeDataString(x));
         return Texto("Te abro la Microsoft Store con «" + x + "»: es el sitio más seguro para instalar. Si lo descargas de una web, arrástrame el archivo y lo compruebo.").Con("Buscarlo en internet", "hacer:web|" + x + " página oficial"); }),
@@ -432,9 +433,14 @@ static class Acciones {
     return papelera > 1 << 20 ? r.Con("Vaciar la papelera", "hacer:papelera") : r;
   }
   static Contestacion Temperatura() {
-    var c = Calor.Leer();
-    if (c.Count == 0) return "Este equipo no me deja ver la temperatura. Si tienes MSI Afterburner abierto, la leo de ahí.";
-    return Texto(String.Join("\n", c.Select(x => x.Item1 + ": " + x.Item2.ToString("0") + " °C" + (x.Item2 >= x.Item3 ? ", demasiado." : ", normal.")))).Con("Ver qué gasta", "hacer:gasta");
+    var c = Calor.Sondas();
+    var r = Texto(c.Count == 0 ? "Este equipo no me deja leer ninguna temperatura." : String.Join("\n", c.Select(x => x.Corto + ": " + x.Dice + (x.Grados >= x.Limite ? "" : " · normal"))));
+    if (Calor.FaltaProcesador(c)) {
+      bool esta = Herramientas.De("afterburner").Encontrada() != null;
+      r.Texto += "\nLa del procesador no la da Windows, pero sí MSI Afterburner, que es gratuito. Mientras esté abierto, sale también aquí, en Estado y en la islita.";
+      r.Con(esta ? "Abrir MSI Afterburner" : "Instalar MSI Afterburner", "hacer:afterburner");
+    }
+    return r.Con("Ver qué gasta", "hacer:gasta");
   }
   static Contestacion Aligerar(string x) {
     var r = Alternativas.De(x) == null ? Texto("Si no lo estás usando, lo mejor es cerrarlo. Si tienes algo sin guardar, te preguntará.") : Alternativas.Contar(x);
