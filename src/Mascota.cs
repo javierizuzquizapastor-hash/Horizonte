@@ -23,6 +23,7 @@ class Figura : Viewbox {
   readonly DispatcherTimer reloj = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.7) };
   Canvas suenos = new Canvas();
   int vueltas;
+  Vector mira;
   bool pensando, dormida;
   // Se duerme cuando nadie toca el equipo en tres minutos. La de la página de ajustes, no.
   public bool Viva;
@@ -89,7 +90,9 @@ class Figura : Viewbox {
   }
 
   static DoubleAnimation Va(double de, double a, int ms) { return new DoubleAnimation(de, a, TimeSpan.FromMilliseconds(ms)) { AutoReverse = true, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }, FillBehavior = FillBehavior.Stop }; }
-  void Parpadear() { if (Estilo.Movimiento) parpado.BeginAnimation(ScaleTransform.ScaleYProperty, Va(1, 0.1, 80)); }
+  // Gestos de fondo: a 20 imágenes por segundo se ven igual y gastan mucho menos que a los hercios de la pantalla.
+  static DoubleAnimation Suave(DoubleAnimation a) { Timeline.SetDesiredFrameRate(a, 20); return a; }
+  void Parpadear() { if (Estilo.Movimiento) parpado.BeginAnimation(ScaleTransform.ScaleYProperty, Suave(Va(1, 0.1, 80))); }
   // Hacia dónde miran los ojos: lo justo para que se note, y nunca se salen de su sitio.
   public static Vector Mirada(Vector hacia) { double d = hacia.Length; return d < 30 ? new Vector() : hacia * (Math.Min(1, d / 400) * 2.4 / d); }
   void Vivir() {
@@ -101,8 +104,10 @@ class Figura : Viewbox {
     if (!GetCursorPos(out p)) return;
     var m = PointFromScreen(new Point(p.X, p.Y)) - new Point(ActualWidth / 2, ActualHeight / 2);
     var v_ = Mirada(m);
+    if ((v_ - mira).Length < 0.5) return;   // no se notaría
+    mira = v_;
     foreach (var x in new[] { Tuple.Create(TranslateTransform.XProperty, v_.X), Tuple.Create(TranslateTransform.YProperty, v_.Y) })
-      mirada.BeginAnimation(x.Item1, new DoubleAnimation(x.Item2, TimeSpan.FromMilliseconds(260)) { EasingFunction = new CubicEase() });
+      mirada.BeginAnimation(x.Item1, Suave(new DoubleAnimation(x.Item2, TimeSpan.FromMilliseconds(260)) { EasingFunction = new CubicEase() }));
   }
   public void Dormir(bool si) {
     if (si == dormida) return;
@@ -137,7 +142,7 @@ class Figura : Viewbox {
     if (si == pensando) return;
     pensando = si;
     if (!si || !Estilo.Movimiento) { brinco.BeginAnimation(TranslateTransform.YProperty, null); return; }
-    var vaiven = Va(0, -4, 420); vaiven.RepeatBehavior = RepeatBehavior.Forever;
+    var vaiven = Suave(Va(0, -4, 420)); vaiven.RepeatBehavior = RepeatBehavior.Forever;
     brinco.BeginAnimation(TranslateTransform.YProperty, vaiven);
   }
 }

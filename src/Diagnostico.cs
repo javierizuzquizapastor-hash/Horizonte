@@ -1,5 +1,5 @@
 // Los componentes, el rendimiento y las aplicaciones de este equipo, medidos en el momento, y lo que se deduce de ellos.
-// Leer no cambia nada y nada sale del equipo.
+// Leer no cambia nada y estos datos no salen del equipo.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.Eventing.Reader;

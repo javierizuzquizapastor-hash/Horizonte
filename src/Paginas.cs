@@ -526,7 +526,9 @@ partial class Ventana {
     var a = IA.Ajustes();
     Titulo("Asistente");
     Texto(a.Activa ? "La IA está encendida. Solo ocupa memoria mientras responde." : "La IA está apagada y no ocupa memoria.");
-    Texto("Se le pregunta en el asistente. Debajo de cada respuesta se puede ver qué datos ha recibido; nada sale del equipo.");
+    Texto("Se le pregunta en el asistente. Piensa en tu equipo, y debajo de cada respuesta se puede ver qué datos ha usado.");
+    Marca(pagina, "Buscar en internet lo que no sepa", a.Internet, si => { a.Internet = si; IA.Guardar(a); });
+    Texto("Solo sale tu pregunta, sin nombre ni datos del equipo: va al buscador DuckDuckGo (o a Wikipedia y Bing si no contesta). El tiempo lo mira en Open-Meteo.");
     var p = Fila();
     Boton(p, "Preguntar al asistente", () => AbrirAsistente()).Style = Estilo.De("Principal");
     Boton(p, "Personalizar el asistente", () => Ir(PaginaDeSol));

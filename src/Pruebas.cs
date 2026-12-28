@@ -395,6 +395,16 @@ static partial class Pruebas {
     Comprobar(Utiles.Entender("avísame en media hora", ahora) == ahora.AddMinutes(30) && Utiles.Entender("temporizador de una hora", ahora) == ahora.AddHours(1) &&
       Utiles.Entender("avísame en una hora y media", ahora) == ahora.AddMinutes(90) && Utiles.Entender("temporizador 2 horas y media", ahora) == ahora.AddMinutes(150) &&
       Utiles.Entender("pon una alarma a las 9", ahora) == ahora.Date.AddDays(1).AddHours(9), "Entiende «media hora», «una hora» y «hora y media»");
+    Func<string, string> cuando = s => { var c = Utiles.Entender(s, ahora); return c == null ? "nada" : c.Value.ToString("d HH:mm"); };
+    Func<string, string> casilla = s => { var c = Utiles.EnCasilla(s, ahora); return c == null ? "nada" : c.Value.ToString("d HH:mm"); };
+    var dichos = String.Join(" | ", new[] { "pon un temporizador de cinco minutos", "avísame en veinticinco minutos", "temporizador de cuarenta y cinco minutos", "temporizador de dos horas y media", "avísame en un cuarto de hora", "alarma a las siete y media", "alarma a las cinco de la tarde", "despiértame a la una" }.Select(cuando));
+    Comprobar(dichos == "24 10:05 | 24 10:25 | 24 10:45 | 24 12:30 | 24 10:15 | 25 07:30 | 24 17:00 | 25 01:00", "Entiende los números dichos en letra (" + dichos + ")");
+    var escritos = String.Join(" | ", new[] { "20", "20 minutos", "7:30", "2 horas", "diez minutos", "alarma a las 23", "hola" }.Select(casilla));
+    Comprobar(escritos == "24 10:20 | 24 10:20 | 25 07:30 | 24 12:00 | 24 10:10 | 24 23:00 | nada", "En la casilla de alarmas sobra decir «temporizador» (" + escritos + ")");
+    Comprobar(Ordenes.Cumplir("pon un temporizador", null).StartsWith("¿Para cuándo?") && Ordenes.Cumplir("10 minutos", null).StartsWith("Hecho") && Utiles.Avisos().Count == 1 && Ordenes.Cumplir("10 minutos", null) == null, "Si falta para cuándo, lo pregunta y la respuesta suelta lo pone");
+    Utiles.Quitar(Utiles.Avisos()[0]);
+    var conBarra = new Preferencias(); conBarra.PonerBarra(false);
+    Comprobar(!conBarra.BarraPropia && !conBarra.TeclaWindows, "Con la barra de Windows, la tecla Windows vuelve a ser suya");
     Comprobar(Lanzador.Coincide("Cámara", "camara") && !Lanzador.Coincide("Cámara", "camion"), "Buscar no mira tildes ni mayúsculas");
     Comprobar(!Ui.Repetido("x", ahora) && Ui.Repetido("x", ahora.AddSeconds(5)) && !Ui.Repetido("x", ahora.AddMinutes(2)) && !Ui.Repetido("y", ahora.AddMinutes(2)), "Un fallo que se repite cada segundo se avisa una sola vez");
     Utiles.Poner(DateTime.Now.AddSeconds(-1), "ya");
@@ -785,12 +795,18 @@ static partial class Pruebas {
       }
       File.Delete(wav);
       // «oye Sol» la llama; una conversación cualquiera, no.
-      Func<string, Tuple<bool, string>> llama = frase => {
+      Func<string, bool, Tuple<bool, string>> llama = (frase, ruido) => {
         using (var h = new System.Speech.Synthesis.SpeechSynthesizer()) { h.SelectVoice(h.GetInstalledVoices().First(x => x.VoiceInfo.Culture.TwoLetterISOLanguageName == "es").VoiceInfo.Name); h.SetOutputToWaveFile(wav); h.Speak(frase); }
+        if (ruido) {   // más bajito y con un siseo de fondo, como un micrófono de verdad
+          var b = File.ReadAllBytes(wav); var azar = new Random(5);
+          for (int i = 46; i + 1 < b.Length; i += 2) BitConverter.GetBytes((short)(BitConverter.ToInt16(b, i) * 0.4 + azar.Next(-300, 300))).CopyTo(b, i);
+          File.WriteAllBytes(wav, b);
+        }
         using (var o = Voz.Portero("Sol")) { o.SetInputToWaveFile(wav); var r = o.Recognize(TimeSpan.FromSeconds(10)); return Tuple.Create(Voz.Llama(r, "Sol"), r == null ? "nada" : "«" + r.Text + "» " + r.Confidence.ToString("0.00")); }
       };
-      var si = llama("oye Sol");
-      var ajenas_ = new[] { "hoy hace sol", "hola, qué tal estás", "mañana vamos al cine con ellos", "oye, solo quería decirte una cosa" }.Select(f => Tuple.Create(f, llama(f))).ToList();
+      var si = llama("oye Sol", false); var conRuido = llama("oye Sol", true);
+      var ajenas_ = new[] { "hoy hace sol", "hola, qué tal estás", "mañana vamos al cine con ellos", "oye, solo quería decirte una cosa" }.Select(f => Tuple.Create(f, llama(f, false))).ToList();
+      Comprobar(conRuido.Item1, "Atiende a «oye Sol» también con ruido de fondo (" + conRuido.Item2 + ")");
       Comprobar(si.Item1 && ajenas_.All(x => !x.Item2.Item1), "Atiende a «oye Sol» y no a otra cosa (" + si.Item2 + "; " + String.Join(", ", ajenas_.Select(x => x.Item1 + " → " + x.Item2.Item2)) + ")");
       File.Delete(wav);
     });

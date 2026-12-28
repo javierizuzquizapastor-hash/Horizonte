@@ -58,9 +58,9 @@ static class BarraWindows {
     return w;
   }
   public static void Mostrar(bool visible) {
-    int orden = visible ? 5 : 0;
-    ShowWindow(DeWindows_(), orden);
-    for (var w = IntPtr.Zero; (w = FindWindowEx(IntPtr.Zero, w, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero; ) ShowWindow(w, orden);
+    Action<IntPtr> poner = w => { if (IsWindowVisible(w) != visible) ShowWindow(w, visible ? 5 : 0); };
+    poner(DeWindows_());
+    for (var w = IntPtr.Zero; (w = FindWindowEx(IntPtr.Zero, w, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero; ) poner(w);
   }
   static Process vigilante;   // con uno basta: espera a que Horizonte termine
   public static void Vigilar() {
@@ -313,6 +313,7 @@ class VentanaBarra : Window {
   readonly StackPanel derecha;
   public Lugar Sitio;   // null = la principal
   bool reservado;
+  static bool conectado; static DateTime redMirada;
   bool listas;   // la lista de aplicaciones se lee después de pintar la barra, para que salga antes
 
   readonly Ventana v;
@@ -340,7 +341,7 @@ class VentanaBarra : Window {
     entrada("Qué está gastando el equipo", () => { v.AbrirConfiguracion(); v.Ir(1); });
     entrada("Administrador de tareas", () => Lanzador.Uri(Entorno.Sistema("taskmgr.exe")));
     entrada("Personalizar la barra", () => { v.Mostrar(); v.Ir(Ventana.PaginaDeIslas); });
-    entrada("Usar la barra de Windows", () => { v.Pref.BarraPropia = false; v.Pref.Guardar(); v.Escritorio(); });
+    entrada("Usar la barra de Windows", () => { v.Pref.PonerBarra(false); v.Pref.Guardar(); v.Escritorio(); });
     ContextMenu = menu;
 
     centro = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
@@ -530,7 +531,7 @@ class VentanaBarra : Window {
     Alinear();
     if (listas) PonerAncladas();
     if (mas != null) PonerAjenos();
-    var conectado = NetworkInterface.GetIsNetworkAvailable();
+    if ((DateTime.Now - redMirada).TotalSeconds >= 5) { redMirada = DateTime.Now; conectado = NetworkInterface.GetIsNetworkAvailable(); }   // cuesta más que todo lo demás junto
     ((TextBlock)red.Content).Opacity = conectado ? 1 : 0.35;
     red.ToolTip = conectado ? "Red: conectada" : "Red: sin conexión";
     // Sin batería (sobremesa, máquina virtual) el hueco no existe.

@@ -407,22 +407,21 @@ static class ListaDeAvisos {
       Ui.Boton(rapidos, minutos + " min", () => { Utiles.Poner(DateTime.Now.AddMinutes(minutos), "Temporizador de " + minutos + " min"); pintar(); });
     }
     en.Children.Add(rapidos);
-    var caja = new TextBox { ToolTip = "Por ejemplo: alarma a las 7:30, o temporizador 2 horas" };
+    var caja = new TextBox { ToolTip = "Por ejemplo: 7:30, 20 minutos o 2 horas" };
     AutomationProperties.SetName(caja, "Nueva alarma");
-    Ui.Pista(en, caja, "7:30  ·  temporizador 2 horas");
+    Ui.Pista(en, caja, "7:30  ·  20 minutos  ·  2 horas");
     var info = new TextBlock { TextWrapping = TextWrapping.Wrap };
     info.SetResourceReference(TextBlock.ForegroundProperty, "Suave");
     Action poner = () => {
       var texto = caja.Text.Trim();
-      if (Regex.IsMatch(texto, @"^\d{1,2}[:.h]\d{2}$")) texto = "alarma " + texto;
-      var cuando = Utiles.Entender(texto, DateTime.Now);
-      if (cuando == null) { info.Text = "Escribe una hora (7:30) o «temporizador 20 minutos»."; return; }
-      Utiles.Poner(cuando.Value, texto);
+      var cuando = Utiles.EnCasilla(texto, DateTime.Now);
+      if (cuando == null) { info.Text = "Escribe una hora (7:30) o cuánto falta (20 minutos)."; return; }
+      Utiles.Poner(cuando.Value, Regex.IsMatch(texto, @"\p{L}{4}") ? texto : (texto.IndexOfAny(new[] { ':', '.', 'h' }) > 0 ? "Alarma de las " : "Temporizador de ") + texto + (Regex.IsMatch(texto, @"^\d+$") ? " min" : ""));
       caja.Text = ""; info.Text = "";
       pintar();
     };
     caja.KeyDown += (s, e) => { if (e.Key == Key.Enter) Ui.Intentar(poner); };
-    Ui.Boton(en, "Poner alarma", poner);
+    Ui.Boton(en, "Poner", poner);
     en.Children.Add(info);
     // Mientras se ve, la cuenta atrás avanza.
     var reloj = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -435,12 +434,12 @@ static class ListaDeAvisos {
 // Sale cuando toca una alarma o un temporizador.
 class VentanaAviso : Window {
   public VentanaAviso(string texto) {
-    Title = "Aviso de Horizonte";
+    Title = "Aviso de Horizonte"; ShowInTaskbar = false;
     WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; Topmost = true; ShowActivated = false;
-    Width = 320; SizeToContent = SizeToContent.Height;
-    Left = SystemParameters.WorkArea.Right - Width - 12; Top = SystemParameters.WorkArea.Bottom - 150;
+    Width = 320; SizeToContent = SizeToContent.Height; AllowsTransparency = true; Background = Brushes.Transparent;
+    // Arriba y en el centro: abajo la tapaba el bocadillo de la mascota. Si suenan varias, una debajo de otra.
+    Left = (SystemParameters.PrimaryScreenWidth - Width) / 2; Top = 48 + 140 * Application.Current.Windows.OfType<VentanaAviso>().Count(x => x != this && x.IsVisible);
     FontFamily = new FontFamily(Estilo.Letra); FontSize = 14;
-    SetResourceReference(BackgroundProperty, "Panel");
     SetResourceReference(ForegroundProperty, "Tinta");
     var p = new StackPanel { Margin = new Thickness(16) };
     Ui.Rotulo(p, texto);
@@ -450,9 +449,16 @@ class VentanaAviso : Window {
     ok.Style = Estilo.De("Principal");
     Ui.Boton(fila, "5 minutos más", () => { Utiles.Poner(DateTime.Now.AddMinutes(5), texto); Close(); });
     p.Children.Add(fila);
-    var linea = new Border { Child = p, BorderThickness = new Thickness(1) };
+    var linea = new Border { Child = p, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12) };
+    linea.SetResourceReference(Border.BackgroundProperty, "Panel");
     linea.SetResourceReference(Border.BorderBrushProperty, "Acento");
     Content = linea;
-    Loaded += (s, e) => Estilo.Aparecer(p, 24, 0);
+    // Suena hasta que se atiende, un minuto como mucho.
+    var son = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), @"Media\Alarm01.wav");
+    var toca = File.Exists(son) ? new System.Media.SoundPlayer(son) : null;
+    var calla = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+    calla.Tick += (s, e) => { calla.Stop(); if (toca != null) toca.Stop(); };
+    Loaded += (s, e) => { Estilo.Aparecer(linea, 0, -24); calla.Start(); if (toca != null) toca.PlayLooping(); else System.Media.SystemSounds.Exclamation.Play(); };
+    Closed += (s, e) => { calla.Stop(); if (toca != null) { toca.Stop(); toca.Dispose(); } };
   }
 }

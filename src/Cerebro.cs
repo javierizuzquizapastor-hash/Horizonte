@@ -16,7 +16,7 @@ sealed class Rutina {
 }
 
 sealed class AjustesAsistente {
-  public string Nombre = "Sol", Persona = "", Tono = "Cercano", Tamano = "Mediano", Forma = "Sol", Color = "Miel", Reposo = "Se queda asomada", Atajo = "Ctrl+Alt+S", Avisos = "Todo", Instrucciones = "";
+  public string Nombre = "Sol", Persona = "", Tono = "Cercano", Tamano = "Mediano", Forma = "Sol", Color = "Miel", Reposo = "Se queda asomada", Atajo = "Ctrl+Alt+S", Avisos = "Todo", Instrucciones = "", Ciudad = "";
   public string SilencioDe = "22:00", SilencioA = "08:00";
   public bool Visible = true, Silencio, Oir, Voz, Confirmar, Recordar = true, Presentado;
   public int Opacidad = 100;
@@ -326,6 +326,7 @@ static class Cerebro {
         if (mia != vez) { Quitar(turno); return; }
         turno.Datos = r.Datos.Length > 0 ? r.Datos : previos.Count > 0 ? "Solo tu pregunta y lo último que hemos hablado." : "Solo tu pregunta.";
         foreach (var q in quizas) turno.Botones.Add(new[] { q.Nombre, "hacer:" + q.Id });
+        if (r.Datos.StartsWith(Internet.Marca)) turno.Botones.Add(new[] { "Ver la búsqueda", "hacer:web|" + texto });
         turno.Texto = r.Texto; Pensando = false; Guardar(); Avisar(); if (Sol.Actual.Voz) Voz.Hablar(r.Texto);
       });
     } catch (Exception ex) {
@@ -366,6 +367,14 @@ static class Voz {
   [System.Runtime.InteropServices.DllImport("winmm.dll")] static extern int waveInGetNumDevs();
   static RecognizerInfo Espanol { get { return SpeechRecognitionEngine.InstalledRecognizers().FirstOrDefault(r => r.Culture.TwoLetterISOLanguageName == "es"); } }
   public static bool Puede { get { return waveInGetNumDevs() > 0 && Espanol != null; } }
+  // Por qué no puede oír, dicho para la persona; null si puede.
+  public static string Falta { get {
+    return Espanol == null ? "Windows no tiene el reconocimiento de voz en español. Se añade en Configuración de Windows → Hora e idioma → Voz." :
+      waveInGetNumDevs() == 0 ? "No encuentro ningún micrófono." :
+      "Deny".Equals(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone\NonPackaged", "Value", null)) ||
+      "Deny".Equals(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone", "Value", null)) ?
+        "Windows no deja usar el micrófono a los programas. Se cambia en Configuración de Windows → Privacidad → Micrófono." : null;
+  } }
   public static bool Escuchando { get { return oido != null; } }
   public static string Legible(string s) { return Regex.Replace(s, @"[‼•✓·«»]", " ").Replace("\n", ". "); }
   public static void Hablar(string texto) {
@@ -393,14 +402,16 @@ static class Voz {
     o.LoadGrammar(new DictationGrammar { Name = "dictado", Weight = 0.4f });
     return o;
   }
-  // Las demás frases están para que lo parecido caiga en ellas y no se tome por una llamada.
-  public static bool Llama(RecognitionResult r, string nombre) { return r != null && r.Confidence >= 0.7 && (r.Text == "oye " + nombre || r.Text == "hola " + nombre); }
+  // Las demás frases están para que lo parecido caiga en ellas y no se tome por una llamada. El listón es bajo a propósito:
+  // con algo de ruido Windows acierta la frase pero le da un 0,45, y pidiendo 0,7 no contestaba casi nunca.
+  public static bool Llama(RecognitionResult r, string nombre) { return r != null && r.Confidence >= 0.4 && (r.Text == "oye " + nombre || r.Text == "hola " + nombre); }
   // Solo conoce su nombre: gasta poco y nada de lo demás que se diga se convierte en texto.
   public static SpeechRecognitionEngine Portero(string nombre) {
     var info = Espanol;
     if (info == null) throw new InvalidOperationException("Windows no tiene instalado el reconocimiento de voz en español.");
     var o = new SpeechRecognitionEngine(info);
-    o.LoadGrammar(new Grammar(new GrammarBuilder(new Choices("oye " + nombre, "hola " + nombre, "oye", "hola", "oye solo", "hola qué tal", nombre)) { Culture = info.Culture }));
+    o.LoadGrammar(new Grammar(new GrammarBuilder(new Choices("oye " + nombre, "hola " + nombre, "oye", "hola", "oye solo", "hola qué tal", nombre, "hoy hace sol", "hace sol", "el sol", "no hace sol", "al sol", "hoy", "hoy es", "hola a todos", "oye mira",
+      "oye una cosa", "oye son las", "hola sonia", "solo", "los dos", "español", "control", "vale", "qué hora es", "pues sí", "pues no")) { Culture = info.Culture }));
     return o;
   }
   public static void Esperar(string nombre, Action alLlamar) {
@@ -409,6 +420,8 @@ static class Voz {
     try { o.SetInputToDefaultAudioDevice(); }
     catch (InvalidOperationException) { o.Dispose(); throw new InvalidOperationException("No encuentro ningún micrófono."); }
     o.SpeechRecognized += (s, e) => { if (Llama(e.Result, nombre)) System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() => { if (portero == o) alLlamar(); })); };
+    // Al desenchufar o cambiar el micrófono se acaba solo: se suelta y al segundo siguiente se vuelve a poner.
+    o.RecognizeCompleted += (s, e) => System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() => { if (portero == o) { portero = null; o.Dispose(); } }));
     portero = o;
     o.RecognizeAsync(RecognizeMode.Multiple);
   }

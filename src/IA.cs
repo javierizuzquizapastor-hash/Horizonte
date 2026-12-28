@@ -1,4 +1,4 @@
-// IA local (llama.cpp). Solo se carga el modelo mientras responde; nada sale del equipo.
+// IA local (llama.cpp). Solo se carga el modelo mientras responde. Piensa en el equipo; fuera solo sale la pregunta cuando hay que buscarla (Internet.cs).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -19,7 +19,7 @@ sealed class Modelo {
 }
 
 sealed class AjustesIA {
-  public bool Activa;
+  public bool Activa, Internet = true;
   public bool Atenta;   // siempre activa: vigila con reglas y propone cosas
   public string Modelo = "";
 }
@@ -152,7 +152,7 @@ static class IA {
     var p = new Process();
     try {
       File.WriteAllText(f, Parte("system", papel ?? Sistema(Sol.Actual)) + String.Concat((previos ?? new List<Tuple<bool, string>>()).Select(t => Parte(t.Item1 ? "user" : "assistant", t.Item2))) +
-        Parte("user", (datos.Length > 0 ? "Datos del equipo:\n" + datos + "\n\n" : "") + pregunta +
+        Parte("user", (datos.StartsWith(Internet.Marca) ? datos + "\n\nContesta con esos resultados. Si no lo dicen, dilo. Pregunta: " : datos.Length > 0 ? "Datos del equipo:\n" + datos + "\n\n" : "") + pregunta +
           (Path.GetFileName(modelo).StartsWith("Qwen3") ? " /no_think" : "")) + "<|im_start|>assistant\n", new UTF8Encoding(false));
       p.StartInfo = new ProcessStartInfo(Path.Combine(origen, @"motor\llama-completion.exe"),
         "-m \"" + modelo + "\" -f \"" + f + "\" --offline --no-escape --no-warmup --no-display-prompt --no-conversation --temp 0 -t " +
@@ -192,6 +192,7 @@ static class IA {
   public static Respuesta Preguntar(string texto, Action<string> parcial = null, string contexto = null, List<Tuple<bool, string>> previos = null, int? deTanda = null) {
     var r = new Respuesta();
     r.Datos = Diagnostico.ParaIA(texto);
+    if (r.Datos.Length == 0 && contexto == null && (previos == null || previos.Count == 0) && Ajustes().Internet && Internet.Toca(texto)) r.Datos = Internet.ParaIA(texto);
     if (contexto != null) r.Datos = (r.Datos + "\n" + contexto).Trim();
     r.Texto = Generar(texto, r.Datos, parcial, previos, null, 0, deTanda);
     return r;

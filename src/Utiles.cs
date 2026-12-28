@@ -39,10 +39,32 @@ static class Utiles {
     return ya;
   }
 
+  // Al hablar, los números llegan en letra: «cinco minutos», «a las siete y media».
+  static readonly string[] Letras = ("cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|diecis[eé]is|diecisiete|dieciocho|diecinueve|veinte|veintiuno|veintid[oó]s|veintitr[eé]s|veinticuatro|" +
+    "veinticinco|veintis[eé]is|veintisiete|veintiocho|veintinueve").Split('|');
+  static readonly string[] Decenas = { "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa" };
+  public static string EnCifras(string t) {
+    t = Regex.Replace(t, @"\btres cuartos de hora\b", "45 minutos");
+    t = Regex.Replace(t, @"\b(?:un )?cuarto de hora\b", "15 minutos");
+    t = Regex.Replace(t, @"\ba la una\b", "a las 1");
+    for (int i = 0; i < Letras.Length; i++) t = Regex.Replace(t, @"\b" + Letras[i] + @"\b", i.ToString());
+    for (int i = 0; i < Decenas.Length; i++) t = Regex.Replace(t, @"\b" + Decenas[i] + @"(?: y (\d)\b)?", m => (30 + i * 10 + (m.Groups[1].Success ? int.Parse(m.Groups[1].Value) : 0)).ToString());
+    t = Regex.Replace(t, @"(a las \d{1,2}) y media\b", "$1:30");
+    t = Regex.Replace(t, @"(a las \d{1,2}) y cuarto\b", "$1:15");
+    return Regex.Replace(t, @"(a las \d{1,2}) y (\d{1,2})\b", m => m.Groups[1].Value + ":" + m.Groups[2].Value.PadLeft(2, '0'));
+  }
+  // Lo que se escribe en su casilla: ahí sobra decir «temporizador». «20» son minutos.
+  public static DateTime? EnCasilla(string texto, DateTime ahora) {
+    texto = texto.Trim();
+    if (Regex.IsMatch(texto, @"^\d{1,3}$")) texto += " minutos";
+    return Entender(texto, ahora) ?? Entender((Regex.IsMatch(texto, @"^\d{1,2}[:.h]\d{2}$") ? "alarma " : "temporizador ") + texto, ahora);
+  }
+
   // «temporizador 5 minutos», «avísame en 1 hora», «alarma a las 7:30». null si no es eso.
   public static DateTime? Entender(string texto, DateTime ahora) {
     var t = (texto ?? "").ToLowerInvariant();
     if (!Regex.IsMatch(t, "temporizador|alarma|av[ií]same|despi[eé]rtame|recu[eé]rdame|cuenta atr[aá]s")) return null;
+    t = EnCifras(t);
     t = Regex.Replace(t, @"(\d+) horas y media", "$1,5 horas");
     t = Regex.Replace(t, @"\b(?:1 |una )?hora y media\b", "90 minutos");
     t = Regex.Replace(t, @"\bmedia hora\b", "30 minutos");
@@ -57,6 +79,7 @@ static class Utiles {
     var hora = Regex.Match(t, @"(?:a las?|alarma)\s*(\d{1,2})(?:[:.h](\d{2}))?");
     if (!hora.Success) return null;
     int h = int.Parse(hora.Groups[1].Value), m = hora.Groups[2].Success ? int.Parse(hora.Groups[2].Value) : 0;
+    if (h < 12 && Regex.IsMatch(t, @"de la (?:tarde|noche)")) h += 12;
     if (h > 23 || m > 59) return null;
     var cuando = ahora.Date.AddHours(h).AddMinutes(m);
     return cuando > ahora ? cuando : cuando.AddDays(1);

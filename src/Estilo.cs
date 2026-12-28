@@ -43,6 +43,9 @@ sealed class Preferencias {
     else { Lateral = NormalLateral; IslaModulos = NormalIsla ?? IslaModulos; NormalIsla = null; }
   }
 
+  // La tecla Windows va con la barra: con la de Windows, abre el Inicio de Windows. Luego se puede cambiar aparte.
+  public void PonerBarra(bool propia) { BarraPropia = TeclaWindows = propia; }
+
   static string Fichero { get { return Entorno.Ruta("preferencias.json"); } }
   public static Preferencias Leer() {
     var p = Guardado.Leer<Preferencias>(Fichero);
@@ -53,6 +56,7 @@ sealed class Preferencias {
       if (p.LateralWebs.Count > 0 && !p.LateralWebs.Contains("whatsapp")) p.LateralWebs.Insert(0, "whatsapp");
       p.Version = 3;
     }
+    if (p.Version < 4) { if (!p.BarraPropia) p.TeclaWindows = false; p.Version = 4; }
     return p;
   }
   public void Guardar() { Guardado.Escribir(Fichero, this); }

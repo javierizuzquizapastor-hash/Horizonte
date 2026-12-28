@@ -28,7 +28,12 @@ static class Gaming {
 
   // Primer juego de la lista (no excluido) que esté en ejecución.
   public static Juego Detectar() {
-    foreach (var j in Juegos().Where(j => !j.Excluido)) {
+    var juegos = Juegos().Where(j => !j.Excluido).ToList();
+    if (juegos.Count == 0) return null;
+    // Una sola vuelta a los procesos: pedirlos por nombre los recorre todos por cada juego.
+    var abiertos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var p in Process.GetProcesses()) using (p) try { abiertos.Add(p.ProcessName); } catch (InvalidOperationException) { }
+    foreach (var j in juegos.Where(j => abiertos.Contains(Path.GetFileNameWithoutExtension(j.Ruta)))) {
       var lista = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(j.Ruta));
       bool esta = false;
       foreach (var p in lista)

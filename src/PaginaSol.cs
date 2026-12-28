@@ -47,7 +47,12 @@ partial class Ventana {
       Texto("Arrástrala a lo largo de la barra. Con juegos y vídeos a pantalla completa se quita sola.");
       Uno("Cuando no tiene nada que decir", Sol.Reposos, a.Reposo, (x, o) => x.Reposo = o);
       Boton(Fila(), "Devolverla a su esquina", () => Sol.Cambiar(x => x.X = -1));
-      Marca(pagina, "Que me oiga cuando diga «oye " + a.Nombre + "»", a.Oir, si => Sol.Cambiar(x => x.Oir = si));
+      Marca(pagina, "Que me oiga cuando diga «oye " + a.Nombre + "»", a.Oir, si => {
+        Sol.Cambiar(x => x.Oir = si);
+        if (si && !ConMascota) PonerModo(2);   // quien escucha es la mascota
+        if (si) Decir(Voz.Falta ?? "Listo. Di «oye " + Sol.Actual.Nombre + "», espera a «Te escucho…» y pídele lo que quieras.");
+      });
+      if (a.Oir && Voz.Falta != null) Texto("Ahora mismo no puede oírte. " + Voz.Falta);
       Texto("Si lo activas, el micrófono se queda abierto esperando su nombre y Windows enseñará el icono del micrófono. No se graba ni se envía nada. Si no, solo escucha cuando la tocas.");
       Texto("Atajo de teclado para llamarlo");
       Elegir("atajo", Sol.Atajos, Array.IndexOf(Sol.Atajos, a.Atajo), n => {

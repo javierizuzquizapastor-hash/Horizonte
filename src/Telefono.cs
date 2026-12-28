@@ -208,10 +208,41 @@ sealed class Pasarela : IDisposable {
   }
 }
 
+// El cortafuegos de Windows corta lo que llega de fuera sin decirlo: sin una regla, el móvil se queda esperando.
+static class Paso {
+  const string Regla = "Horizonte: pasar archivos al móvil";
+  static string Yo { get { return Process.GetCurrentProcess().MainModule.FileName; } }
+  // ¿Deja pasar a este programa en la red en la que se está? Solo mira.
+  public static bool Abierto() {
+    dynamic fw = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2"));
+    int redes = fw.CurrentProfileTypes;
+    var l = new List<int[]>();
+    foreach (dynamic r in fw.Rules)
+      if (String.Equals(Environment.ExpandEnvironmentVariables((string)r.ApplicationName ?? ""), Yo, StringComparison.OrdinalIgnoreCase) && r.Enabled && (int)r.Direction == 1) l.Add(new[] { (int)r.Action, (int)r.Profiles, (int)r.Protocol });
+    int activas = 0;
+    foreach (var p in new[] { 1, 2, 4 }) if ((redes & p) != 0 && (bool)fw.FirewallEnabled[p]) activas |= p;
+    return Deja(l, activas);
+  }
+  // Cada regla: 0 bloquea o 1 permite, en qué redes y para qué protocolo (6 = TCP, 256 = todos). Bloquear manda siempre.
+  public static bool Deja(List<int[]> reglas, int redes) {
+    var l = reglas.Where(r => r[2] == 6 || r[2] == 256).ToList();
+    return !l.Any(r => r[0] == 0 && (r[1] & redes) != 0) && (l.Where(r => r[0] == 1).Aggregate(0, (a, r) => a | r[1]) & redes) == redes;
+  }
+  // Con permiso de administrador. Solo Horizonte, solo desde la misma red; quita antes los bloqueos que deja decir «Cancelar» a Windows.
+  public static void Poner(bool si) {
+    try { Proc.Salida("netsh.exe", "advfirewall firewall delete rule name=all dir=in program=\"" + Yo + "\"", 20000); } catch (InvalidOperationException) { }   // no había ninguna
+    if (si) Proc.Salida("netsh.exe", "advfirewall firewall add rule name=\"" + Regla + "\" dir=in action=allow protocol=TCP remoteip=localsubnet profile=any program=\"" + Yo + "\"", 20000);
+    Registro.Anotar(si ? "Cortafuegos: se deja llegar al móvil." : "Cortafuegos: permiso quitado.");
+  }
+}
+
 static class Telefono {
+  // Las redes de mentira (máquinas virtuales, VPN) tienen dirección, pero el móvil no llega a ellas.
+  static readonly Regex DeMentira = new Regex(@"VirtualBox|VMware|vEthernet|Hyper-V Virtual|WSL|Radmin|Hamachi|ZeroTier|Tailscale|VPN|\bTAP\b|Wintun|WireGuard", RegexOptions.IgnoreCase);
+  public static bool Virtual(string nombre) { return DeMentira.IsMatch(nombre); }
   // La dirección de este equipo en la red de casa; null sin red.
   public static IPAddress Casa() {
-    foreach (var n in NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback && n.NetworkInterfaceType != NetworkInterfaceType.Tunnel).OrderByDescending(n => n.GetIPProperties().GatewayAddresses.Count))
+    foreach (var n in NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback && n.NetworkInterfaceType != NetworkInterfaceType.Tunnel).OrderBy(n => Virtual(n.Name + " " + n.Description)).ThenByDescending(n => n.GetIPProperties().GatewayAddresses.Count))
       foreach (var a in n.GetIPProperties().UnicastAddresses) if (a.Address.AddressFamily == AddressFamily.InterNetwork && Vigia.Casa(a.Address)) return a.Address;
     return null;
   }
@@ -234,8 +265,25 @@ static class Telefono {
       foreach (var x in d.FileNames.Except(elegidos)) { elegidos.Add(x); lista.Children.Add(new TextBlock { Text = "• " + Path.GetFileName(x), TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 0, 4) }); }
       cerrar(); abrir.Content = "Mostrar el código";
     });
-    abrir = Ui.Boton(f, "Mostrar el código", () => {
+    Action mostrar = null;
+    abrir = Ui.Boton(f, "Mostrar el código", async () => {
       if (abierta != null) { cerrar(); abrir.Content = "Mostrar el código"; return; }
+      cerrar();
+      abrir.IsEnabled = false;
+      bool pasa = true;
+      try { pasa = await System.Threading.Tasks.Task.Run(() => Paso.Abierto()); } catch (Exception ex) { Registro.Anotar("Cortafuegos: " + ex.Message); }
+      abrir.IsEnabled = true;
+      if (!en.IsVisible) return;
+      if (pasa) { Ui.Intentar(mostrar); return; }
+      Ui.Texto(sitio, "El cortafuegos de Windows no deja que el móvil llegue a este equipo. Hay que permitirlo una vez, y Windows te pedirá permiso. Solo vale para Horizonte y desde tu misma red.");
+      Ui.Boton(sitio, "Permitir y mostrar el código", async () => {
+        try { await System.Threading.Tasks.Task.Run(() => Nucleo.Elevar("--elevado movil 1")); }
+        catch (Exception ex) { Registro.Anotar("Cortafuegos: " + ex.Message); texto.Text = "No se ha dado el permiso, así que el móvil no podrá entrar."; return; }
+        if (en.IsVisible) Ui.Intentar(mostrar);
+      }).Style = Estilo.De("Principal");
+    });
+    mostrar = () => {
+      cerrar();
       var ip = Casa();
       if (ip == null) { texto.Text = "Este equipo no está en una red de casa. Conéctalo al wifi o al router."; return; }
       var destino = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
@@ -243,9 +291,16 @@ static class Telefono {
       var url = "http://" + ip + ":" + abierta.Puerto + "/" + abierta.Clave;
       sitio.Children.Add(Qr.Dibujo(url, 190));
       Ui.Texto(sitio, "Apunta con la cámara del móvil y abre la dirección. Lo que mandes desde él llega a Descargas.");
-      Ui.Texto(sitio, "Si Windows pregunta por el acceso a la red, acepta solo «Redes privadas». Al cerrar esta ventana deja de funcionar.");
+      var a_mano = new TextBox { Text = url, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, FontSize = 12 };
+      AutomationProperties.SetName(a_mano, "Dirección para el móvil");
+      sitio.Children.Add(a_mano);
+      Ui.Texto(sitio, "Si no se abre: comprueba que el móvil usa el mismo wifi (no los datos ni la red de invitados). Al cerrar esta ventana deja de funcionar.");
+      Ui.Boton(sitio, "Quitar el permiso del cortafuegos", async () => {
+        cerrar(); abrir.Content = "Mostrar el código";
+        try { await System.Threading.Tasks.Task.Run(() => Nucleo.Elevar("--elevado movil 0")); } catch (Exception ex) { Registro.Anotar("Cortafuegos: " + ex.Message); }
+      });
       abrir.Content = "Dejar de compartir";
-    });
+    };
     en.Unloaded += (s, e) => cerrar();
     Ui.Rotulo(en, "Ver la pantalla del móvil aquí");
     var g = new WrapPanel();

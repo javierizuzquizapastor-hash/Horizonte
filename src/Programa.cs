@@ -10,8 +10,8 @@ using System.Windows;
 [assembly: AssemblyTitle("Horizonte")]
 [assembly: AssemblyProduct("Horizonte")]
 [assembly: AssemblyDescription("Windows, más limpio y más fácil")]
-[assembly: AssemblyVersion("1.0.7.0")]
-[assembly: AssemblyFileVersion("1.0.7.0")]
+[assembly: AssemblyVersion("1.0.8.0")]
+[assembly: AssemblyFileVersion("1.0.8.0")]
 
 static class Programa {
   public static double ArranqueMs;
@@ -55,6 +55,7 @@ static class Programa {
   static int Elevado(string[] a) {
     if (a[1] == "punto") Instalador.PuntoRestauracion();
     else if (a[1] == "juego") AjusteJuego.Programas(int.Parse(a[2]));
+    else if (a[1] == "movil") Paso.Poner(a[2] == "1");
     else if (a[1] == "nivel") Catalogo.AplicarNivel(int.Parse(a[2]), true);
     else if (a[1] == "revertir") { var ids = a[2].Split(','); Nucleo.Revertir(e => ids.Contains(e.Id) && e.Nuevo.Admin); }   // lo demás lo deshace el proceso sin elevar
     else if (a[1] == "inicio") {
@@ -84,6 +85,8 @@ static class Programa {
       if (modo == "--elevado") return Elevado(args);
       if (modo == "--probar") return Pruebas.Ejecutar(args[1], args.Length > 2 ? args[2] : null);
 
+      // En pantallas de 144 o 240 Hz, dibujar cada paso de una animación solo gasta.
+      System.Windows.Media.Animation.Timeline.DesiredFrameRateProperty.OverrideMetadata(typeof(System.Windows.Media.Animation.Timeline), new FrameworkPropertyMetadata(60));
       var app = new Application();
       var pref = Preferencias.Leer();
       Estilo.Cargar(pref);

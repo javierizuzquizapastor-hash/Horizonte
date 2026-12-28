@@ -100,6 +100,9 @@ partial class Ventana {
     // Una señal de salir que quedó pendiente (de cerrar la copia anterior) no puede apagar a la nueva.
     using (var vieja = Senal.De("Salir")) vieja.Reset();
     Senal.AlRecibir("Salir", () => { Registro.Anotar("Cierre pedido por otra copia."); Application.Current.Shutdown(); });
+    var vigia = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+    vigia.Tick += (s, e) => Intentar(Sonar);
+    vigia.Start();
     if (!Pref.Instalado) return;
     Registro.Podar();
 
@@ -116,7 +119,6 @@ partial class Ventana {
     icono.ContextMenuStrip = menu;
     icono.MouseClick += (s, e) => { if (e.Button == Forms.MouseButtons.Left) Mostrar(); };
     Application.Current.Exit += (s, e) => icono.Dispose();
-    TeclaWindows.Activa = Pref.TeclaWindows;
     TeclaWindows.Iniciar(AbrirLanzador, AbrirConfiguracion);
     Application.Current.Exit += (s, e) => { BarraWindows.Mostrar(true); if (Luz.Puesta) Luz.Poner(0); if (Pref.Instalado && !Gaming.Activo) Freno.Soltar(); };
     Escritorio();
@@ -128,8 +130,7 @@ partial class Ventana {
     Automatico.Latir(this);
     // La lista de aplicaciones se prepara en reposo para que el primer menú salga al instante.
     if (!Pref.BarraPropia) Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => Intentar(() => Lanzador.Apps())));   // la barra ya la lee
-    var vigia = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
-    vigia.Tick += (s, e) => { Intentar(Sonar); Refrescar(); };
+    vigia.Tick += (s, e) => Refrescar();
     var atenta = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
     atenta.Tick += (s, e) => Automatico.Latir(this);
     atenta.Tick += (s, e) => Intentar(() => {
@@ -143,7 +144,6 @@ partial class Ventana {
     repaso.Tick += (s, e) => { Gaming.Repasar(); Intentar(() => { var fin = Partidas.Latir(); if (fin != null) Cerebro.Contestar(new Contestacion { Texto = fin }.Con("Ver mis partidas", "util:partidas")); }); };
     repaso.Start();
     atenta.Start();
-    vigia.Start();
     // Al acabar lo pendiente: así Windows ya ha dado las medidas nuevas.
     Action adaptar = () => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() => Intentar(Adaptar)));
     aspecto = Estilo.Aspecto(Pref);
@@ -177,10 +177,7 @@ partial class Ventana {
 
   // Alarmas y temporizadores que ya tocan.
   void Sonar() {
-    foreach (var a in Utiles.Vencidos(DateTime.Now)) {
-      System.Media.SystemSounds.Exclamation.Play();
-      new VentanaAviso(a.Texto).Show();
-    }
+    foreach (var a in Utiles.Vencidos(DateTime.Now)) new VentanaAviso(a.Texto).Show();
   }
 
   readonly List<VentanaBarra> barras = new List<VentanaBarra>();
@@ -219,12 +216,12 @@ partial class Ventana {
 
   // Pone o quita la barra y la islita según las preferencias.
   public void Escritorio() {
+    TeclaWindows.Activa = Pref.TeclaWindows;
     if (Pref.BarraPropia && barras.Count == 0) { PonerBarras(); BarraWindows.Vigilar(); Bandeja.Iniciar(); }
     if (!Pref.BarraPropia && barras.Count > 0) {
       foreach (var b in barras) b.Close();
       barras.Clear();
       Bandeja.Parar();
-      BarraWindows.Mostrar(true);
     }
     if (Pref.Isla && isla == null) { isla = new VentanaIsla(this); isla.Closed += (s, e) => isla = null; isla.Show(); }
     if (!Pref.Isla && isla != null) isla.Close();
@@ -252,7 +249,7 @@ partial class Ventana {
     if (completa && !escondido) Registro.Anotar("Se esconde por pantalla completa: " + BarraWindows.Delante());
     escondido = completa;
     if (completa) BarraWindows.Visto();
-    if (barras.Count > 0) BarraWindows.Mostrar(false);   // el Explorador a veces la vuelve a enseñar
+    if (Pref.Instalado) BarraWindows.Mostrar(barras.Count == 0);   // el Explorador a veces la vuelve a enseñar, y la suya nunca puede quedarse escondida
     foreach (var b in barras.ToList()) b.Actualizar(b.Sitio.Principal ? completa : BarraWindows.PantallaCompleta(b.Sitio));
     if (isla != null) isla.Actualizar(completa);
     if (lado != null) lado.Actualizar(completa);

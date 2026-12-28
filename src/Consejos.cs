@@ -26,13 +26,19 @@ static class Ordenes {
       Regex.IsMatch(t, @"^(?:apunta|anota) .+|^(?:siguiente|anterior|pausa)(?: canci[oó]n)?$|^(?:pausa|para|reanuda|reproduce)(?: la)? (?:m[uú]sica|canci[oó]n|v[ií]deo)$") || Utiles.Entender(t, DateTime.Now) != null || Medidas.Entender(texto) != null;
   }
 
+  static DateTime espera;   // cuándo se ha preguntado «¿para cuándo?»
   // Hace lo pedido y dice qué ha hecho; null si no es una orden conocida.
   public static string Cumplir(string texto, Ventana v) {
     var t = Limpio(texto);
     if (t.Length == 0) return null;
     var nota = Regex.Match(texto.Trim(), @"^(?:apunta|anota|nota:?)\s+(.+)$", RegexOptions.IgnoreCase);
     if (nota.Success) { Utiles.Apuntar(nota.Groups[1].Value); return "Apuntado en la nota."; }
-    var cuando = Utiles.Entender(t, DateTime.Now);
+    var cuando = Utiles.Entender(t, DateTime.Now) ?? ((DateTime.Now - espera).TotalMinutes < 2 ? Utiles.EnCasilla(t, DateTime.Now) : null);
+    espera = DateTime.MinValue;
+    if (cuando == null && Regex.IsMatch(t, @"^(?:(?:pon|ponme|crea|inicia|activa|quiero|haz)(?: un| una| el| la)? )?(?:temporizador|alarma|cuenta atr[aá]s)$")) {
+      espera = DateTime.Now;
+      return "¿Para cuándo? Dime por ejemplo «10 minutos» o «a las 7:30».";
+    }
     if (cuando != null) {
       Utiles.Poner(cuando.Value, texto.Trim());
       return "Hecho: sonará " + (cuando.Value - DateTime.Now < TimeSpan.FromHours(1) ?

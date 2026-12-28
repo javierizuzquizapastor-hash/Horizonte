@@ -405,6 +405,22 @@ static partial class Pruebas {
     Comprobar(Ventana.Conjuntos.All(c => Personalizacion.Opciones.First(o => o.Id == "modo").Valores.Contains(c[1]) && int.Parse(c[2]) < Personalizacion.Opciones.First(o => o.Id == "acento").Valores.Length && Sol.Colores.Contains(c[3]) && Sol.Formas.Contains(c[4])), "Los temas completos usan colores y figuras que existen");
 
     // ---------- móvil ----------
+    Func<int, int, int, int[]> regla = (hace, redes, protocolo) => new[] { hace, redes, protocolo };
+    Func<int, int[][], bool> deja = (redes, l) => Paso.Deja(l.ToList(), redes);
+    Comprobar(!deja(4, new int[0][]) && deja(0, new int[0][]) && deja(4, new[] { regla(1, 7, 6) }) && !deja(4, new[] { regla(1, 2, 6) }) && !deja(4, new[] { regla(1, 7, 6), regla(0, 4, 6) }) && !deja(4, new[] { regla(1, 7, 17) }) && deja(2, new[] { regla(1, 7, 256), regla(0, 4, 6) }),
+      "Sabe si el cortafuegos deja llegar al móvil");
+    Comprobar(Telefono.Virtual("vEthernet (WSL)") && Telefono.Virtual("Radmin VPN") && !Telefono.Virtual("Wi-Fi Intel(R) Wi-Fi 6 AX200") && !Telefono.Virtual("Ethernet Realtek PCIe GbE"), "Las redes de máquinas virtuales y VPN quedan para el final");
+    var deDuck = Internet.DeDuck("<a rel=\"nofollow\" class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=https%3A%2F%2Frustcord.net%2F&amp;rut=1\">Falsa</a><a class=\"result__snippet\" href=\"x\">copia</a>" +
+      "<a rel=\"nofollow\" class=\"result__a\" href=\"//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.ejemplo.es%2Fa&amp;rut=2\">Uno &amp; <b>dos</b></a> <a class=\"result__snippet\" href=\"x\">El <b>texto</b> &#x27;bueno&#x27;</a>");
+    var deBing = Internet.DeBing("<rss><item><title>A &amp;amp; B</title><link>https://b.es/x</link><description>algo</description></item></rss>");
+    Comprobar(deDuck.Count == 1 && deDuck[0].Titulo == "Uno & dos" && deDuck[0].Sitio == "ejemplo.es" && deDuck[0].Texto == "El texto 'bueno'" && deBing.Count == 1 && deBing[0].Titulo == "A & B", "Lee los resultados de una búsqueda y descarta una copia falsa conocida");
+    var claves_ = Internet.Claves("¿cuándo sale gta 6?");
+    Comprobar(String.Join(" ", claves_) == "sale gta 6" && !Internet.Viene(new Encontrado { Titulo = "Sale | ASOS", Texto = "Rebajas" }, claves_) && Internet.Viene(new Encontrado { Titulo = "GTA 6", Texto = "Saldrá en otoño" }, claves_), "Un resultado que no viene a cuento no llega a la IA");
+    Comprobar(Internet.DeWiki("{\"batchcomplete\":\"\"}").Count == 0 && Internet.DeWiki("{\"query\":{\"pages\":{\"1\":{\"title\":\"Vigo\",\"extract\":\"Es una ciudad.\"}}}}")[0].Texto == "Es una ciudad.", "Lee lo que contesta la Wikipedia");
+    Comprobar(Internet.Toca("¿quién ganó la liga?") && Internet.Toca("qué es rustcord") && !Internet.Toca("cuéntame un chiste") && !Internet.Toca("escríbeme un correo para mi jefe") && !Internet.Toca("gracias"), "Solo busca fuera lo que hay que saber, no lo que se charla o se escribe");
+    var cielo = Internet.Contar("Madrid", "{\"current\":{\"temperature_2m\":15.6,\"weather_code\":2},\"daily\":{\"weather_code\":[3,61],\"temperature_2m_max\":[15.7,14.7],\"temperature_2m_min\":[3.7,-2.6],\"precipitation_probability_max\":[0,80]}}");
+    Comprobar(cielo == "En Madrid hay 16 °C, algo de nubes.\nHoy: nublado, entre 4 y 16 °C, 0 % de lluvia.\nMañana: lluvia, entre -3 y 15 °C, 80 % de lluvia.", "Cuenta el tiempo con los datos recibidos");
+    foreach (var t in new[] { "¿Qué tiempo hace en Alcalá de Henares?", "qué tiempo va a hacer mañana en Madrid", "el tiempo en Vigo mañana", "¿va a llover?" }) { var e = Acciones.Exacta(t); Comprobar(e != null && e.Accion.Id == "tiempo" && (t.Contains("llover") ? e.Dato == "" : Ayuda.Llano(t).Contains(Ayuda.Llano(e.Dato)) && e.Dato.Length > 2 && !e.Dato.Contains("mañana")), "Entiende «" + t + "»" + (e == null ? "" : ": " + e.Dato)); }
     // Datos conocidos del estándar: «HELLO WORLD» en 1-M y los bits de formato de L con la máscara 0.
     var ecc = Qr.Resto(new byte[] { 32, 91, 11, 120, 209, 114, 220, 77, 67, 64, 236, 17, 236, 17, 236, 17 }, 10);
     Comprobar(String.Join(" ", ecc) == "196 35 39 119 235 215 231 226 93 23" && Qr.Formato(0) == 0x77C4 && Qr.Formato(4) == 0x662F, "El código QR calcula bien su corrección y su formato");
