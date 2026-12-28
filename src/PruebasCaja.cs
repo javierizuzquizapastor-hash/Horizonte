@@ -363,9 +363,15 @@ static partial class Pruebas {
 
     var medida = new Muestra { Cpu = 80, RamTotal = 16L << 30, RamLibre = 1L << 30, Procesos = new List<Tuple<string, double, long>> { Tuple.Create("jusched", 0.0, 20L << 20), Tuple.Create("msedge", 0.0, 400L << 20),
       Tuple.Create("Discord", 1.0, 800L << 20), Tuple.Create("WINWORD", 0.0, 500L << 20), Tuple.Create("juego", 40.0, 900L << 20), Tuple.Create("conversor", 35.0, 300L << 20), Tuple.Create("MsMpEng", 0.0, 400L << 20), Tuple.Create("explorer", 0.0, 300L << 20) } };
-    Func<Muestra, string[], double, string> decide = (mu, suyos, ocio) => String.Join(" ", Optimizador.Decidir(mu, "juego", n => ocio, new[] { "msedge", "Discord", "WINWORD" }, suyos, "conversor", false).Select(p => p.Que + ":" + p.Nombre));
-    Comprobar(decide(medida, new string[0], 60) == "C:jusched M:msedge M:Discord M:WINWORD F:conversor", "Optimizar sola: cierra lo que sobra sin ventana y nunca un programa tuyo: " + decide(medida, new string[0], 60));
+    Func<Muestra, string[], double, string> decide = (mu, suyos, ocio) => String.Join(" ", Optimizador.Decidir(mu, "juego", n => ocio, new[] { "msedge", "Discord", "WINWORD" }, suyos, false).Select(p => p.Que + ":" + p.Nombre));
+    Comprobar(decide(medida, new string[0], 60) == "C:jusched M:msedge M:Discord M:WINWORD", "Optimizar sola: cierra lo que sobra sin ventana y nunca un programa tuyo: " + decide(medida, new string[0], 60));
     Comprobar(decide(medida, new[] { "discord" }, 60).Contains("P:Discord") && !decide(medida, new[] { "discord" }, 3).Contains("P:"), "Optimizar sola: lo que le has dejado cerrar, solo si no lo usas");
+    var varios = new Muestra { Cpu = 98, Procesos = new List<Tuple<string, double, long>> { Tuple.Create("juego", 60.0, 0L), Tuple.Create("uno", 8.0, 0L), Tuple.Create("dos", 7.0, 0L), Tuple.Create("Spotify", 6.0, 0L), Tuple.Create("obs64", 6.0, 0L), Tuple.Create("MsMpEng", 9.0, 0L), Tuple.Create("quieto", 0.5, 0L) } };
+    Func<string> estorban = () => String.Join(" ", Optimizador.Estorban(varios, "juego", new[] { "Spotify" }));
+    var alTope = estorban(); varios.Cpu = 60;
+    Comprobar(alTope == "uno dos" && estorban() == "", "Optimizar sola: con el procesador lleno frena a todos los que estorban, menos a lo que suena, graba o es de Windows: " + alTope);
+    Func<string, string, bool> sobra = (manda, donde) => Arranque.Sobra(new ProgramaInicio { Nombre = "x", Orden = manda, Aprobado = donde, Activo = true });
+    Comprobar(sobra("\"C:\\x\\steam.exe\" -silent", "HKCU\\a") && sobra("\"C:\\x\\msedge.exe\" --no-startup-window", "HKCU\\a") && !sobra("\"C:\\x\\steam.exe\"", "HKLM\\a") && !sobra("\"C:\\x\\OneDrive.exe\" /background", "HKCU\\a") && !sobra("C:\\x\\Discord.exe", "HKCU\\a") && !sobra("rundll32 x", "HKCU\\a"), "Aligerar el encendido: solo quita lo prescindible, nunca la nube, los mensajes ni lo de otros usuarios");
     medida.RamLibre = 9L << 30; medida.Cpu = 20;
     Comprobar(decide(medida, new[] { "Discord" }, 60) == "", "Optimizar sola: si va bien, no toca nada");
 

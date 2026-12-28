@@ -340,7 +340,7 @@ static partial class Audio {
   interface Simple { void Poner(float v, ref Guid ev); void Leer(out float v); void Callar([MarshalAs(UnmanagedType.Bool)] bool si, ref Guid ev); void Callado([MarshalAs(UnmanagedType.Bool)] out bool si); }
 
   // Lo que está usando el sonido: nombre, volumen y cómo cambiarlo. Un programa con varias ventanas sale una vez.
-  public static List<Tuple<string, int, Action<int>>> Programas() {
+  public static List<Tuple<string, int, Action<int>>> Programas(bool sonando = false) {
     var l = new Dictionary<string, List<Simple>>();
     try {
       Dispositivo d;
@@ -358,7 +358,7 @@ static partial class Audio {
         var ses = (Sesion)s;
         int estado; uint pid;
         ses.Estado(out estado);
-        if (estado == 2) continue;   // ya terminada
+        if (estado == 2 || sonando && estado != 1) continue;   // ya terminada, o callada
         ses.Proceso(out pid);
         string nombre = "Sonidos de Windows";
         if (ses.DelSistema() != 0) try { using (var p = Process.GetProcessById((int)pid)) nombre = p.ProcessName; } catch (ArgumentException) { continue; }

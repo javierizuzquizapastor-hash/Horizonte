@@ -36,7 +36,7 @@ static class Freno {
   public static readonly object Candado = new object();
   static string Fichero { get { return Entorno.Ruta("frenados.json"); } }
   static readonly string[] Intocables = { "explorer", "dwm", "horizonte", "llama-completion", "audiodg", "csrss", "winlogon",
-    "fontdrvhost", "sihost", "ctfmon", "textinputhost", "msiafterburner", "rtss", "taskmgr",
+    "fontdrvhost", "sihost", "ctfmon", "textinputhost", "msiafterburner", "rtss", "taskmgr", "obs64", "obs32",   // frenado, OBS graba a tirones
     // Las tiendas: un juego abierto desde un programa frenado nace frenado.
     "steam", "steamwebhelper", "epicgameslauncher", "galaxyclient", "battle.net", "eadesktop", "upc", "ubisoftconnect", "xboxpcapp" };
 

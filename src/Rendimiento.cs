@@ -65,14 +65,26 @@ sealed class Monitor : IDisposable {
     } finally { Marshal.FreeHGlobal(buf); }
   }
 
-  public Muestra Leer(bool conProcesos) {
+  // Solo el procesador y, si se pide, quién lo gasta. Para mirar a menudo: lo demás (red, disco, gráfica, sensores) cuesta más.
+  public Muestra Rapida(bool conProcesos) {
     var m = new Muestra();
+    Cpu(m);
+    double ahora = reloj.Elapsed.TotalSeconds, delta = ahora - tiempo0;
+    tiempo0 = ahora;
+    if (conProcesos) m.Procesos = Procesos(delta);
+    return m;
+  }
+  void Cpu(Muestra m) {
     long i, k, u;
     GetSystemTimes(out i, out k, out u);
     long d = k + u - total0;
     if (total0 != 0 && d > 0) m.Cpu = Math.Max(0, 100.0 * (d - (i - idle0)) / d);
     idle0 = i;
     total0 = k + u;
+  }
+  public Muestra Leer(bool conProcesos) {
+    var m = new Muestra();
+    Cpu(m);
     Memoria(out m.RamTotal, out m.RamLibre);
     double ahora = reloj.Elapsed.TotalSeconds, delta = ahora - tiempo0;
     tiempo0 = ahora;

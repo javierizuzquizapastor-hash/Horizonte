@@ -141,7 +141,7 @@ partial class Ventana {
       if (isla == null && !Sol.Actual.Visible && Consejero.Actual != null && Consejero.Actual.Id != antes) icono.ShowBalloonTip(8000, "Horizonte", Consejero.Actual.Texto, Forms.ToolTipIcon.Info);
     });
     var repaso = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
-    repaso.Tick += (s, e) => { Gaming.Repasar(); Intentar(() => { var fin = Partidas.Latir(); if (fin != null) Cerebro.Contestar(new Contestacion { Texto = fin }.Con("Ver mis partidas", "util:partidas")); }); };
+    repaso.Tick += (s, e) => { Gaming.Repasar(); Intentar(() => Optimizador.Vigilar(this)); Intentar(() => { var fin = Partidas.Latir(); if (fin != null) Cerebro.Contestar(new Contestacion { Texto = fin }.Con("Ver mis partidas", "util:partidas")); }); };
     repaso.Start();
     atenta.Start();
     // Al acabar lo pendiente: así Windows ya ha dado las medidas nuevas.
@@ -150,7 +150,7 @@ partial class Ventana {
     Estilo.AlCambiar = () => Intentar(() => FondoDoble.Mirar(Pref));
     Microsoft.Win32.SystemEvents.DisplaySettingsChanged += (s, e) => adaptar();
     Microsoft.Win32.SystemEvents.UserPreferenceChanged += (s, e) => adaptar();
-    BarraWindows.AlCambiarDeVentana(() => { Refrescar(); Gaming.Repasar(); });
+    BarraWindows.AlCambiarDeVentana(() => { Refrescar(); Gaming.Repasar(); Optimizador.AlFrente(); });
   }
 
   // Otra resolución, otro tamaño de letra u otros colores en Windows: Horizonte se pone igual sin reiniciar.

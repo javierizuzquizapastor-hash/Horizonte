@@ -10,8 +10,7 @@ static class Acelerar {
   // Un solo botón: lo recomendado, todo de tu usuario y reversible (salvo los temporales antiguos).
   public static string Ahora() {
     var r = Catalogo.AplicarNivel(2, false);
-    Nucleo.Aplicar("limpieza", "Programas de inicio sin espera", Arranque.SinEspera());
-    return r + " " + Temporales.Borrar(Temporales.Carpeta);
+    return r + " " + Arranque.Aligerar() + " " + Temporales.Borrar(Temporales.Carpeta);
   }
 }
 
@@ -95,7 +94,7 @@ partial class Ventana {
     });
 
     Tarjeta("Hacer mi PC más rápido", "\uE9F5", () => {
-      Texto("Quita anuncios y sugerencias de Windows, borra archivos temporales antiguos y hace que tus programas arranquen antes.");
+      Texto("Quita anuncios y sugerencias de Windows, borra archivos temporales antiguos y aligera el encendido: las tiendas de juegos, los navegadores y los actualizadores dejan de abrirse solos.");
       var f = Fila();
       Lento(f, "Acelerar ahora", Acelerar.Ahora).Style = Estilo.De("Principal");
       Boton(f, "Deshacer", () => { Programa.Revertir(e => e.Grupo == "limpieza"); Decir(T("Listo.")); });

@@ -130,6 +130,18 @@ static class Arranque {
     const string k = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Serialize";
     return new[] { Cambio.Dword(k, "StartupDelayInMSec", 0), Cambio.Dword(k, "WaitForIdleState", 0) };
   }
+  // Tiendas de juegos, navegadores y actualizadores: se abren igual cuando se usan. Nada de copias en la nube, mensajes, antivirus ni controladores.
+  static readonly System.Text.RegularExpressions.Regex Prescindible = new System.Text.RegularExpressions.Regex(@"^(msedge|chrome|brave|vivaldi|opera\w*|launcher_opera|browser_assistant|steam|epicgameslauncher|galaxyclient|eadesktop|ealauncher|origin|upc|ubisoftconnect|battle\.net|riotclient\w*|googleupdate\w*|adobearm|ccxprocess|adobecollabsync|jusched|skype|utorrent\w*|bittorrent|ccleaner\w*)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+  public static bool Sobra(ProgramaInicio p) { return p.Activo && p.Aprobado.StartsWith("HKCU", StringComparison.Ordinal) && Prescindible.IsMatch(ProgramaInicio.Proceso(p.Orden) ?? ""); }
+  // Quita la espera y los prescindibles. Lo que la persona haya vuelto a poner se respeta. Devuelve qué ha quitado; vacío si nada.
+  public static string Aligerar() {
+    Nucleo.Aplicar("limpieza", "Programas de inicio sin espera", SinEspera());
+    const string no = "No abrir al encender: ";
+    var ya = new HashSet<string>(Nucleo.Historial().Select(e => e.Texto));
+    var l = Listar().Where(p => Sobra(p) && !ya.Contains(no + p.Nombre)).ToList();
+    foreach (var p in l) Nucleo.Aplicar("limpieza", no + p.Nombre, new[] { Estado(p, false) });
+    return l.Count == 0 ? "" : "Ya no se abre" + (l.Count > 1 ? "n" : "") + " al encender: " + String.Join(", ", l.Select(p => p.Visible.Replace(" (arranque automático)", ""))) + ". No he desinstalado nada.";
+  }
   // Los de todos los usuarios piden permiso de administrador; los propios, no.
   public static void Poner(ProgramaInicio p, bool activo) {
     var cambio = Estado(p, activo);

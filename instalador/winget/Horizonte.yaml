@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json
 PackageIdentifier: javierizuzquizapastor-hash.Horizonte
-PackageVersion: 1.0.11
+PackageVersion: 1.0.12
 PackageLocale: es-ES
 Publisher: javierizuzquizapastor-hash
 PackageName: Horizonte
@@ -14,7 +14,7 @@ Installers:
     Scope: user
     InstallModes:
       - interactive
-    InstallerUrl: https://github.com/javierizuzquizapastor-hash/Horizonte/releases/download/v1.0.11/Horizonte-1.0.11.exe
+    InstallerUrl: https://github.com/javierizuzquizapastor-hash/Horizonte/releases/download/v1.0.12/Horizonte-1.0.12.exe
     InstallerSha256: PON_AQUI_LA_HUELLA
 ManifestType: singleton
 ManifestVersion: 1.6.0

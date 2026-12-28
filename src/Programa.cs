@@ -10,8 +10,8 @@ using System.Windows;
 [assembly: AssemblyTitle("Horizonte")]
 [assembly: AssemblyProduct("Horizonte")]
 [assembly: AssemblyDescription("Windows, más limpio y más fácil")]
-[assembly: AssemblyVersion("1.0.11.0")]
-[assembly: AssemblyFileVersion("1.0.11.0")]
+[assembly: AssemblyVersion("1.0.12.0")]
+[assembly: AssemblyFileVersion("1.0.12.0")]
 
 static class Programa {
   public static double ArranqueMs;

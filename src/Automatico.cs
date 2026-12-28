@@ -230,7 +230,7 @@ partial class Ventana {
     Texto("Cosas que Horizonte hace sin que tengas que acordarte. Se quitan igual que se ponen.");
     Tarjeta("Memoria y programas", "\uE9F5", () => {
       Marca(pagina, "Optimizar sola", Pref.Optimizar, si => { Pref.Optimizar = si; guardar(); });
-      Texto("Cuando falta memoria, cierra ayudantes de fondo que no se usan y recoge la que sobra. Si un programa de fondo acapara el procesador, lo pone a esperar. Al jugar manda el modo juego.");
+      Texto("Cuando falta memoria, cierra ayudantes de fondo que no se usan y recoge la que sobra. Si el procesador se llena, lo de fondo espera y lo que estás usando va primero, menos lo que esté sonando. Al jugar manda el modo juego.");
       if (Sol.Actual.Cerrables.Count > 0) Texto("Puede cerrar también, si llevas diez minutos sin usarlos:");
       foreach (var n in Sol.Actual.Cerrables.ToList()) { var cual = n; Marca(pagina, n, true, si => Optimizador.Cerrable(cual, si)); }
       var f = Fila();
