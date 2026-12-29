@@ -537,7 +537,7 @@ partial class Ventana {
   void PaginaIA() {
     var a = IA.Ajustes();
     Titulo("Asistente");
-    Texto(a.Activa ? "La IA está encendida. Solo ocupa memoria mientras responde." : "La IA está apagada y no ocupa memoria.");
+    Texto(a.Activa ? "La IA está encendida. Ocupa memoria mientras habláis y la suelta sola a los pocos minutos." : "La IA está apagada y no ocupa memoria.");
     Texto("Se le pregunta en el asistente. Piensa en tu equipo, y debajo de cada respuesta se puede ver qué datos ha usado.");
     Marca(pagina, "Buscar en internet lo que no sepa", a.Internet, si => { a.Internet = si; IA.Guardar(a); });
     Texto("Solo sale tu pregunta, sin nombre ni datos del equipo: va al buscador DuckDuckGo (o a Wikipedia y Bing si no contesta). El tiempo lo mira en Open-Meteo y los sitios que no conoce, en Photon (OpenStreetMap).");
@@ -545,7 +545,7 @@ partial class Ventana {
     Boton(p, "Preguntar al asistente", () => AbrirAsistente()).Style = Estilo.De("Principal");
     Boton(p, "Personalizar el asistente", () => Ir(PaginaDeSol));
     var f = Fila();
-    if (a.Activa) Boton(f, "Apagar IA", () => { a.Activa = false; IA.Guardar(a); IA.Cancelar(); Ir(6); });
+    if (a.Activa) Boton(f, "Apagar IA", () => { a.Activa = false; IA.Guardar(a); Motor.Soltar(); Ir(6); });
     else Boton(f, "Activar IA", () => {
       if (IA.Instalados().Count == 0) throw new InvalidOperationException("Falta el motor o un modelo.");
       a.Activa = true; IA.Guardar(a); Ir(6);
@@ -553,7 +553,7 @@ partial class Ventana {
     Boton(f, "Pausar respuesta", () => IA.Cancelar());
     Boton(f, "Desinstalar IA", () => {
       if (!Confirmar("Se borrará la carpeta " + IA.Carpeta + " (motor y modelos descargados).")) return;
-      IA.Cancelar();
+      Motor.Soltar();
       a.Activa = false; IA.Guardar(a);
       if (Directory.Exists(IA.Carpeta)) Directory.Delete(IA.Carpeta, true);
       Ir(6);
@@ -561,21 +561,24 @@ partial class Ventana {
 
     Titulo("Modelo");
     Texto(IA.Equipo());
+    if (IA.Ritmo != null) Texto(IA.Ritmo);
+    if (IA.VramGB() >= Motor.VramMinima) Marca(pagina, "Usar la gráfica", !a.SinGrafica, si => { a.SinGrafica = !si; IA.Guardar(a); Motor.Soltar(); });
     var instalados = IA.Instalados();
     if (instalados.Count > 0) Texto("El que usa ahora:");
     Elegir("instalado", instalados.Select(IA.Nombre).ToArray(), Math.Max(0, instalados.IndexOf(a.Modelo)), n => { a.Modelo = instalados[n]; IA.Guardar(a); });
     Texto("Descargar otro:");
-    var catalogo = new ComboBox { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
-    foreach (var m in IA.Catalogo) catalogo.Items.Add(m.Nombre + " (" + m.GB + " GB)");
-    catalogo.SelectedIndex = Array.IndexOf(IA.Catalogo, IA.Recomendado(IA.RamGB(), IA.DiscoGB()));
+    var ofrecidos = IA.Ofrecidos;
+    var catalogo = new ComboBox { Width = 460, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
+    foreach (var m in ofrecidos) catalogo.Items.Add(m.Nombre + " (" + m.GB + " GB): " + m.Para);
+    catalogo.SelectedIndex = Array.IndexOf(ofrecidos, IA.Recomendado(IA.RamGB(), IA.DiscoGB(), a.SinGrafica ? 0 : IA.VramGB() ?? 0));
     pagina.Children.Add(catalogo);
     var c = Fila();
     int elegido = 0;
     catalogo.SelectionChanged += (s, e) => elegido = catalogo.SelectedIndex;
     elegido = catalogo.SelectedIndex;
-    Lento(c, "Comprobar disponibilidad y licencia", () => IA.Catalogo[elegido].Nombre + ": " + IA.Disponibilidad(IA.Catalogo[elegido]));
+    Lento(c, "Comprobar disponibilidad y licencia", () => ofrecidos[elegido].Nombre + ": " + IA.Disponibilidad(ofrecidos[elegido]));
     Lento(c, "Descargar modelo", () => {
-      var m = IA.Catalogo[elegido];
+      var m = ofrecidos[elegido];
       bool si = false;
       Dispatcher.Invoke((Action)(() => si = Confirmar("Se descargarán " + m.GB + " GB desde\n" + m.Url)));
       if (!si) return "Descarga cancelada.";

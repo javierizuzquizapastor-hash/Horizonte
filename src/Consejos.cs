@@ -214,7 +214,7 @@ static class Consejero {
     if (Sol.Actual.Avisos == "Ninguno") { Actual = null; return; }
     if (monitor == null) monitor = new Monitor();
     var m = monitor.Leer(true);
-    var tragon = m.Procesos.Where(p => p.Item2 > 40 && p.Item1 != "Horizonte" && p.Item1 != "llama-completion")
+    var tragon = m.Procesos.Where(p => p.Item2 > 40 && p.Item1 != "Horizonte" && p.Item1 != "llama-server")
       .OrderByDescending(p => p.Item2).Select(p => p.Item1).FirstOrDefault();
     var gloton = Gloton(m.Procesos, m.RamTotal, m.RamLibre, Sol.Actual.Conocidos);
     var caliente = Calor.Leer().Where(x => x.Item2 >= x.Item3).Select(x => Tuple.Create(x.Item1, x.Item2)).FirstOrDefault();

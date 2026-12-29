@@ -64,7 +64,7 @@ partial class Ventana {
     Tarjeta("Qué vigila", "\uE83D", () => {
       Texto("Cuándo trabaja");
       Elegir("modoia", IA.Modos, IA.Modo(), n => { PonerModo(n); });
-      Texto("«Cuando la pida»: solo contesta. «Siempre activa»: tienes la mascota, que vigila el equipo y te avisa. Vigilar son comprobaciones sencillas: la IA solo ocupa memoria mientras contesta.");
+      Texto("«Cuando la pida»: solo contesta. «Siempre activa»: tienes la mascota, que vigila el equipo y te avisa. Vigilar son comprobaciones sencillas: la IA solo ocupa memoria mientras habláis y unos minutos después.");
       Uno("De qué te avisa", Sol.Avisos, a.Avisos, (x, o) => x.Avisos = o);
       Casillas(Sol.Temas, a.Temas.ToList(), l => Sol.Cambiar(x => x.Temas = l));
       Marca(pagina, "No molestar", a.Silencio, si => Sol.Cambiar(x => x.Silencio = si));

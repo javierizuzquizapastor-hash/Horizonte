@@ -1,4 +1,4 @@
-﻿# Prepara los archivos para publicar: un solo instalador, con la IA dentro, y su huella.
+# Prepara los archivos para publicar: un solo instalador, con la IA dentro, y su huella.
 # -IA: carpeta con motor\, el modelo y sus licencias.
 param([string]$IA = "$env:LOCALAPPDATA\Horizonte\ia", [string]$Modelo = 'qwen2.5-1.5b-instruct-q4_k_m.gguf')
 $ErrorActionPreference = 'Stop'
@@ -13,7 +13,7 @@ $refs = 'System.dll', 'System.Core.dll', 'System.Xaml.dll', 'System.IO.Compressi
 if ($LASTEXITCODE) { throw 'La compilación del instalador ha fallado.' }
 $version = [Reflection.AssemblyName]::GetAssemblyName("$raiz\bin\Horizonte.exe").Version.ToString(3)
 
-if (-not (Test-Path "$IA\motor\llama-completion.exe")) { throw "No encuentro el motor de IA en $IA." }
+if (-not (Test-Path "$IA\motor\llama-server.exe") -or -not (Test-Path "$IA\motor\ggml-vulkan.dll")) { throw "No encuentro el motor de IA en $IA." }
 $archivos = @(Get-Item "$raiz\bin\Horizonte.exe") + @(Get-ChildItem "$raiz\lib" -File) | ForEach-Object { , @($_.FullName, $_.Name) }
 $archivos += @(Get-ChildItem "$IA\motor" -File | Where-Object Name -ne 'ggml-rpc.dll' | ForEach-Object { , @($_.FullName, "motor/$($_.Name)") })
 $archivos += @(Get-ChildItem "$IA\licencia*.txt" | ForEach-Object { , @($_.FullName, $_.Name) })

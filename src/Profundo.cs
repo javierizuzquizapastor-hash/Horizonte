@@ -200,7 +200,7 @@ static class Profundo {
       var f = Diagnostico.Leer();
       var cuellos = Cuellos(tomas, f);
       var piezas = Consejos(cuellos, f, cuellos.Any(c => c.Orden == "memoria") ? Equipo_.AmpliarEste(f) : "");
-      var fondo = Fondo(procesos, Freno.ConVentana(), n => Consejero.Propio(n) || n == "Horizonte" || n == "llama-completion" || Regex.IsMatch(n, "^(Idle|StartMenuExperienceHost|ShellExperienceHost|RuntimeBroker|WmiPrvSE|dllhost|conhost|backgroundTaskHost)$"));
+      var fondo = Fondo(procesos, Freno.ConVentana(), n => Consejero.Propio(n) || n == "Horizonte" || n == "llama-server" || Regex.IsMatch(n, "^(Idle|StartMenuExperienceHost|ShellExperienceHost|RuntimeBroker|WmiPrvSE|dllhost|conhost|backgroundTaskHost)$"));
       var inicio = Arranque.Listar().Where(p => p.Activo && p.Nombre != "Horizonte" && p.Nombre != "SecurityHealth").ToList();
       var servicios = Servicios();
       var hoy = new Analisis_ { Cuando = DateTime.Now, Cuello = String.Join(",", cuellos.Select(c => c.Orden)), Cpu = Media(tomas.Select(x => x.Cpu)), Gpu = Media(tomas.Select(x => x.Gpu)), Memoria = 100 - 100 * tomas.Average(x => x.Libre), Fondo = fondo.Sum(p => p.Cpu) };

@@ -165,7 +165,7 @@ static class Instalador {
     // El arranque se quita aunque no conste en el historial (reinstalación, historial perdido).
     using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
       if (k != null && Convert.ToString(k.GetValue("Horizonte")).Contains(Destino)) k.DeleteValue("Horizonte");
-    IA.Cancelar();
+    Motor.Soltar();
     File.Delete(Acceso);
     File.Delete(AccesoAntes);
     Registry.CurrentUser.DeleteSubKeyTree(Clave, false);

@@ -83,7 +83,7 @@ class Asistente : Dialogo {
     basica.Checked += (s, e) => juego.IsChecked = false;
 
     var modelos = IA.Instalados();
-    var recomendado = IA.Recomendado(IA.RamGB(), IA.DiscoGB());
+    var recomendado = IA.Recomendado(IA.RamGB(), IA.DiscoGB(), IA.VramGB() ?? 0);
     Cuerpo.Children.Add(new TextBlock { FontSize = 12.5, Text = "Sol, tu asistente: cuida el equipo, te ayuda y hace lo que le pidas. Todo pasa en tu PC. " +
       (modelos.Count == 0 ? "Para que además converse puedes descargar la IA después, desde su página." : modelos.Any(m => String.Equals(Path.GetFileName(m), recomendado.Fichero, StringComparison.OrdinalIgnoreCase)) ? "Lleva incluida la IA recomendada para este equipo." :
       "Lleva una IA incluida; la recomendada para este equipo, " + recomendado.Nombre + ", se puede descargar después desde su página."), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });

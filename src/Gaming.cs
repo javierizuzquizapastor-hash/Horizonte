@@ -78,7 +78,7 @@ static class Gaming {
   public static string Activar(Juego j) {
     if (Activo) return "El modo juego ya estaba puesto.";
     File.WriteAllText(Entorno.Ruta("partida"), j == null ? "manual" : j.Ruta);
-    IA.Cancelar();   // la IA libera memoria mientras se juega
+    Motor.Soltar();   // la IA libera memoria mientras se juega
     var avisos = new List<string>();
     foreach (var c in Cambios(j))
       try { Nucleo.Aplicar("gaming", "Modo juego", new[] { c }); }

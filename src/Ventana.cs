@@ -65,7 +65,7 @@ partial class Ventana : Window {
     Loaded += (s, e) => { reloj.Start(); Pulso(); };
     Closed += (s, e) => {
       reloj.Stop();
-      IA.Cancelar();
+      Motor.Soltar();
       if (monitor != null) monitor.Dispose();
       if (Gaming.Activo) Intentar(Gaming.Desactivar);
       if (Luz.Puesta) Luz.Poner(0);

@@ -648,20 +648,38 @@ static partial class Pruebas {
     Comprobar(System.Text.RegularExpressions.Regex.Match(r.Datos, @"usan son (.+?) \((.+?)\)").Groups.Cast<System.Text.RegularExpressions.Group>().Skip(1).All(g => g.Success && r.Texto.IndexOf(g.Value, StringComparison.OrdinalIgnoreCase) >= 0), "Responde con datos reales del equipo, que se pueden ver: " + r.Texto);
     var previa = IA.Preguntar("¿De qué color te he dicho que es mi coche? Contesta solo con el color.", null, null, new List<Tuple<bool, string>> { Tuple.Create(true, "Mi coche es verde."), Tuple.Create(false, "Vale, tu coche es verde.") });
     Comprobar(previa.Texto.ToLowerInvariant().Contains("verde"), "La IA recuerda los últimos mensajes: " + previa.Texto);
-    Comprobar(Process.GetProcessesByName("llama-completion").Length == 0 && !IA.EnMemoria, "Tras responder no queda el modelo en memoria");
+    Comprobar(Motor.EnMemoria, "Tras responder el modelo sigue listo para la siguiente pregunta");
+    var primera = Stopwatch.StartNew(); long tarda = 0;
+    IA.Preguntar("¿Y para qué sirve la memoria RAM?", s => { if (tarda == 0) tarda = primera.ElapsedMilliseconds; });
+    Comprobar(tarda > 0 && tarda < 8000, "La segunda respuesta empieza enseguida (" + tarda + " ms)");
+    bool sinClave = false;
+    var chat = Motor.Peticion("/v1/chat/completions"); chat.Headers.Remove(System.Net.HttpRequestHeader.Authorization); chat.Method = "POST"; chat.ContentLength = 0;
+    try { using (chat.GetResponse()) { } } catch (System.Net.WebException ex) { var w = ex.Response as System.Net.HttpWebResponse; sinClave = w != null && w.StatusCode == System.Net.HttpStatusCode.Unauthorized; }
+    Comprobar(sinClave, "Otro programa no puede usar la IA sin la clave");
+    Motor.Soltar();
+    Comprobar(!Motor.EnMemoria, "Al soltarla se libera la memoria");
     var pregunta = Task.Run(() => IA.Generar("Cuenta una historia muy larga.", ""));
-    for (int i = 0; i < 100 && !IA.EnMemoria; i++) Thread.Sleep(50);
-    var cargado = IA.EnMemoria;
-    IA.Cancelar();
-    Comprobar(!IA.EnMemoria, "Al pausar se puede volver a preguntar enseguida");
+    for (int i = 0; i < 100 && !Motor.EnMemoria; i++) Thread.Sleep(50);
+    var cargado = Motor.EnMemoria;
+    Motor.Soltar();
     try { pregunta.Wait(); } catch (AggregateException) { }
     Thread.Sleep(500);
-    Comprobar(cargado && Process.GetProcessesByName("llama-completion").Length == 0, "Pausar o apagar descarga el modelo de la memoria");
+    Comprobar(cargado && !Motor.EnMemoria, "Apagarla o jugar descarga el modelo de la memoria, aunque esté a medias");
+    var larga = Task.Run(() => IA.Generar("Cuenta una historia muy larga.", "", s => trozos = -1));
+    for (int i = 0; i < 400 && trozos != -1; i++) Thread.Sleep(50);
+    IA.Cancelar();
+    bool cortada = false;
+    try { larga.Wait(); } catch (AggregateException ex) { cortada = ex.InnerException is OperationCanceledException; }
+    Comprobar(cortada && Motor.EnMemoria && IA.Generar("Di hola.", "").Length > 0, "Al pausar se puede volver a preguntar enseguida");
+    Motor.Soltar();
+    Func<int, double, double, string> cual = (ram, disco, vram) => IA.Recomendado(ram, disco, vram).Nombre;
+    Comprobar(cual(4, 100, 0) == "Qwen 3.5 0,8B" && cual(8, 100, 0) == "Qwen 2.5 1,5B" && cual(16, 100, 0) == "Gemma 4 E2B" && cual(64, 100, 2) == "Gemma 4 E2B" &&
+      cual(16, 100, 8) == "Gemma 4 E4B" && cual(32, 100, 16) == "Gemma 4 12B" && cual(32, 6, 16) == "Gemma 4 E2B" && cual(32, 1, 16) == "Qwen 3.5 0,8B", "Recomienda el modelo según la gráfica, la memoria y el disco");
     Comprobar(IA.Equipo().Contains("Recomendado:"), IA.Equipo());
     Caso("modelos", () => {
       foreach (var m in IA.Catalogo) Comprobar(IA.Disponibilidad(m).StartsWith("Disponible"), m.Nombre + ": " + IA.Disponibilidad(m));
     });
-    Manual("Descargar otro modelo desde la sección IA (descarga de 0,4 a 5 GB) y usar la IA sin conexión");
+    Manual("Descargar otro modelo desde la sección IA (descarga de 0,5 a 7 GB) y usar la IA sin conexión");
   }
 
   // El asistente: qué entiende, qué pregunta antes de hacer y qué no hace nunca solo. Aquí no se ejecuta nada del equipo.

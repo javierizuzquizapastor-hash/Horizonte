@@ -56,6 +56,7 @@ class Charla : DockPanel {
     AutomationProperties.SetName(Caja, "Escribe al asistente");
     Caja.Margin = new Thickness(0);
     Caja.KeyDown += (s, e) => { if (e.Key == Key.Enter) { Enviar(); e.Handled = true; } };
+    Caja.TextChanged += (s, e) => { if (Caja.Text.Length == 1 && !Cerebro.Pensando) IA.Preparar(Cerebro.General); };
     Ui.Pista(abajo, Caja, "Pregunta o pide algo…");
     SetDock(abajo, Dock.Bottom);
     Children.Add(abajo);

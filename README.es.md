@@ -12,14 +12,14 @@ Horizon PC pone un menú, una barra y una configuración sencillos encima de Win
 
 ## Instalar
 
-1. Descarga **Horizon-PC-1.1.1.exe** en **Releases** (1,1 GB). Va todo dentro.
+1. Descarga **Horizon-PC-1.2.0.exe** en **Releases** (1,1 GB). Va todo dentro.
 2. Ábrelo y elige:
    - **Versión básica** (lo justo y fácil) o **Versión normal** (todo a la vista). Se cambia cuando quieras en Opciones, sin reinstalar.
    - Si quieres incluir la **IA** para conversar, que ocupa 1 GB. Se puede añadir después.
 3. Pulsa **Instalar**.
 
 > Windows puede avisar de que no conoce el programa, porque no está firmado con un certificado de pago. En ese caso: «Más información» → «Ejecutar de todas formas». Antes puedes comprobar que el archivo es el original comparando su huella con `SHA256.txt`:
-> `Get-FileHash .\Horizon-PC-1.1.1.exe`
+> `Get-FileHash .\Horizon-PC-1.2.0.exe`
 
 Necesitas Windows 11, o Windows 10 al día (2004 o posterior; en pruebas), de 64 bits, 4 GB de memoria (8 GB para que la IA vaya bien) y 2,5 GB libres durante la instalación completa.
 
@@ -70,7 +70,7 @@ La IA incluida es pequeña para que funcione en cualquier PC: **puede equivocars
 
 ## Actualizarlo
 
-Horizon PC avisa cuando hay una versión nueva y la pone él: son unos pocos MB y conserva tus ajustes y la IA. También en Opciones → Actualizaciones, o diciendo «actualiza Horizon PC». Cada actualización va firmada y se comprueba antes de instalarla. Desde la 1.0.1 o anteriores hay que instalar la 1.1.1 a mano, encima.
+Horizon PC avisa cuando hay una versión nueva y la pone él: son unos pocos MB y conserva tus ajustes y la IA. También en Opciones → Actualizaciones, o diciendo «actualiza Horizon PC». Cada actualización va firmada y se comprueba antes de instalarla. Desde la 1.0.1 o anteriores hay que instalar la 1.2.0 a mano, encima.
 
 ## Cambiar el idioma
 

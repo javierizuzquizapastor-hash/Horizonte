@@ -128,6 +128,7 @@ partial class Ventana {
     Encendido.Medir();
     TeclaWindows.AlEspacio(Previa.EnLista, () => Intentar(Previa.Alternar));
     Automatico.Latir(this);
+    if (IA.Ajustes().Activa) System.Threading.Tasks.Task.Run(() => { try { Motor.Completar(); } catch (Exception ex) { Registro.Anotar("Motor de la IA: " + ex.Message); } });
     // La lista de aplicaciones se prepara en reposo para que el primer menú salga al instante.
     if (!Pref.BarraPropia) Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => Intentar(() => Lanzador.Apps())));   // la barra ya la lee
     vigia.Tick += (s, e) => Refrescar();

@@ -1855,7 +1855,24 @@ Juego cerrado: ajustes restaurados.	Game closed: settings restored.
  · controlador 	 · driver 
  GB de memoria y 	 GB of memory and 
  GB libres en el disco.\nRecomendado: 	 GB free on the disk.\nRecommended: 
- GB), el que mejor encaja en este equipo. Usa el procesador, no la gráfica.	 GB), the best fit for this PC. It uses the processor, not the graphics card.
+ GB), el que mejor encaja en este equipo. 	 GB), the best fit for this PC. 
+Usa la gráfica, que es mucho más rápida.	It uses the graphics card, which is much faster.
+Usa el procesador.	It uses the processor.
+Usar la gráfica	Use the graphics card
+Última respuesta: 	Last answer: 
+ trozos de palabra por segundo, con 	 word pieces per second, using 
+la gráfica.	the graphics card.
+el procesador.	the processor.
+la más rápida; se equivoca más	the fastest; makes more mistakes
+equilibrada; es la que viene incluida	balanced; this is the one included
+mucho mejor en español y casi igual de rápida	much better at languages and almost as fast
+más lista; pide una gráfica de 8 GB	smarter; needs an 8 GB graphics card
+la más lista; pide una gráfica de 12 GB	the smartest; needs a 12 GB graphics card
+La IA se ha cortado. Vuelve a preguntarme.	The AI stopped halfway. Ask me again.
+La IA no ha podido arrancar con este modelo.	The AI couldn't start with this model.
+La IA tardó demasiado en arrancar.	The AI took too long to start.
+Falta una parte nueva de la IA (31 MB) y no he podido bajarla. Comprueba la conexión a internet y pregúntame otra vez.	A new part of the AI (31 MB) is missing and I couldn't download it. Check your internet connection and ask me again.
+Lo descargado no es el motor original, así que no se usa. Prueba más tarde.	What was downloaded isn't the original engine, so it won't be used. Try again later.
 Disponible	Available
 Ya no está publicado	No longer published
  · licencia 	 · licence 
@@ -1881,7 +1898,6 @@ La IA está en pausa mientras juegas.	The AI is paused while you play.
 Datos del equipo:\n	PC data:\n
 Cancelada.	Cancelled.
 La IA ya está respondiendo.	The AI is already answering.
-La IA tardó demasiado.	The AI took too long.
 La IA no devolvió respuesta.	The AI returned no answer.
 ajustes pantalla energia raton fondo color	settings screen power mouse wallpaper color
 ajustes de windows	windows settings
@@ -2159,7 +2175,7 @@ Atajo de teclado para llamarlo	Keyboard shortcut to call it
 Ese atajo ya lo usa otro programa. Elige otro.	Another program already uses that shortcut. Choose a different one.
 Qué vigila	What it watches
 Cuándo trabaja	When it works
-«Cuando la pida»: solo contesta. «Siempre activa»: tienes la mascota, que vigila el equipo y te avisa. Vigilar son comprobaciones sencillas: la IA solo ocupa memoria mientras contesta.	“When I ask”: it only answers. “Always on”: you have the mascot, which watches the PC and tells you things. Watching means simple checks: the AI only uses memory while it answers.
+«Cuando la pida»: solo contesta. «Siempre activa»: tienes la mascota, que vigila el equipo y te avisa. Vigilar son comprobaciones sencillas: la IA solo ocupa memoria mientras habláis y unos minutos después.	“When I ask”: it only answers. “Always on”: you have the mascot, which watches the PC and tells you things. Watching means simple checks: the AI only uses memory while you talk and for a few minutes after.
 De qué te avisa	What it tells you about
 No molestar	Do not disturb
 Mientras presentas algo o ves un vídeo a pantalla completa tampoco dice nada.	While you're presenting or watching a full-screen video it stays quiet too.
@@ -2312,7 +2328,7 @@ Todo está en orden.	Everything is in order.
 Análisis iniciado	Scan started
 Ahora no se puede consultar: 	Can't check right now: 
 Historial de amenazas	Threat history
-La IA está encendida. Solo ocupa memoria mientras responde.	The AI is on. It only uses memory while it answers.
+La IA está encendida. Ocupa memoria mientras habláis y la suelta sola a los pocos minutos.	The AI is on. It uses memory while you talk and frees it by itself after a few minutes.
 La IA está apagada y no ocupa memoria.	The AI is off and uses no memory.
 Se le pregunta en el asistente. Piensa en tu equipo, y debajo de cada respuesta se puede ver qué datos ha usado.	You ask it in the assistant. It thinks on your PC, and under each answer you can see what data it used.
 Buscar en internet lo que no sepa	Look up on the internet what it doesn't know
