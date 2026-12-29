@@ -2337,6 +2337,11 @@ Falta el motor o un modelo.	The engine or a model is missing.
 Se borrará la carpeta 	This will delete the folder 
  (motor y modelos descargados).	 (engine and downloaded models).
 El que usa ahora:	The one it uses now:
+Los que no usas, por si quieres recuperar espacio:	The ones you don't use, in case you want the space back:
+Borrar 	Delete 
+Se borrará 	This will delete 
+. Si lo quieres otra vez, habrá que descargarlo de nuevo.	. If you want it again, you'll have to download it again.
+Ese modelo se está usando. Elige antes otro.	That model is in use. Choose another one first.
 Descargar otro:	Download another:
 Se descargarán 	This will download 
  GB desde\n	 GB from\n

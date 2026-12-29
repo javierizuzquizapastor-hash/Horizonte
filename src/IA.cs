@@ -66,6 +66,16 @@ static class IA {
       .GroupBy(f => Path.GetFileName(f).ToLowerInvariant()).Select(g => g.First()).ToList();
   }
 
+  // Los descargados que no se están usando.
+  public static List<string> Sobrantes() {
+    var usa = RutaModelo();
+    return Directory.Exists(Carpeta) ? Directory.GetFiles(Carpeta, "*.gguf").Where(f => !String.Equals(f, usa, StringComparison.OrdinalIgnoreCase)).ToList() : new List<string>();
+  }
+  public static void Borrar(string modelo) {
+    if (!Sobrantes().Contains(modelo)) throw new InvalidOperationException("Ese modelo se está usando. Elige antes otro.");
+    Motor.Soltar();   // recién cambiado, el motor puede tenerlo aún abierto
+    File.Delete(modelo);
+  }
   public static string Nombre(string fichero) {
     var m = Catalogo.FirstOrDefault(x => String.Equals(x.Fichero, Path.GetFileName(fichero), StringComparison.OrdinalIgnoreCase));
     return m == null ? Path.GetFileNameWithoutExtension(fichero) : m.Nombre;

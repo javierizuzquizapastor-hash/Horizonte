@@ -13,8 +13,8 @@ using System.Windows.Media;
 
 [assembly: AssemblyTitle("Instalador de Horizon PC")]
 [assembly: AssemblyProduct("Horizon PC")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 
 static class Preparar {
   static readonly string Destino = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Horizonte\paquete");

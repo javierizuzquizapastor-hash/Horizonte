@@ -627,7 +627,13 @@ static partial class Pruebas {
     var descargado = Path.Combine(IA.Carpeta, "prueba.gguf");
     File.WriteAllText(descargado, "");
     Comprobar(IA.Instalados().Contains(descargado), "Un modelo descargado aparece en la lista");
-    File.Delete(descargado);
+    bool enUso = false;
+    IA.Guardar(new AjustesIA { Activa = true, Modelo = descargado });
+    try { IA.Borrar(descargado); } catch (InvalidOperationException) { enUso = File.Exists(descargado); }
+    IA.Guardar(new AjustesIA { Activa = true });
+    var sobraba = IA.Sobrantes().Contains(descargado);
+    IA.Borrar(descargado);
+    Comprobar(enUso && sobraba && !File.Exists(descargado) && IA.Sobrantes().Count == 0, "Se borra un modelo que no se usa, y nunca el que se está usando");
     var origen = Path.Combine(IA.Carpeta, "origen.bin");
     File.WriteAllBytes(origen, System.Text.Encoding.ASCII.GetBytes("GGUF" + new string('x', 300000)));
     int llega = 0;

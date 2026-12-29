@@ -12,7 +12,7 @@ Horizon PC puts a simple menu, taskbar and settings on top of Windows, plus a ma
 
 ## Install
 
-1. Download **Horizon-PC-1.2.0.exe** from **Releases** (1.1 GB). Everything is inside.
+1. Download **Horizon-PC-1.2.1.exe** from **Releases** (1.1 GB). Everything is inside.
 2. Open it and choose:
    - Your **language**, at the top.
    - **Basic version** (just the essentials) or **Standard version** (everything in view). You can switch whenever you like in Options, without reinstalling.
@@ -20,7 +20,7 @@ Horizon PC puts a simple menu, taskbar and settings on top of Windows, plus a ma
 3. Press **Install**.
 
 > Windows may warn you that it doesn't recognise the program, because it isn't signed with a paid certificate. If so: "More info" → "Run anyway". Before that, you can check that the file is the original by comparing its fingerprint with `SHA256.txt`:
-> `Get-FileHash .\Horizon-PC-1.2.0.exe`
+> `Get-FileHash .\Horizon-PC-1.2.1.exe`
 
 You need Windows 11, or an up-to-date Windows 10 (2004 or later; still being tested), 64-bit, 4 GB of memory (8 GB for the AI to run well) and 2.5 GB free during the full installation.
 
@@ -71,7 +71,7 @@ The included AI is small so that it works on any PC: **it can make mistakes**.
 
 ## Updating
 
-Horizon PC tells you when there's a new version and installs it itself: it's just a few MB and keeps your settings and the AI. You can also do it in Options → Updates, or by saying "update Horizon PC". Every update is signed and checked before it's installed. From 1.0.1 or earlier you have to install 1.2.0 by hand, on top.
+Horizon PC tells you when there's a new version and installs it itself: it's just a few MB and keeps your settings and the AI. You can also do it in Options → Updates, or by saying "update Horizon PC". Every update is signed and checked before it's installed. From 1.0.1 or earlier you have to install 1.2.1 by hand, on top.
 
 ## Changing the language
 

@@ -565,7 +565,21 @@ partial class Ventana {
     if (IA.VramGB() >= Motor.VramMinima) Marca(pagina, "Usar la gráfica", !a.SinGrafica, si => { a.SinGrafica = !si; IA.Guardar(a); Motor.Soltar(); });
     var instalados = IA.Instalados();
     if (instalados.Count > 0) Texto("El que usa ahora:");
-    Elegir("instalado", instalados.Select(IA.Nombre).ToArray(), Math.Max(0, instalados.IndexOf(a.Modelo)), n => { a.Modelo = instalados[n]; IA.Guardar(a); });
+    Elegir("instalado", instalados.Select(IA.Nombre).ToArray(), Math.Max(0, instalados.IndexOf(a.Modelo)), n => { a.Modelo = instalados[n]; IA.Guardar(a); Dispatcher.BeginInvoke(new Action(() => Ir(6))); });
+    var sobran = IA.Sobrantes();
+    if (sobran.Count > 0) {
+      Texto("Los que no usas, por si quieres recuperar espacio:");
+      var quitar = Fila();
+      foreach (var x in sobran) {
+        var cual = x;
+        var pesa = " (" + (new FileInfo(x).Length / 1e9).ToString("0.0") + " GB)";
+        Boton(quitar, "Borrar " + IA.Nombre(x) + pesa, () => {
+          if (!Confirmar("Se borrará " + IA.Nombre(cual) + pesa + ". Si lo quieres otra vez, habrá que descargarlo de nuevo.")) return;
+          IA.Borrar(cual);
+          Ir(6);
+        });
+      }
+    }
     Texto("Descargar otro:");
     var ofrecidos = IA.Ofrecidos;
     var catalogo = new ComboBox { Width = 460, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
