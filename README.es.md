@@ -80,12 +80,21 @@ Sale en el idioma de tu Windows: español o inglés. Se cambia arriba del todo a
 
 Horizon PC → **Desinstalar Horizon PC**, o desde las aplicaciones instaladas de Windows. Devuelve los ajustes a como estaban y borra la IA.
 
+## Política de firma (code signing policy)
+
+Horizon PC todavía no está firmado: está pidiendo la firma gratuita de [SignPath.io](https://about.signpath.io), con certificado de [SignPath Foundation](https://signpath.org). Cuando se apruebe, las versiones firmadas seguirán estas normas:
+
+- Solo se firman el instalador y el programa que fabrica [GitHub Actions](.github/workflows/instalador.yml) con el código de este repositorio. Las piezas de terceros ([lista](TERCEROS.md)) van tal como las publican sus autores.
+- Quien escribe, revisa y aprueba: [javierizuzquizapastor-hash](https://github.com/javierizuzquizapastor-hash). Cada versión se aprueba a mano.
+- Privacidad: mira [Privacidad](#privacidad). Los cambios en el sistema quedan apuntados y se pueden deshacer, y al [quitarlo](#quitarlo) todo vuelve a como estaba.
+
 ## Para quien programa
 
 C# y WPF, sin instalar nada: se compila con el compilador que trae Windows.
 
 ```powershell
 scripts\Compilar.ps1              # deja bin\Horizonte.exe
+scripts\Traer-IA.ps1 -Destino <carpeta>   # baja la IA que va en el instalador (1,1 GB)
 scripts\Empaquetar.ps1 -IA <carpeta>   # crea el instalador
 ```
 

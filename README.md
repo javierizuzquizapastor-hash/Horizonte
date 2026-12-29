@@ -81,12 +81,21 @@ It starts in the language of your Windows: Spanish or English. Change it at the 
 
 Horizon PC → **Uninstall Horizon PC**, or from Windows' installed apps. It puts your settings back as they were and deletes the AI.
 
+## Code signing policy
+
+Horizon PC isn't signed yet: it is applying for free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). Once approved, signed releases will follow these rules:
+
+- Only the installer and program built by [GitHub Actions](.github/workflows/instalador.yml) from the code in this repository are signed. Third-party parts ([list](TERCEROS.md)) are included as their authors publish them.
+- Committers, reviewers and approvers: [javierizuzquizapastor-hash](https://github.com/javierizuzquizapastor-hash). Every release is approved by hand.
+- Privacy policy: see [Privacy](#privacy). System changes are recorded and can be undone, and [uninstalling](#removing-it) puts everything back.
+
 ## For developers
 
 C# and WPF, with nothing to install: it's built with the compiler that comes with Windows.
 
 ```powershell
 scripts\Compilar.ps1              # leaves bin\Horizonte.exe
+scripts\Traer-IA.ps1 -Destino <folder>   # downloads the AI that goes in the installer (1.1 GB)
 scripts\Empaquetar.ps1 -IA <folder>   # makes the installer
 ```
 

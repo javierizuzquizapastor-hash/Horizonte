@@ -1,0 +1,36 @@
+# Fabrica el instalador entero a partir del código: el programa se compila aquí y la IA se baja de su origen, comprobando su huella.
+# Al aprobarse la firma con SignPath, el paso de firmar va después de guardar el instalador.
+name: Instalador
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Traer la IA de su origen
+        shell: powershell
+        run: .\scripts\Traer-IA.ps1 -Destino "$env:RUNNER_TEMP\ia"
+      - name: Fabricar
+        shell: powershell
+        run: .\scripts\Empaquetar.ps1 -IA "$env:RUNNER_TEMP\ia"
+      - name: Comprobar lo que lleva dentro
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $z = [IO.Compression.ZipFile]::OpenRead((Get-Item publicar\descargas\Horizon-PC-*.exe).FullName)
+          $n = $z.Entries.FullName; $z.Dispose(); $n
+          foreach ($f in 'Horizonte.exe', 'motor/llama-server.exe', 'motor/llama.dll', 'licencia-llama.txt', 'licencia-qwen.txt', 'qwen2.5-1.5b-instruct-q4_k_m.gguf') { if ($n -notcontains $f) { throw "Falta $f" } }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Horizon-PC
+          path: |
+            publicar/descargas/Horizon-PC-*.exe
+            publicar/descargas/SHA256.txt
+          compression-level: 0
+          retention-days: 7

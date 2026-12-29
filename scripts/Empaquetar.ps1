@@ -55,13 +55,15 @@ if (Test-Path $clave) {
   "Actualizacion.zip  $([math]::Round((Get-Item $act).Length / 1MB, 1)) MB, firmada"
 } else { Write-Warning 'Sin clave de firma: no se crea la actualización.' }
 
+if ($env:CI) { return }   # en GitHub solo hace falta el instalador
+
 # El código para el repositorio, sin documentos internos ni proyectos antiguos.
 $cod = "$raiz\publicar\codigo"
 if (Test-Path $cod) { Remove-Item $cod -Recurse -Force }
 New-Item -ItemType Directory -Force "$cod\docs", "$cod\scripts" | Out-Null
 foreach ($d in 'src', 'lib', 'instalador') { Copy-Item "$raiz\$d" $cod -Recurse }
 foreach ($f in 'LICENSE', 'README.md', 'README.es.md', 'TERCEROS.md') { Copy-Item "$raiz\$f" $cod }
-foreach ($f in 'Compilar', 'Empaquetar', 'Test-Beta', 'Crear-Icono', 'Medir') { Copy-Item "$raiz\scripts\$f.ps1" "$cod\scripts" }
+foreach ($f in 'Compilar', 'Traer-IA', 'Empaquetar', 'Test-Beta', 'Crear-Icono', 'Medir') { Copy-Item "$raiz\scripts\$f.ps1" "$cod\scripts" }
 Copy-Item "$raiz\docs\img", "$raiz\docs\index.html", "$raiz\docs\index.es.html" "$cod\docs" -Recurse
 Copy-Item "$raiz\.github" $cod -Recurse
 Copy-Item "$raiz\docs\NOTAS-$version.md" "$raiz\publicar\NOTAS.md" -Force
