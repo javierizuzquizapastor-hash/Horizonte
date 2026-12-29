@@ -12,14 +12,14 @@ Horizon PC pone un menú, una barra y una configuración sencillos encima de Win
 
 ## Instalar
 
-1. Descarga **Horizon-PC-1.2.1.exe** en **Releases** (1,1 GB). Va todo dentro.
+1. Descarga **Horizon-PC-1.3.0.exe** en **Releases** (1,1 GB). Va todo dentro.
 2. Ábrelo y elige:
    - **Versión básica** (lo justo y fácil) o **Versión normal** (todo a la vista). Se cambia cuando quieras en Opciones, sin reinstalar.
    - Si quieres incluir la **IA** para conversar, que ocupa 1 GB. Se puede añadir después.
 3. Pulsa **Instalar**.
 
 > Windows puede avisar de que no conoce el programa, porque no está firmado con un certificado de pago. En ese caso: «Más información» → «Ejecutar de todas formas». Antes puedes comprobar que el archivo es el original comparando su huella con `SHA256.txt`:
-> `Get-FileHash .\Horizon-PC-1.2.1.exe`
+> `Get-FileHash .\Horizon-PC-1.3.0.exe`
 
 Necesitas Windows 11, o Windows 10 al día (2004 o posterior; en pruebas), de 64 bits, 4 GB de memoria (8 GB para que la IA vaya bien) y 2,5 GB libres durante la instalación completa.
 
@@ -64,13 +64,13 @@ Se asoma tras la barra. Tócala y háblale, escríbele en la islita de arriba (`
 
 ## Privacidad
 
-No hay cuentas, ni estadísticas, ni servidores de Horizon PC. La IA piensa dentro de tu equipo y debajo de cada respuesta se ve qué datos ha usado. Si le preguntas algo que no es del equipo, busca tu pregunta en internet (DuckDuckGo, o Wikipedia y Bing), sin tu nombre ni datos del equipo; el tiempo lo mira en Open-Meteo con el sitio que digas (si no lo conoce, lo busca en Photon, de OpenStreetMap). Se apaga en Opciones → IA. Por lo demás, Horizon PC solo usa internet cuando tú abres algo que lo necesita: una web o búsqueda, los vídeos y la música del panel lateral, descargar otro modelo de IA (de Hugging Face), instalar programas, o probar tu conexión. Aparte de eso, una vez al día mira en GitHub si hay una versión nueva, sin enviar nada tuyo; se apaga en Opciones → Actualizaciones. Pasar archivos al móvil va por tu wifi, sin salir de casa. El dictado y la voz son los de Windows, sin conexión. El micrófono solo escucha cuando tocas la mascota, salvo que actives «oye Sol».
+No hay cuentas, ni estadísticas, ni servidores de Horizon PC. La IA piensa dentro de tu equipo y debajo de cada respuesta se ve qué datos ha usado. Si le preguntas algo que no es del equipo, busca tu pregunta en internet (DuckDuckGo, o Wikipedia y Bing), sin tu nombre ni datos del equipo; el tiempo lo mira en Open-Meteo con el sitio que digas (si no lo conoce, lo busca en Photon, de OpenStreetMap). Se apaga en Opciones → IA. Por lo demás, Horizon PC solo usa internet cuando tú abres algo que lo necesita: una web o búsqueda, los vídeos y la música del panel lateral, descargar otro modelo de IA (de Hugging Face), instalar programas, o probar tu conexión. Aparte de eso, una vez al día mira en GitHub si hay una versión nueva, sin enviar nada tuyo; se apaga en Opciones → Actualizaciones. Pasar archivos al móvil va por tu wifi, sin salir de casa. Lo que dices se pasa a texto dentro de tu PC con [Whisper](https://github.com/ggml-org/whisper.cpp), que se descarga la primera vez que usas la voz (200 MB); la grabación se borra al momento. El micrófono solo escucha cuando tocas la mascota, salvo que actives «oye Sol».
 
 La IA incluida es pequeña para que funcione en cualquier PC: **puede equivocarse**.
 
 ## Actualizarlo
 
-Horizon PC avisa cuando hay una versión nueva y la pone él: son unos pocos MB y conserva tus ajustes y la IA. También en Opciones → Actualizaciones, o diciendo «actualiza Horizon PC». Cada actualización va firmada y se comprueba antes de instalarla. Desde la 1.0.1 o anteriores hay que instalar la 1.2.1 a mano, encima.
+Horizon PC avisa cuando hay una versión nueva y la pone él: son unos pocos MB y conserva tus ajustes y la IA. También en Opciones → Actualizaciones, o diciendo «actualiza Horizon PC». Cada actualización va firmada y se comprueba antes de instalarla. Desde la 1.0.1 o anteriores hay que instalar la 1.3.0 a mano, encima.
 
 ## Cambiar el idioma
 

@@ -19,6 +19,13 @@ static class Motor {
 
   public static bool Hay(string carpeta) { return File.Exists(Path.Combine(carpeta, @"motor\llama.dll")); }
   static bool Completo(string carpeta) { return Nuevos.All(n => File.Exists(Path.Combine(carpeta, "motor", n))); }
+  // Baja un archivo y comprueba que es el original.
+  public static void Traer(string url, string fichero, string huella) {
+    ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+    using (var web = new WebClient()) web.DownloadFile(url, fichero);
+    using (var sha = System.Security.Cryptography.SHA256.Create()) using (var f = File.OpenRead(fichero))
+      if (BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant() != huella) throw new InvalidOperationException("Lo descargado no es el original, así que no se usa. Prueba más tarde.");
+  }
   static readonly object bajando = new object();
   // Quien viene de una versión anterior baja lo que falta (31 MB), una vez.
   public static void Completar() {
@@ -27,11 +34,8 @@ static class Motor {
       if (origen == null || Completo(origen)) return;
       var zip = Entorno.Ruta("motor.zip");
       try {
-        ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-        try { using (var web = new WebClient()) web.DownloadFile(Url, zip); }
+        try { Traer(Url, zip, Huella); }
         catch (WebException ex) { throw new InvalidOperationException("Falta una parte nueva de la IA (31 MB) y no he podido bajarla. Comprueba la conexión a internet y pregúntame otra vez.", ex); }
-        using (var sha = System.Security.Cryptography.SHA256.Create()) using (var f = File.OpenRead(zip))
-          if (BitConverter.ToString(sha.ComputeHash(f)).Replace("-", "").ToLowerInvariant() != Huella) throw new InvalidOperationException("Lo descargado no es el motor original, así que no se usa. Prueba más tarde.");
         using (var z = ZipFile.OpenRead(zip))
           foreach (var n in Nuevos) {
             var fin = Path.Combine(origen, "motor", n);

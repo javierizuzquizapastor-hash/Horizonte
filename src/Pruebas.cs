@@ -677,6 +677,9 @@ static partial class Pruebas {
     bool cortada = false;
     try { larga.Wait(); } catch (AggregateException ex) { cortada = ex.InnerException is OperationCanceledException; }
     Comprobar(cortada && Motor.EnMemoria && IA.Generar("Di hola.", "").Length > 0, "Al pausar se puede volver a preguntar enseguida");
+    var mundial = IA.Preguntar("¿Quién ganó el Mundial de fútbol de 2022?");
+    if (!mundial.Datos.StartsWith(Internet.Marca)) Manual("Sin internet: no se ha podido probar una pregunta de fuera");
+    else Comprobar(mundial.Texto.ToLowerInvariant().Contains("argentina"), "En «Mi PC» también contesta lo que no es del equipo, buscándolo: " + mundial.Texto);
     Motor.Soltar();
     Func<int, double, double, string> cual = (ram, disco, vram) => IA.Recomendado(ram, disco, vram).Nombre;
     Comprobar(cual(4, 100, 0) == "Qwen 3.5 0,8B" && cual(8, 100, 0) == "Qwen 2.5 1,5B" && cual(16, 100, 0) == "Gemma 4 E2B" && cual(64, 100, 2) == "Gemma 4 E2B" &&
@@ -820,6 +823,34 @@ static partial class Pruebas {
         var oye = o.Recognize(TimeSpan.FromSeconds(10));
         Comprobar(oye != null && Acciones.Exacta(oye.Text) != null && Acciones.Exacta(oye.Text).Accion.Id == "analizar", "Entiende una orden hablada, sin internet: «" + (oye == null ? "" : oye.Text) + "»");
       }
+      File.Delete(wav);
+      Comprobar(Oreja.Limpio(" [Música] ") == null && Oreja.Limpio("Subtítulos realizados por la comunidad de Amara.org") == null && Oreja.Limpio(" Tierra Discord y abre Spotify.") == "Cierra Discord y abre Spotify." &&
+        Oreja.Limpio("Sierra Nevada tiene nieve") == "Sierra Nevada tiene nieve", "La voz: quita lo inventado con ruido y arregla órdenes mal oídas");
+      if (!Oreja.Lista) Manual("Voz: falta el reconocimiento bueno para probarlo (HORIZONTE_OIDO)");
+      else foreach (var loDicho in new[] { "cierra Discord| y abre Spotify", "¿quién ganó el Mundial de fútbol|, el de 2022?", "¿por qué me va tan lento el ordenador?|", "pon un temporizador| de diez minutos" }) {
+        // Con ruido y una pausa de medio segundo a mitad de la frase.
+        using (var h = new System.Speech.Synthesis.SpeechSynthesizer()) {
+          h.SelectVoice(h.GetInstalledVoices().First(x => x.VoiceInfo.Culture.TwoLetterISOLanguageName == "es").VoiceInfo.Name);
+          h.SetOutputToWaveFile(wav, new System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, System.Speech.AudioFormat.AudioBitsPerSample.Sixteen, System.Speech.AudioFormat.AudioChannel.Mono));
+          var pb = new System.Speech.Synthesis.PromptBuilder(new System.Globalization.CultureInfo("es-ES"));
+          pb.AppendText(loDicho.Split('|')[0]); pb.AppendBreak(TimeSpan.FromMilliseconds(500)); pb.AppendText(loDicho.Split('|')[1]); pb.AppendBreak(TimeSpan.FromSeconds(2));
+          h.Speak(pb);
+        }
+        var b = File.ReadAllBytes(wav); var azar = new Random(5);
+        for (int i = 46; i + 1 < b.Length; i += 2) BitConverter.GetBytes((short)(BitConverter.ToInt16(b, i) * 0.4 + azar.Next(-300, 300))).CopyTo(b, i);
+        File.WriteAllBytes(wav, b);
+        byte[] sonido = null; double dura = 0;
+        using (var o = Voz.Oido(true)) {
+          o.SpeechRecognized += (s, e) => sonido = Voz.Sonido(e.Result, out dura);
+          o.SpeechRecognitionRejected += (s, e) => sonido = Voz.Sonido(e.Result, out dura);
+          o.SetInputToWaveFile(wav); o.Recognize(TimeSpan.FromSeconds(10));
+        }
+        var reloj = Stopwatch.StartNew();
+        var oido = sonido == null ? null : Oreja.Escribir(sonido, dura);
+        Func<string, string> pelado = x => System.Text.RegularExpressions.Regex.Replace(Ayuda.Llano(x ?? "").Replace("diez", "10"), @"[^\w]+", " ").Trim();
+        Comprobar(pelado(oido) == pelado(loDicho), "Entiende lo dicho con ruido y una pausa: «" + oido + "» (" + dura.ToString("0.0") + " s de voz, " + reloj.ElapsedMilliseconds + " ms)");
+      }
+      Comprobar(Directory.GetFiles(Entorno.Datos, "voz-*.wav").Length == 0, "Lo que se dice no se queda guardado");
       File.Delete(wav);
       // «oye Sol» la llama; una conversación cualquiera, no.
       Func<string, bool, Tuple<bool, string>> llama = (frase, ruido) => {

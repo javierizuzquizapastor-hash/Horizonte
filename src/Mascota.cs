@@ -297,7 +297,7 @@ class VentanaSol : Window {
         if (t.Length == 0) { Callar(); return; }
         porVoz = true;
         Cerebro.Decir(t, v);
-      }, Postura);
+      }, () => { Postura(); if (conBocadillo && bocadillo != null && Oreja.Lista) Decir(Frase("Un momento…"), 30); });
     } catch (InvalidOperationException ex) { Decir(Frase(ex.Message), 7, Botones(new Turno())); return; }
     if (conBocadillo && Voz.Escuchando) Decir(Frase("Te escucho…"), 15);
   }

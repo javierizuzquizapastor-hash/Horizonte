@@ -459,6 +459,11 @@ static partial class Pruebas {
     Comprobar(recuerda.Count == 4 && recuerda[0].Item2 == "Me llamo Ana" && Cerebro.Memoria(charlado, TimeSpan.FromHours(2)).Count == 0 && Cerebro.Memoria(largos, TimeSpan.Zero).Sum(x => x.Item2.Length) <= 1604, "«Chat» recuerda lo que se está hablando, con un tope");
     Comprobar(IA.Consulta("¿y cuántos habitantes tiene?", recuerda, true) == "¿capital de Francia? ¿y cuántos habitantes tiene?" && IA.Consulta("explícalo mejor", recuerda, true) == null && IA.Consulta("quién es Messi", recuerda, true) == "quién es Messi" && IA.Consulta("quién es Messi", recuerda, false) == null, "Busca en internet con lo que se estaba hablando");
     Comprobar(!Internet.Toca("me llamo Ana y vivo en León") && !Internet.Toca("¿cómo me llamo?") && Internet.Toca("quién es Messi"), "Lo que cuentas de ti no se busca en internet");
+    foreach (var x in new[] { "¿quién ganó la liga?", "¿cuánto mide la torre Eiffel?", "¿por qué el cielo es azul?", "¿qué me recomiendas para cenar?", "¿cuándo sale la próxima película de Marvel?", "¿cómo se hace una tortilla de patatas?", "¿qué es un agujero negro?", "¿cuál es la capital de Australia?", "¿dónde nació Cervantes?", "¿cuánto cuesta un vuelo a Roma?" }) {
+      var ide = Cerebro.Entender(x);
+      Comprobar(Cerebro.DeTodo(x) && ide.Accion == null && ide.Guia == null, "Es una pregunta cualquiera, no una orden: «" + x + "»" + (ide.Accion != null ? " → " + ide.Accion.Id : ide.Guia != null ? " → guía" : ""));
+    }
+    Comprobar(new[] { "¿por qué me va lento el pc?", "¿cómo quito la islita?", "¿qué gráfica tengo?", "¿cómo cambio el fondo?", "¿qué programas se abren solos?", "¿qué me quita rendimiento?" }.All(x => !Cerebro.DeTodo(x)), "Lo del equipo sigue siendo del equipo");
     Comprobar(IA.Hilos(4) == 2 && IA.Hilos(8) == 3 && IA.Hilos(12) == 5 && IA.Hilos(32) == 8 && IA.Hilos(1) == 2, "La IA deja núcleos libres");
     // Dos chats que no se mezclan
     bool eraGeneral = Cerebro.General;

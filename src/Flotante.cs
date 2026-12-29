@@ -39,7 +39,7 @@ class Charla : DockPanel {
       x.GroupName = "chat" + GetHashCode(); x.FontSize = 12.5; x.MinHeight = 30; x.Padding = new Thickness(12, 4, 12, 5); x.Margin = new Thickness(0, 0, 6, 0);
       cuales.Children.Add(x);
     }
-    delPc.ToolTip = "Preguntas y órdenes sobre este equipo";
+    delPc.ToolTip = "Órdenes y preguntas sobre este equipo, y también de cualquier tema";
     general.ToolTip = "Dudas de cualquier tema, el tiempo y lo que haya en internet";
     delPc.Checked += (s, e) => { if (Cerebro.General) { antes = null; Cerebro.Cambiar(false); } };
     general.Checked += (s, e) => { if (!Cerebro.General) { antes = null; Cerebro.Cambiar(true); } };
@@ -106,7 +106,7 @@ class Charla : DockPanel {
     creciendo = null;
     var turnos = Cerebro.Turnos.Skip(antes == null ? 0 : Cerebro.Turnos.IndexOf(antes) + 1).ToList();
     principio = null;
-    if (turnos.Count == 0) Ui.Texto(lista, "Hola" + (Sol.Actual.Persona.Length > 0 ? ", " + Sol.Actual.Persona : "") + (Cerebro.General ? ". Pregúntame lo que quieras: el tiempo, una duda o algo que haya en internet." : ". Pídeme algo con tus palabras o arrastra aquí un archivo para comprobarlo."));
+    if (turnos.Count == 0) Ui.Texto(lista, "Hola" + (Sol.Actual.Persona.Length > 0 ? ", " + Sol.Actual.Persona : "") + (Cerebro.General ? ". Pregúntame lo que quieras: el tiempo, una duda o algo que haya en internet." : ". Pídeme algo con tus palabras, pregúntame lo que quieras o arrastra aquí un archivo para comprobarlo."));
     foreach (var t in turnos.Skip(Math.Max(0, turnos.Count - (pequena ? 8 : 40)))) Uno(t);
     if (Cerebro.Pensando) { pensando = Ui.Texto(lista, turnos.Count > 0 && Consumiendo(turnos.Last()) ? "Pensando…" : "Trabajando…"); }
     chips.Children.Clear();

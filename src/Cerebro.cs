@@ -134,6 +134,7 @@ static class Cerebro {
     var idea = new Idea();
     if (General) return idea;   // aquí una orden clara se cumple, pero lo que solo se parece a algo del equipo es para la IA
     var guia = Ayuda.Buscar(texto);
+    if (guia == null && Curiosidad(texto)) return idea;
     var parecidas = Acciones.Parecidas(texto);
     idea.Quizas = parecidas.Where(p => p.Parecido >= 0.4).Select(p => p.Accion).Take(2).ToList();
     if (guia != null && guia.Palabras.Contains(").*(") || guia != null && Duda.IsMatch(Ayuda.Llano(Acciones.Directo(texto)))) { idea.Guia = guia; return idea; }
@@ -336,6 +337,11 @@ static class Cerebro {
     return r;
   }
   static readonly Regex DelEquipo = new Regex(@"\b(?:mi|este|el) (?:pc|ordenador|equipo|portatil|grafica|procesador|disco)\b|\b(?:my|this) (?:pc|computer|laptop|graphics card|gpu|processor|cpu|disk|drive)\b");
+  // Lo que suena a este equipo o a este programa. Lo demás es una pregunta cualquiera, aunque se haga en «Mi PC».
+  static readonly Regex DePc = new Regex(@"\b(?:pc|ordenador|equipo|portatil|windows|horizon\w*|disco|memoria|ram|procesador|cpu|gpu|(?:tarjeta )?graficas?|drivers?|controlador(?:es)?|programas?|aplicacion(?:es)?|apps?|wi-?fi|red|virus|antivirus|defender|cortafuegos|pantallas?|monitor|raton|teclado|impresora|bluetooth|usb|fps|fotogramas|ventilador(?:es)?|temperaturas|jugar|juegos?|archivos?|carpetas?|papelera|descargas|actualiza\w*|arran\w+|inicio|lent[oa]s?|lag|tirones|rendimiento|optimi\w+|acelera\w*|ajustes?|configura\w*|barra|islita|menu|escritorio|fondo|iconos?|volumen|sonido|microfono|camara|brillo|modo|captura\w*|notificacion\w*|avisos?|atajos?|temporizador|alarmas?|recordatorios?|notas?|rutinas?|mascota|bateria|contrasena|vpn|navegador|instal\w+|desinstal\w+|consum\w+|gasta\w*|computer|laptop|disk|drive|processor|graphics|programs?|settings|taskbar|island|wallpaper|desktop|screen|mouse|keyboard|printer|games?|files?|folders?|slow|update\w*|startup|volume|sound|battery|password|browser|timer|reminders?)\b");
+  static readonly Regex Pregunta = new Regex(@"^\W*(?:(?:oye|dime|sabes|y|hey|tell me)\W+)*(?:quien|quienes|que|cual|cuales|cuando|cuanto|cuanta|cuantos|cuantas|donde|de donde|a que|en que|por que|como|es verdad|existe|who|what|which|when|where|why|how|is|are|did|does)\b");
+  public static bool DeTodo(string texto) { return !DePc.IsMatch(Ayuda.Llano(texto)); }
+  static bool Curiosidad(string texto) { return DeTodo(texto) && Pregunta.IsMatch(Ayuda.Llano(texto)); }
   static async Task Conversar(string texto, Ventana v, List<Accion> quizas) {
     // Un modelo pequeño se equivoca con los datos del equipo: eso lo contesta quien lo ha medido.
     var tema = General || HayIA && IA.ModeloGrande() ? null : Diagnostico.Tema(texto);
@@ -429,10 +435,14 @@ static class Voz {
   public static void Callar() { if (habla != null) habla.SpeakAsyncCancelAll(); }
 
   // Las frases que Horizonte conoce pesan más que el dictado libre: así acierta mucho más.
-  public static SpeechRecognitionEngine Oido() {
+  // Con Whisper, Windows solo tiene que separar las frases: basta el dictado.
+  public static SpeechRecognitionEngine Oido(bool soloFrases = false) {
     var info = Espanol;
     if (info == null) throw new InvalidOperationException("Windows no tiene instalado el reconocimiento de voz en español.");
     var o = new SpeechRecognitionEngine(info);
+    // De fábrica corta la frase a los 0,15 segundos de silencio: una pausa para respirar la partía por la mitad.
+    o.EndSilenceTimeout = TimeSpan.FromSeconds(0.9); o.EndSilenceTimeoutAmbiguous = TimeSpan.FromSeconds(1.2);
+    if (soloFrases) { o.LoadGrammar(new DictationGrammar()); return o; }
     var frases = Acciones.Todas.SelectMany(a => a.Frases).Concat(Sol.Actual.Rutinas.Select(r => r.Frase)).Concat(new[] { "sí", "no", "ayuda", "hola", "sube el volumen", "baja el volumen", "silencio", "deshacer" })
       .Where(f => f.Trim().Length > 0).Distinct().ToArray();
     o.LoadGrammar(new Grammar(new GrammarBuilder(new Choices(frases)) { Culture = info.Culture }) { Name = "ordenes", Weight = 1f, Priority = 10 });
@@ -474,17 +484,33 @@ static class Voz {
     if (oido != null) { Parar(); return; }
     Callar();
     DejarDeEsperar();
-    var o = Oido();
+    Oreja.Pedir();
+    bool bueno = Oreja.Lista;
+    var o = Oido(bueno);
+    byte[] sonido = null; double dura = 0;
+    Action<RecognitionResult> guarda = r => { if (bueno && r != null) sonido = Sonido(r, out dura); };
+    o.SpeechRecognized += (s, e) => guarda(e.Result);
+    o.SpeechRecognitionRejected += (s, e) => guarda(e.Result);   // Windows no lo ha entendido, pero Whisper puede que sí
     try { o.SetInputToDefaultAudioDevice(); }
     catch (InvalidOperationException) { o.Dispose(); throw new InvalidOperationException("No encuentro ningún micrófono."); }
     o.InitialSilenceTimeout = TimeSpan.FromSeconds(6);
     o.RecognizeCompleted += (s, e) => {
       if (oido == o) oido = null;
       var texto = e.Cancelled ? "" : e.Result == null || e.Result.Confidence < 0.3 ? null : e.Result.Text;
-      System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() => { o.Dispose(); alAcabar(); alOir(texto); }));
+      System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(async () => {
+        o.Dispose(); alAcabar();
+        if (sonido != null && texto != "") try { texto = await Task.Run(() => Oreja.Escribir(sonido, dura)); } catch (Exception ex) { Registro.Anotar("Whisper: " + ex.Message); }
+        alOir(texto);
+      }));
     };
     oido = o;
     o.RecognizeAsync(RecognizeMode.Single);
+  }
+  public static byte[] Sonido(RecognitionResult r, out double dura) {
+    dura = 0;
+    if (r.Audio == null) return null;
+    dura = r.Audio.Duration.TotalSeconds;
+    using (var m = new System.IO.MemoryStream()) { r.Audio.WriteToWaveStream(m); return m.ToArray(); }
   }
   public static void Parar() { if (oido != null) oido.RecognizeAsyncCancel(); }
 }

@@ -262,11 +262,14 @@ static class IA {
   // Solo conversa. Recibe los datos del equipo que hacen falta para esa pregunta, y se pueden ver debajo de la respuesta.
   public static Respuesta Preguntar(string texto, Action<string> parcial = null, string contexto = null, List<Tuple<bool, string>> previos = null, int? deTanda = null, bool general = false) {
     var r = new Respuesta();
+    // En «Mi PC» también se contesta de todo: solo se le habla del equipo si la pregunta, o lo que se venía hablando, va de él.
+    var antes = previos == null ? null : previos.LastOrDefault(p => p.Item1);
+    if (!general && contexto == null) general = Cerebro.DeTodo(texto) && (antes == null || Cerebro.DeTodo(antes.Item2));
     r.Datos = general ? "" : Diagnostico.ParaIA(texto);
     var consulta = Consulta(texto, previos, general);
     if (r.Datos.Length == 0 && contexto == null && consulta != null && Ajustes().Internet && Internet.Toca(consulta)) r.Datos = Internet.ParaIA(consulta);
     if (contexto != null) r.Datos = (r.Datos + "\n" + contexto).Trim();
-    r.Texto = Generar(texto, r.Datos, parcial, previos, general ? SistemaGeneral(Sol.Actual) : null, 0, deTanda);
+    r.Texto = Generar(texto, r.Datos, parcial, previos, general || r.Datos.StartsWith(Internet.Marca) ? SistemaGeneral(Sol.Actual) : null, 0, deTanda);
     return r;
   }
 }

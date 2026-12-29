@@ -1813,7 +1813,7 @@ Buscar aplicación	Search app
 Anclar / desanclar	Pin / unpin
 Abrir carpeta de registros	Open log folder
 Mi PC	My PC
-Preguntas y órdenes sobre este equipo	Questions and commands about this PC
+Órdenes y preguntas sobre este equipo, y también de cualquier tema	Commands and questions about this PC, and about anything else
 Dudas de cualquier tema, el tiempo y lo que haya en internet	Questions on any topic, the weather and whatever is on the internet
 Enviar	Send
 Hablar en vez de escribir	Speak instead of typing
@@ -1821,7 +1821,7 @@ Escribe al asistente	Write to the assistant
 Pregunta o pide algo…	Ask or request something…
 Te escucho. Pulsa para parar.	I'm listening. Click to stop.
 . Pregúntame lo que quieras: el tiempo, una duda o algo que haya en internet.	. Ask me anything: the weather, a question or something on the internet.
-. Pídeme algo con tus palabras o arrastra aquí un archivo para comprobarlo.	. Ask me for something in your own words, or drag a file here to check it.
+. Pídeme algo con tus palabras, pregúntame lo que quieras o arrastra aquí un archivo para comprobarlo.	. Ask for something in your own words, ask me anything, or drag a file here to check it.
 Pensando…	Thinking…
 Qué tiempo hace hoy	What's the weather like today
 Cuéntame una curiosidad	Tell me a fun fact
@@ -1872,7 +1872,13 @@ La IA se ha cortado. Vuelve a preguntarme.	The AI stopped halfway. Ask me again.
 La IA no ha podido arrancar con este modelo.	The AI couldn't start with this model.
 La IA tardó demasiado en arrancar.	The AI took too long to start.
 Falta una parte nueva de la IA (31 MB) y no he podido bajarla. Comprueba la conexión a internet y pregúntame otra vez.	A new part of the AI (31 MB) is missing and I couldn't download it. Check your internet connection and ask me again.
-Lo descargado no es el motor original, así que no se usa. Prueba más tarde.	What was downloaded isn't the original engine, so it won't be used. Try again later.
+Lo descargado no es el original, así que no se usa. Prueba más tarde.	What was downloaded isn't the original, so it won't be used. Try again later.
+Estoy descargando un oído mejor para entenderte (200 MB). Solo es esta vez.	I'm downloading better hearing to understand you (200 MB). It's just this once.
+Te entiende con Whisper, que funciona dentro de tu PC: tu voz no sale de aquí.	It understands you with Whisper, which runs inside your PC: your voice never leaves it.
+La primera vez que uses la voz se descarga un reconocimiento mejor (200 MB). Mientras tanto usa el de Windows, que se equivoca más.	The first time you use your voice, better recognition is downloaded (200 MB). Until then it uses the one in Windows, which makes more mistakes.
+Descargarlo ahora	Download it now
+Listo. Ya te entiende mejor.	Done. It understands you better now.
+Reconocimiento de voz nuevo, listo.	New voice recognition ready.
 Disponible	Available
 Ya no está publicado	No longer published
  · licencia 	 · licence 

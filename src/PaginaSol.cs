@@ -54,6 +54,8 @@ partial class Ventana {
       });
       if (a.Oir && Voz.Falta != null) Texto("Ahora mismo no puede oírte. " + Voz.Falta);
       Texto("Si lo activas, el micrófono se queda abierto esperando su nombre y Windows enseñará el icono del micrófono. No se graba ni se envía nada. Si no, solo escucha cuando la tocas.");
+      Texto(Oreja.Lista ? "Te entiende con Whisper, que funciona dentro de tu PC: tu voz no sale de aquí." : "La primera vez que uses la voz se descarga un reconocimiento mejor (200 MB). Mientras tanto usa el de Windows, que se equivoca más.");
+      if (!Oreja.Lista) Lento(Fila(), "Descargarlo ahora", () => { Oreja.Bajar(); return "Listo. Ya te entiende mejor."; }, () => Ir(PaginaDeSol));
       Texto("Atajo de teclado para llamarlo");
       Elegir("atajo", Sol.Atajos, Array.IndexOf(Sol.Atajos, a.Atajo), n => {
         Sol.Cambiar(x => x.Atajo = Sol.Atajos[n]);

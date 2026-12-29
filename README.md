@@ -12,7 +12,7 @@ Horizon PC puts a simple menu, taskbar and settings on top of Windows, plus a ma
 
 ## Install
 
-1. Download **Horizon-PC-1.2.1.exe** from **Releases** (1.1 GB). Everything is inside.
+1. Download **Horizon-PC-1.3.0.exe** from **Releases** (1.1 GB). Everything is inside.
 2. Open it and choose:
    - Your **language**, at the top.
    - **Basic version** (just the essentials) or **Standard version** (everything in view). You can switch whenever you like in Options, without reinstalling.
@@ -20,7 +20,7 @@ Horizon PC puts a simple menu, taskbar and settings on top of Windows, plus a ma
 3. Press **Install**.
 
 > Windows may warn you that it doesn't recognise the program, because it isn't signed with a paid certificate. If so: "More info" → "Run anyway". Before that, you can check that the file is the original by comparing its fingerprint with `SHA256.txt`:
-> `Get-FileHash .\Horizon-PC-1.2.1.exe`
+> `Get-FileHash .\Horizon-PC-1.3.0.exe`
 
 You need Windows 11, or an up-to-date Windows 10 (2004 or later; still being tested), 64-bit, 4 GB of memory (8 GB for the AI to run well) and 2.5 GB free during the full installation.
 
@@ -65,13 +65,13 @@ It peeks out from behind the taskbar. Tap it and talk to it, write to it in the 
 
 ## Privacy
 
-There are no accounts, no statistics and no Horizon PC servers. The AI thinks inside your computer, and under each answer you can see what data it used. If you ask something that isn't about your PC, it searches the internet for your question (DuckDuckGo, or Wikipedia and Bing), without your name or any data from your PC; it checks the weather on Open-Meteo with the place you say (if it doesn't know it, it looks it up on Photon, from OpenStreetMap). You can turn that off in Options → AI. Otherwise, Horizon PC only uses the internet when you open something that needs it: a website or search, the videos and music in the side panel, downloading another AI model (from Hugging Face), installing programs, or testing your connection. Apart from that, once a day it looks on GitHub for a new version, without sending anything of yours; you can turn it off in Options → Updates. Sending files to your phone goes over your own Wi-Fi and never leaves home. Dictation and voice are the ones in Windows, offline. The microphone only listens when you tap the mascot, unless you turn on "hey Sol".
+There are no accounts, no statistics and no Horizon PC servers. The AI thinks inside your computer, and under each answer you can see what data it used. If you ask something that isn't about your PC, it searches the internet for your question (DuckDuckGo, or Wikipedia and Bing), without your name or any data from your PC; it checks the weather on Open-Meteo with the place you say (if it doesn't know it, it looks it up on Photon, from OpenStreetMap). You can turn that off in Options → AI. Otherwise, Horizon PC only uses the internet when you open something that needs it: a website or search, the videos and music in the side panel, downloading another AI model (from Hugging Face), installing programs, or testing your connection. Apart from that, once a day it looks on GitHub for a new version, without sending anything of yours; you can turn it off in Options → Updates. Sending files to your phone goes over your own Wi-Fi and never leaves home. What you say is turned into text inside your PC with [Whisper](https://github.com/ggml-org/whisper.cpp), which is downloaded the first time you use your voice (200 MB); the recording is deleted straight away. The microphone only listens when you tap the mascot, unless you turn on "hey Sol".
 
 The included AI is small so that it works on any PC: **it can make mistakes**.
 
 ## Updating
 
-Horizon PC tells you when there's a new version and installs it itself: it's just a few MB and keeps your settings and the AI. You can also do it in Options → Updates, or by saying "update Horizon PC". Every update is signed and checked before it's installed. From 1.0.1 or earlier you have to install 1.2.1 by hand, on top.
+Horizon PC tells you when there's a new version and installs it itself: it's just a few MB and keeps your settings and the AI. You can also do it in Options → Updates, or by saying "update Horizon PC". Every update is signed and checked before it's installed. From 1.0.1 or earlier you have to install 1.3.0 by hand, on top.
 
 ## Changing the language
 
